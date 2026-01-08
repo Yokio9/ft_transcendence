@@ -1,0 +1,5 @@
+@import "tailwindcss";
+
+p {
+	font-size: var(--text-3xl);
+}
