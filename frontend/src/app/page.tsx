@@ -1,12 +1,14 @@
 //import Image from "next/image";
-import Card from "../components/cards";
+import Button from "../components/Button";
 
-export default function Home() {
+export default function App() {
 	return (
-		<div className="flex flex-col h-screen items-center justify-center gap-y-10">
-			<Card text="Joue en ligne"/>
-			<Card text="Joue en local"/>
-			<Card text="Joue contre une IA"/>
+		<div>
+			<div className="flex flex-col min-h-full items-center justify-center gap-y-10">
+				<Button text="Joue en ligne"/>
+				<Button text="Joue en local"/>
+				<Button text="Joue contre une IA"/>
+			</div>
 		</div>
 	);
 }
