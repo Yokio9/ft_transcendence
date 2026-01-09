@@ -1,7 +1,9 @@
+import Board from "@/src/components/Board"
+
 export default function Ia () {
 	return (
 		<div>
-			Jouons contre une IA
+			<Board/>
 		</div>
 	)
 }
