@@ -1,8 +1,11 @@
-export default function Button({text} : {text:string}) {
+import Link from "next/link"
+
+export default function Button({text, link} : {text:string, link:string}) {
 	return(
-		<p className="border-2
+		<Link href={link} className="border-2
 		border-gray-200
 		rounded-xl
+		text-3xl
 		py-6
 		px-10
 		shadow-lg
@@ -11,6 +14,6 @@ export default function Button({text} : {text:string}) {
 		outline-indigo-400 hover:outline-2
 		">
 			{text}
-		</p>
+		</Link>
 	)
 };
