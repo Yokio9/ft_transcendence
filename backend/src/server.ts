@@ -1,13 +1,23 @@
 import express from 'express';
+import cors from 'cors';
+import { env } from './config/env';
+import { errorHandler } from './middleware/errorHandler';
+import authRouter from './routes/auth';
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+
+app.use(cors({ origin: env.FRONTEND_URL }));
+app.use(express.json());
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+app.use('/auth', authRouter);
+
+app.use(errorHandler);
+
+app.listen(env.PORT, () => {
+  console.log(`Server running on port ${env.PORT}`);
 });
 
