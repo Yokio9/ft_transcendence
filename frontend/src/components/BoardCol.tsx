@@ -3,24 +3,24 @@ import { useState } from "react";
 import Circle from "./Circle"
 
 export default function BoardCol ({
-	player,
-	setPlayer
+	player = '', setPlayer
 } : {
-	player: string,
-	setPlayer: React.Dispatch<React.SetStateAction<string>>
+	player?: string, setPlayer?: React.Dispatch<React.SetStateAction<string>>
 }) {
 	const [colors, setColors] = useState<string[]>([]);
 	const player1 = 'bg-red-600';
 	const player2 = 'bg-yellow-300';
 
 	function addColor() {
+		if (colors.length === 6)
+			return;
 		setColors([
 			...colors, player
 		])
 		if (player == player1)
-			setPlayer(player2);
+			setPlayer?.(player2);
 		else
-			setPlayer(player1);
+			setPlayer?.(player1);
 	}
 
 	return (
