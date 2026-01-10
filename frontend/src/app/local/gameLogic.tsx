@@ -45,9 +45,63 @@ function checkHorizontal(board: number[][], line: number, length: number, player
 	return false;
 }
 
+function checkUpwardDiagonal(board: number[][], line: number, length: number, playerNumber: number) {
+	let colorFound = 1;
+	let i = length - 1;
+	let j = line - 1;
+
+	while (i >= 0 && j >= 0 && board[i][j] === playerNumber)
+	{
+		colorFound++;
+		i--;
+		j--;
+	}
+
+	i = length + 1;
+	j = line + 1;
+	while (i < 6 && j < 7 && board[i][j] === playerNumber)
+	{
+		colorFound++;
+		i++;
+		j++;
+	}
+
+	if (colorFound >= 4)
+		return true;
+	return false;
+}
+
+function checkDownwardDiagonal(board: number[][], line: number, length: number, playerNumber: number) {
+	let colorFound = 1;
+	let i = length - 1;
+	let j = line + 1;
+
+	while (i >= 0 && j <= 7 && board[i][j] === playerNumber)
+	{
+		colorFound++;
+		i--;
+		j++;
+	}
+
+	i = length + 1;
+	j = line - 1;
+	while (i < 6 && j >= 0 && board[i][j] === playerNumber)
+	{
+		colorFound++;
+		i++;
+		j--;
+	}
+
+	if (colorFound >= 4)
+		return true;
+	return false;
+}
+
 export function playerWin(board: number[][], line: number, length: number, playerNumber: number, setWin: Dispatch<SetStateAction<number>>) {
 	if (checkHorizontal(board, line, length, playerNumber)
-			|| checkVertical(board, line, length, playerNumber))
+			|| checkVertical(board, line, length, playerNumber)
+			|| checkUpwardDiagonal(board, line, length, playerNumber)
+			|| checkDownwardDiagonal(board, line, length, playerNumber))
 		setWin(playerNumber);
 	// check until other color / white / end of board
 	// check vertical
