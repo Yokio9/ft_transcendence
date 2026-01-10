@@ -18,6 +18,28 @@ model User {
   email     String   @unique
   username  String   @unique
   password  String?
+  avatarUrl String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  sentRequests     Friendship[] @relation("UserFriends")
+  receivedRequests Friendship[] @relation("FriendOf")
+}
+
+model Friendship {
+  id        String       @id @default(uuid())
+  userId    String
+  friendId  String
+  status    FriendStatus @default(PENDING)
+  createdAt DateTime     @default(now())
+
+  user   User @relation("UserFriends", fields: [userId], references: [id])
+  friend User @relation("FriendOf", fields: [friendId], references: [id])
+
+  @@unique([userId, friendId])
+}
+
+enum FriendStatus {
+  PENDING
+  ACCEPTED
 }
