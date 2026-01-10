@@ -27,6 +27,8 @@ model User {
   gamesAsPlayer1   Game[]       @relation("Player1")
   gamesAsPlayer2   Game[]       @relation("Player2")
   gamesWon         Game[]       @relation("Winner")
+  tournamentsCreated    Tournament[]              @relation("Creator")
+  tournamentParticipations TournamentParticipant[]
 }
 
 model Friendship {
@@ -67,4 +69,48 @@ enum GameStatus {
   WAITING
   PLAYING
   FINISHED
+}
+
+model Tournament {
+  id          String           @id @default(uuid())
+  name        String
+  status      TournamentStatus @default(REGISTRATION)
+  maxPlayers  Int              @default(8)
+  createdById String
+  createdAt   DateTime         @default(now())
+
+  createdBy    User                    @relation("Creator", fields: [createdById], references: [id])
+  participants TournamentParticipant[]
+  matches      TournamentMatch[]
+}
+
+model TournamentParticipant {
+  id           String   @id @default(uuid())
+  tournamentId String
+  userId       String
+  placement    Int?
+  joinedAt     DateTime @default(now())
+
+  tournament Tournament @relation(fields: [tournamentId], references: [id])
+  user       User       @relation(fields: [userId], references: [id])
+
+  @@unique([tournamentId, userId])
+}
+
+model TournamentMatch {
+  id           String  @id @default(uuid())
+  tournamentId String
+  round        Int
+  player1Id    String?
+  player2Id    String?
+  winnerId     String?
+  gameId       String?
+
+  tournament Tournament @relation(fields: [tournamentId], references: [id])
+}
+
+enum TournamentStatus {
+  REGISTRATION
+  IN_PROGRESS
+  COMPLETED
 }
