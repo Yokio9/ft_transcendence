@@ -1,0 +1,19 @@
+import Link from "next/link"
+
+export default function Button({text, link} : {text:string, link:string}) {
+	return(
+		<Link href={link} className="border-2
+		border-gray-200
+		rounded-xl
+		text-3xl
+		py-6
+		px-10
+		shadow-lg
+		text-shadow
+		cursor-pointer
+		outline-indigo-400 hover:outline-2
+		">
+			{text}
+		</Link>
+	)
+};
