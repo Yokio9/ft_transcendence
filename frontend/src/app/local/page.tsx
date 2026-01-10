@@ -1,5 +1,5 @@
 'use client'
-import {useState } from "react";
+import { useEffect, useState } from "react";
 import BoardCol from "@/src/components/BoardCol";
 
 export default function Local () {
@@ -7,6 +7,15 @@ export default function Local () {
 	const grid = Array.from({ length: 6 }, () => Array(7).fill(0));
 	const [board, setBoard] = useState(grid);
 	const [playerNumber, setPlayerNumber] = useState(1);
+	const [win, setWin] = useState(0);
+
+	useEffect(() => {
+		if (win) {
+			setTimeout(() => {
+				alert(`Player ${win} won!`);
+			}, 100);
+		}
+	}, [win])
 
 	return (
 		<div className="flex gap-4 bg-sky-950 p-6 border rounded-4xl">
@@ -16,6 +25,8 @@ export default function Local () {
 					line={i}
 					board={board}
 					setBoard={setBoard}
+					win={win}
+					setWin={setWin}
 					player={player}
 					setPlayer={setPlayer}
 					playerNumber={playerNumber}

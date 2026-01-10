@@ -1,22 +1,42 @@
 import { Dispatch, SetStateAction } from "react";
 
-function checkHorizontal(board: number[][], line: number, length: number, playerNumber: number) {
+function checkVertical(board: number[][], line: number, length: number, playerNumber: number) {
 	debugger;
+	let colorFound = 1;
+	let i = length - 1;
+
+	while (i >= 0 && board[i][line] === playerNumber)
+	{
+		colorFound++;
+		i--;
+	}
+
+	i = length + 1;
+	while (i < 6 && board[i][line] === playerNumber)
+	{
+		colorFound++;
+		i++;
+	}
+
+	if (colorFound >= 4)
+		return true;
+	return false;
+}
+
+function checkHorizontal(board: number[][], line: number, length: number, playerNumber: number) {
 	let colorFound = 1;
 	let i = line - 1;
 
 	while (i >= 0 && board[length][i] === playerNumber)
 	{
-		if (board[length][i] === playerNumber)
-			colorFound++;
+		colorFound++;
 		i--;
 	}
 
 	i = line + 1;
 	while (i < 7 && board[length][i] === playerNumber)
 	{
-		if (board[length][i] === playerNumber)
-			colorFound++;
+		colorFound++;
 		i++;
 	}
 
@@ -26,7 +46,8 @@ function checkHorizontal(board: number[][], line: number, length: number, player
 }
 
 export function playerWin(board: number[][], line: number, length: number, playerNumber: number, setWin: Dispatch<SetStateAction<number>>) {
-	if (checkHorizontal(board, line, length, playerNumber))
+	if (checkHorizontal(board, line, length, playerNumber)
+			|| checkVertical(board, line, length, playerNumber))
 		setWin(playerNumber);
 	// check until other color / white / end of board
 	// check vertical
@@ -45,7 +66,6 @@ export function addColor(
 	playerNumber: number,
 	setPlayerNumber: React.Dispatch<React.SetStateAction<number>>
 ) {
-	debugger;
 	const player1 = 'bg-red-600';
 	const player2 = 'bg-yellow-300';
 

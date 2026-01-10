@@ -1,6 +1,6 @@
 'use client'
 import Circle from "./Circle"
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { addColor, playerWin } from "@/src/app/local/gameLogic";
 
 export default function BoardCol ({
@@ -8,6 +8,8 @@ export default function BoardCol ({
 	setPlayer,
 	board = [],
 	setBoard,
+	win,
+	setWin,
 	line = 0,
 	playerNumber,
 	setPlayerNumber
@@ -16,23 +18,18 @@ export default function BoardCol ({
 	setPlayer: React.Dispatch<React.SetStateAction<string>>,
 	board: number[][],
 	setBoard: React.Dispatch<React.SetStateAction<number[][]>>,
+	win: number,
+	setWin: React.Dispatch<React.SetStateAction<number>>,
 	line: number,
 	playerNumber: number
 	setPlayerNumber: React.Dispatch<React.SetStateAction<number>>
 }) {
 
 	const [colors, setColors] = useState<string[]>([]);
-	const [win, setWin] = useState(0);
-
-	useEffect(() => {
-		if (win) {
-			setTimeout(() => {
-				alert(`Player ${win} won!`);
-			}, 100);
-		}
-	}, [win])
 
 	function handleClick() {
+		if (win)
+			return;
 		addColor(colors, setColors, player, setPlayer, board, setBoard, line, playerNumber, setPlayerNumber);
 		playerWin(board, line, colors.length, playerNumber, setWin);
 	}
