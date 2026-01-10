@@ -103,10 +103,6 @@ export function playerWin(board: number[][], line: number, length: number, playe
 			|| checkUpwardDiagonal(board, line, length, playerNumber)
 			|| checkDownwardDiagonal(board, line, length, playerNumber))
 		setWin(playerNumber);
-	// check until other color / white / end of board
-	// check vertical
-	// check diagonal up left down right
-	// check diagonal down right up left
 }
 
 export function addColor(
@@ -142,12 +138,4 @@ export function addColor(
 		setPlayerNumber(1);
 	}
 	setBoard(copy);
-
-	console.log();
-	console.log(copy[5]);
-	console.log(copy[4]);
-	console.log(copy[3]);
-	console.log(copy[2]);
-	console.log(copy[1]);
-	console.log(copy[0]);
 }
