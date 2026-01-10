@@ -25,8 +25,11 @@ export default function BoardCol ({
 	const [win, setWin] = useState(0);
 
 	useEffect(() => {
-		if (win)
-			alert(`Player ${win} won !`);
+		if (win) {
+			setTimeout(() => {
+				alert(`Player ${win} won!`);
+			}, 100);
+		}
 	}, [win])
 
 	function handleClick() {
