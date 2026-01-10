@@ -1,16 +1,26 @@
 'use client'
-import { useState } from "react";
+import {useState } from "react";
 import BoardCol from "@/src/components/BoardCol";
 
 export default function Local () {
 	const [player, setPlayer] = useState('bg-red-600');
 	const grid = Array.from({ length: 6 }, () => Array(7).fill(0));
 	const [board, setBoard] = useState(grid);
+	const [playerNumber, setPlayerNumber] = useState(1);
 
 	return (
 		<div className="flex gap-4 bg-sky-950 p-6 border rounded-4xl">
 			{Array.from({ length: 7 }).map((_, i) => (
-				<BoardCol key={i} line={i} board={board} setBoard={setBoard} player={player} setPlayer={setPlayer} />
+				<BoardCol
+					key={i}
+					line={i}
+					board={board}
+					setBoard={setBoard}
+					player={player}
+					setPlayer={setPlayer}
+					playerNumber={playerNumber}
+					setPlayerNumber={setPlayerNumber}
+				/>
 			))}
 		</div>
 	)
