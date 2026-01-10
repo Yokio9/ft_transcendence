@@ -19,7 +19,7 @@ export const validate = (schema: z.ZodSchema) => {
       next();
     } catch (err) {
       if (err instanceof z.ZodError) {
-        return res.status(400).json({ error: err.errors[0].message });
+        return res.status(400).json({ error: err.issues[0].message });
       }
       next(err);
     }
