@@ -29,6 +29,50 @@ export const getFriends = async (req: AuthRequest, res: Response) => {
   }
 };
 
+export const acceptRequest = async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    const requestId = req.params.id;
+
+    const friendship = await prisma.friendship.findUnique({
+      where: { id: requestId }
+    });
+
+    if (!friendship || friendship.friendId !== userId) {
+      return res.status(404).json({ error: 'Request not found' });
+    }
+
+    const updated = await prisma.friendship.update({
+      where: { id: requestId },
+      data: { status: 'ACCEPTED' }
+    });
+
+    res.json(updated);
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to accept' });
+  }
+};
+
+export const rejectRequest = async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    const requestId = req.params.id;
+
+    const friendship = await prisma.friendship.findUnique({
+      where: { id: requestId }
+    });
+
+    if (!friendship || friendship.friendId !== userId) {
+      return res.status(404).json({ error: 'Request not found' });
+    }
+
+    await prisma.friendship.delete({ where: { id: requestId } });
+    res.json({ message: 'Rejected' });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to reject' });
+  }
+};
+
 export const sendFriendRequest = async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.user!.userId;
