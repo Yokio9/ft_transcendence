@@ -1,7 +1,7 @@
 export default function Ia () {
 	return (
 		<div>
-			Jouons contre une IA
+			Joue contre une IA
 		</div>
 	)
 }
