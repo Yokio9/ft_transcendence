@@ -34,3 +34,22 @@ export const getUserById = async (req: Request, res: Response) => {
   }
 };
 
+export const updateProfile = async (req: AuthRequest, res: Response) => {
+  try {
+    const { username } = req.body;
+    
+    const user = await prisma.user.update({
+      where: { id: req.user!.userId },
+      data: { username },
+      select: { id: true, email: true, username: true, avatarUrl: true }
+    });
+
+    res.json(user);
+  } catch (err: any) {
+    if (err.code === 'P2002') {
+      return res.status(400).json({ error: 'Username taken' });
+    }
+    res.status(500).json({ error: 'Failed to update profile' });
+  }
+};
+
