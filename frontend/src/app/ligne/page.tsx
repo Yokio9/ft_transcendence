@@ -1,7 +1,7 @@
 export default function Ligne () {
 	return (
 		<div>
-			Jouons en ligne
+			Joue en ligne
 		</div>
 	)
 }
