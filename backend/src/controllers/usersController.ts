@@ -53,3 +53,21 @@ export const updateProfile = async (req: AuthRequest, res: Response) => {
   }
 };
 
+export const uploadAvatar = async (req: AuthRequest, res: Response) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: 'No file' });
+
+    const avatarUrl = `/uploads/${req.file.filename}`;
+    
+    const user = await prisma.user.update({
+      where: { id: req.user!.userId },
+      data: { avatarUrl },
+      select: { id: true, username: true, avatarUrl: true }
+    });
+
+    res.json(user);
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to upload avatar' });
+  }
+};
+
