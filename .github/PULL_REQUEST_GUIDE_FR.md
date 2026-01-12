@@ -200,7 +200,7 @@ Avant de soumettre votre PR, vérifiez :
 
 ## Ressources Additionnelles
 
-- [CONTRIBUTING.md](CONTRIBUTING.md) - Guide complet de contribution
+- [CONTRIBUTING.md](../CONTRIBUTING.md) - Guide complet de contribution
 - [Documentation GitHub sur les PRs](https://docs.github.com/en/pull-requests)
 - Standards de code du projet
 

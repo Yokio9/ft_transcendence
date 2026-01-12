@@ -25,7 +25,7 @@ ft_transcendence is a real-time web application project from 42 School curriculu
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/Rodrigotari1/ft_transcendence.git
+   git clone <repository-url>
    cd ft_transcendence
    ```
 

@@ -17,7 +17,7 @@ This is a 42 School project. Please be respectful and collaborative with all tea
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/Rodrigotari1/ft_transcendence.git
+   git clone <repository-url>
    cd ft_transcendence
    ```
 
