@@ -1,4 +1,4 @@
-export default function Ia () {
+export default function Tournois () {
 	return (
 		<div>
 			Tournois
