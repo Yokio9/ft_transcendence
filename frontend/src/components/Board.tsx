@@ -25,7 +25,14 @@ export default function Board ({
 }: BoardProps) {
 
 	return (
-		<div className="flex gap-4 bg-sky-950 p-6 border rounded-4xl">
+		<div
+			className="flex gap-4 bg-sky-950 p-6 border rounded-4xl"
+			style={{
+				backgroundImage: "url('/shared/images/board-background.jpg')",
+				backgroundSize: 'cover',
+				backgroundPosition: 'center'
+			}}
+		>
 			{Array.from({ length: 7 }).map((_, i) => (
 				<BoardCol
 					key={i}

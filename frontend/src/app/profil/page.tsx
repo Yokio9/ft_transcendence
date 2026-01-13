@@ -7,7 +7,7 @@ export default function Profil () {
 			<VideoBackground src="/themes/profil/videos/background.mp4"
 			/>
 			<Image
-				src="/themes/profil/icons/profil_1.png"
+				src="/themes/profil/icons/avatar_1.png"
 				alt="Profil"
 				width={110}
 				height={110}

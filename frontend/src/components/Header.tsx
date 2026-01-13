@@ -15,7 +15,7 @@ export default function Header() {
 
 			<Link href={"/profil"} className="flex items-center gap-2 hover:opacity-70 transition">
  			 <Image
-    				src="/themes/profil/icons/profil_1.png"
+    				src="/themes/profil/icons/avatar_1.png"
     				alt="Profil"
     				width={30}
    					height={30}
