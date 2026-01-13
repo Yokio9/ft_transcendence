@@ -6,6 +6,7 @@ import authRouter from './routes/auth';
 import usersRouter from './routes/users';
 import friendsRouter from './routes/friends';
 import blockRouter from './routes/block';
+import gamesRouter from './routes/games';
 
 const app = express();
 
@@ -20,6 +21,7 @@ app.use('/auth', authRouter);
 app.use('/users', usersRouter);
 app.use('/friends', friendsRouter);
 app.use('/block', blockRouter);
+app.use('/games', gamesRouter);
 
 app.use(errorHandler);
 
