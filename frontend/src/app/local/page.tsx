@@ -30,6 +30,7 @@ export default function Local () {
 				setWin={setWin}
 				playerNumber={playerNumber}
 				setPlayerNumber={setPlayerNumber}
+				theme="themes"
 			/>
 		</>
 	)

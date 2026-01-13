@@ -11,7 +11,14 @@ type BoardProps = {
 	setWin: Dispatch<SetStateAction<number>>
 	playerNumber: number
 	setPlayerNumber: Dispatch<SetStateAction<number>>
+	theme: 'themes' | 'themes_2' | 'themes_3'
 }
+
+const themeBg = {
+  themes: "/themes/home/images/board-background.jpg",
+  themes_2: "/themes_2/home/images/board-background.jpg",
+  themes_3: "/themes_3/home/images/board-background.jpg",
+};
 
 export default function Board ({
 	player,
@@ -21,16 +28,19 @@ export default function Board ({
 	win,
 	setWin,
 	playerNumber,
-	setPlayerNumber
+	setPlayerNumber,
+	theme = 'themes'
 }: BoardProps) {
 
 	return (
 		<div
-			className="flex gap-4 bg-sky-950 p-6 border rounded-4xl"
+			className="flex gap-4 bg-sky-950 p-8 border-2 border-sky-800 rounded-4xl shadow-2xl"
 			style={{
-				backgroundImage: "url('/shared/images/board-background.jpg')",
+				backgroundImage: `url('${themeBg[theme]}')`,
 				backgroundSize: 'cover',
-				backgroundPosition: 'center'
+				backgroundPosition: 'center',
+				boxShadow: '0 30px 80px rgba(0, 0, 0, 0.9), 0 0 60px rgba(15, 118, 168, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -5px 20px rgba(0, 0, 0, 0.6)',
+				transform: 'perspective(1200px) rotateX(2deg) translateZ(20px)'
 			}}
 		>
 			{Array.from({ length: 7 }).map((_, i) => (
