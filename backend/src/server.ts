@@ -5,6 +5,7 @@ import { errorHandler } from './middleware/errorHandler';
 import authRouter from './routes/auth';
 import usersRouter from './routes/users';
 import friendsRouter from './routes/friends';
+import blockRouter from './routes/block';
 
 const app = express();
 
@@ -18,6 +19,7 @@ app.get('/health', (req, res) => {
 app.use('/auth', authRouter);
 app.use('/users', usersRouter);
 app.use('/friends', friendsRouter);
+app.use('/block', blockRouter);
 
 app.use(errorHandler);
 
