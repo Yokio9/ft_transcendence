@@ -397,34 +397,6 @@ Si oui à tout → **Mission accomplie** ✓
 
 ---
 
-## Avancement global
-
-**Fait:** 33/67 commits (49%)
-
-| Phase | Statut |
-|-------|--------|
-| 1. Infrastructure | DONE 10/10 |
-| 2. Authentication | DONE 10/10 |
-| 3. User Management | DONE 10/10 |
-| 4. Game API | EN COURS 2/6 |
-| 5. WebSocket | TODO 0/10 |
-| 6. Tournament | TODO 0/8 |
-| 7. Statistics | TODO 0/6 |
-| 8. Polish | TODO 0/7 |
-
----
-
-## Objectif
-
-**Main-in mi-février / fin février**
-
-**Qui fait quoi:**
-- Rodrigo: termine Games API + aide WebSocket
-- Alexandra: implémente WebSocket complet
-- Frontend team: intègre le WebSocket côté client
-
----
-
 ## Ressources utiles
 
 - Socket.io docs: https://socket.io/docs/v4/
