@@ -1,6 +1,7 @@
 import { Dispatch, SetStateAction } from "react";
 
 function checkVertical(board: number[][], line: number, length: number, playerNumber: number) {
+	debugger;
 	let colorFound = 1;
 	let i = length - 1;
 
@@ -104,7 +105,7 @@ export function playerWin(board: number[][], line: number, length: number, playe
 		setWin(playerNumber);
 }
 
-export function localGameplay(
+export function addColor(
 	colors: string[],
 	setColors: Dispatch<SetStateAction<string[]>>,
 	player: string,
@@ -113,50 +114,8 @@ export function localGameplay(
 	setBoard: Dispatch<SetStateAction<number[][]>>,
 	line: number,
 	playerNumber: number,
-	setPlayerNumber: React.Dispatch<React.SetStateAction<number>>,
-	mode: string
+	setPlayerNumber: React.Dispatch<React.SetStateAction<number>>
 ) {
-	debugger;
-	const player1 = 'bg-red-600';
-	const player2 = 'bg-yellow-300';
-
-	if (colors.length === 6)
-		return;
-	const colorsCopy = [...colors];
-	colorsCopy.push(player);
-	setColors([
-		...colorsCopy
-	])
-	const copy = board.map(row => [...row]);
-	if (player == player1)
-	{
-		copy[colors.length][line] = playerNumber;
-		setPlayer(player2);
-		setPlayerNumber(2);
-	}
-	else
-	{
-		copy[colors.length][line] = playerNumber;
-		setPlayer(player1);
-		setPlayerNumber(1);
-	}
-	setBoard(copy);
-	if (mode === 'ai')
-		aiGameplay(colorsCopy, setColors, 'bg-yellow-300', setPlayer, copy, setBoard, 0, 2, setPlayerNumber);
-}
-
-export function aiGameplay (
-	colors: string[],
-	setColors: Dispatch<SetStateAction<string[]>>,
-	player: string,
-	setPlayer: Dispatch<SetStateAction<string>>,
-	board: number[][],
-	setBoard: Dispatch<SetStateAction<number[][]>>,
-	line: number,
-	playerNumber: number,
-	setPlayerNumber: React.Dispatch<React.SetStateAction<number>>,
-) {
-	debugger;
 	const player1 = 'bg-red-600';
 	const player2 = 'bg-yellow-300';
 
