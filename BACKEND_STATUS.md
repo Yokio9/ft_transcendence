@@ -63,6 +63,31 @@
 
 ## À faire: WebSockets (Alexandra)
 
+### Mission: Système de communication temps réel complet
+
+**Objectif final:**
+À la fin de ta tâche, on doit pouvoir:
+1. Connecter le frontend au backend via WebSocket avec authentification JWT
+2. Rejoindre une "salle" de jeu (game room) avec l'ID de la partie
+3. Envoyer un coup depuis le frontend et le recevoir instantanément chez l'adversaire
+4. Gérer proprement les déconnexions (quitter la salle, nettoyer les connexions)
+5. Avoir un système de base qui peut être étendu plus tard pour chat/notifications
+
+**Livrable:**
+- Dossier `backend/src/socket/` avec tous les fichiers
+- `server.ts` modifié pour intégrer Socket.io
+- Documentation simple: comment tester avec un client
+- Code testé: on peut connecter 2 clients et ils reçoivent les events l'un de l'autre
+
+**Critères de succès:**
+- [ ] Frontend peut se connecter avec un token JWT
+- [ ] Plusieurs clients peuvent rejoindre la même game room
+- [ ] Un événement envoyé par client A arrive chez client B en temps réel
+- [ ] Les déconnexions sont gérées sans crash
+- [ ] Le code est propre et commenté
+
+---
+
 ### Pourquoi les WebSockets?
 
 Pour avoir de la **communication en temps réel** bidirectionnelle:
@@ -301,6 +326,74 @@ Une fois le setup de base fait, on pourra ajouter:
 - Matchmaking temps réel
 - Statut en ligne/hors ligne des users
 - Reconnexion automatique en cas de déconnexion
+
+---
+
+### 6. Comment savoir si c'est fini?
+
+**Test simple à faire:**
+
+1. Lance le backend: `npm run dev`
+2. Crée 2 fichiers de test (ou utilise Postman/un client Socket.io):
+
+```javascript
+// client1.js
+const io = require('socket.io-client');
+
+const socket = io('http://localhost:3000', {
+  auth: { token: 'TON_JWT_TOKEN_USER_1' }
+});
+
+socket.on('connect', () => {
+  console.log('Client 1 connecté');
+  socket.emit('game:join', 'test-game-123');
+  
+  // Envoyer un coup après 2 secondes
+  setTimeout(() => {
+    socket.emit('game:move', { gameId: 'test-game-123', column: 3 });
+    console.log('Client 1 a envoyé un coup');
+  }, 2000);
+});
+
+socket.on('game:move_made', (data) => {
+  console.log('Client 1 a reçu un coup:', data);
+});
+```
+
+```javascript
+// client2.js
+const io = require('socket.io-client');
+
+const socket = io('http://localhost:3000', {
+  auth: { token: 'TON_JWT_TOKEN_USER_2' }
+});
+
+socket.on('connect', () => {
+  console.log('Client 2 connecté');
+  socket.emit('game:join', 'test-game-123');
+});
+
+socket.on('game:move_made', (data) => {
+  console.log('Client 2 a reçu un coup:', data);
+  // Si tu vois ce message, ça marche!
+});
+```
+
+3. Lance les deux clients:
+```bash
+node client1.js &
+node client2.js &
+```
+
+4. **Si client2 affiche "Client 2 a reçu un coup" → C'EST BON, ta mission est complète!**
+
+**Questions à te poser:**
+- Est-ce que les deux clients se connectent sans erreur? ✓
+- Est-ce qu'ils rejoignent la même game room? ✓
+- Est-ce que le coup envoyé par client1 arrive chez client2? ✓
+- Est-ce que l'auth JWT fonctionne (token invalide = refusé)? ✓
+
+Si oui à tout → **Mission accomplie** ✓
 
 ---
 
