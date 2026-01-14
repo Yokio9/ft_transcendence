@@ -1,7 +1,7 @@
 'use client'
 import Circle from "./Circle"
-import { useState } from "react";
 import { addColor, playerWin } from "@/src/app/local/gameLogic";
+import { Dispatch, SetStateAction } from "react"
 
 export default function BoardCol ({
 	player = '',
@@ -10,6 +10,8 @@ export default function BoardCol ({
 	setBoard,
 	win,
 	setWin,
+	colors,
+	setColors,
 	line = 0,
 	playerNumber,
 	setPlayerNumber
@@ -23,9 +25,9 @@ export default function BoardCol ({
 	line: number,
 	playerNumber: number
 	setPlayerNumber: React.Dispatch<React.SetStateAction<number>>
+	colors: string[],
+	setColors: Dispatch<SetStateAction<string[][]>>,
 }) {
-
-	const [colors, setColors] = useState<string[]>([]);
 
 	function handleClick() {
 		if (win)

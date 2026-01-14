@@ -9,6 +9,12 @@ export default function Local () {
 	const [board, setBoard] = useState(grid);
 	const [playerNumber, setPlayerNumber] = useState(1);
 	const [win, setWin] = useState(0);
+	const [colors, setColors] = useState<string[][]>(Array.from({ length: 7 }, () => []));
+
+
+	useEffect(() => {
+		;
+	})
 
 	useEffect(() => {
 		if (win) {
@@ -24,6 +30,8 @@ export default function Local () {
 			<Board
 				player={player}
 				setPlayer={setPlayer}
+				colors={colors}
+				setColors={setColors}
 				board={board}
 				setBoard={setBoard}
 				win={win}

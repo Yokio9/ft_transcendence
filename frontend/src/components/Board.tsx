@@ -11,6 +11,8 @@ type BoardProps = {
 	setWin: Dispatch<SetStateAction<number>>
 	playerNumber: number
 	setPlayerNumber: Dispatch<SetStateAction<number>>
+	colors: string[][]
+	setColors: Dispatch<SetStateAction<string[][]>>
 	theme: 'themes' | 'themes_2' | 'themes_3'
 }
 
@@ -29,6 +31,8 @@ export default function Board ({
 	setWin,
 	playerNumber,
 	setPlayerNumber,
+	colors,
+	setColors,
 	theme = 'themes'
 }: BoardProps) {
 
@@ -55,6 +59,8 @@ export default function Board ({
 					setPlayer={setPlayer}
 					playerNumber={playerNumber}
 					setPlayerNumber={setPlayerNumber}
+					colors={colors[i]}
+					setColors={setColors}
 				/>
 			))}
 		</div>

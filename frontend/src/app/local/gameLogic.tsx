@@ -107,7 +107,7 @@ export function playerWin(board: number[][], line: number, length: number, playe
 
 export function addColor(
 	colors: string[],
-	setColors: Dispatch<SetStateAction<string[]>>,
+	setColors: Dispatch<SetStateAction<string[][]>>,
 	player: string,
 	setPlayer: Dispatch<SetStateAction<string>>,
 	board: number[][],
@@ -121,11 +121,13 @@ export function addColor(
 
 	if (colors.length === 6)
 		return;
-	setColors([
-		...colors, player
-	])
+	setColors(prevColors => {
+		const newColors = [...prevColors];
+		newColors[line] = [...colors, player];
+		return newColors;
+	})
 	const copy = board.map(row => [...row]);
-	if (player == player1)
+	if (player === player1)
 	{
 		copy[colors.length][line] = playerNumber;
 		setPlayer(player2);
