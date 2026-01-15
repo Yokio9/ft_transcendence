@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import { prisma } from '../lib/prisma';
+import { addPlayerToQueue, removePlayerFromQueue, findMatch } from '../utils/matchmaking';
 
 export const createGame = async (req: AuthRequest, res: Response) => {
   try {
@@ -67,5 +68,39 @@ export const makeMove = async (req: AuthRequest, res: Response) => {
     res.json({ message: 'Move made' });
   } catch (err) {
     res.status(500).json({ error: 'Failed to make move' });
+  }
+};
+
+export const matchmakeGame = async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    const opponentId = findMatch(userId);
+
+    if (opponentId) {
+      const newGame = await prisma.game.create({
+        data: {
+          player1Id: userId,
+          player2Id: opponentId,
+          status: 'PLAYING',
+          boardState: []
+        }
+      });
+      return res.json({ message: 'Match found', gameId: newGame.id });
+    } else {
+      addPlayerToQueue(userId);
+      return res.json({ message: 'waiting' });
+    }
+  } catch (err) {
+    res.status(500).json({ error: 'matchmaking fail' });
+  }
+};
+
+export const cancelMatchmaking = async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    removePlayerFromQueue(userId);
+    res.json({ message: 'cancelled' });
+  } catch (err) {
+    res.status(500).json({ error: 'failed' });
   }
 };
