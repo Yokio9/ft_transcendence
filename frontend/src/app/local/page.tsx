@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from "react";
-import BoardCol from "@/src/components/BoardCol";
+import Board from "../../components/Board";
+import VideoBackground from "../../components/VideoBackground";
 
 export default function Local () {
 	const [player, setPlayer] = useState('bg-red-600');
@@ -18,21 +19,19 @@ export default function Local () {
 	}, [win])
 
 	return (
-		<div className="flex gap-4 bg-sky-950 p-6 border rounded-4xl">
-			{Array.from({ length: 7 }).map((_, i) => (
-				<BoardCol
-					key={i}
-					line={i}
-					board={board}
-					setBoard={setBoard}
-					win={win}
-					setWin={setWin}
-					player={player}
-					setPlayer={setPlayer}
-					playerNumber={playerNumber}
-					setPlayerNumber={setPlayerNumber}
-				/>
-			))}
-		</div>
+		<>
+			<VideoBackground src="/themes/local/videos/background.mp4" />
+			<Board
+				player={player}
+				setPlayer={setPlayer}
+				board={board}
+				setBoard={setBoard}
+				win={win}
+				setWin={setWin}
+				playerNumber={playerNumber}
+				setPlayerNumber={setPlayerNumber}
+				theme="themes"
+			/>
+		</>
 	)
 }
