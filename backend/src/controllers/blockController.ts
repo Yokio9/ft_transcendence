@@ -18,8 +18,8 @@ export const blockUser = async (req: AuthRequest, res: Response) => {
     await prisma.friendship.deleteMany({
       where: {
         OR: [
-          { senderId: userId, receiverId: id },
-          { senderId: id, receiverId: userId }
+          { userId: userId, friendId: id },
+          { userId: id, friendId: userId }
         ]
       }
     });
