@@ -44,5 +44,34 @@ export const getUserStats = async (req: Request, res: Response) => {
 };
 
 export const getLeaderboard = async (req: Request, res: Response) => {
-  res.json({ message: 'not done yet' });
+  try {
+    const users = await prisma.user.findMany({
+      select: {
+        id: true,
+        username: true,
+        avatarUrl: true,
+        gamesWon: {
+          where: { status: 'FINISHED' }
+        }
+      }
+    });
+
+    const leaderboard = users.map(user => ({
+      userId: user.id,
+      username: user.username,
+      avatar: user.avatarUrl,
+      wins: user.gamesWon.length
+    }));
+
+    leaderboard.sort((a, b) => b.wins - a.wins);
+
+    const top10 = leaderboard.slice(0, 10);
+    
+    console.log('leaderboard:', top10);
+
+    res.json(top10);
+  } catch (err) {
+    console.log('leaderboard error:', err);
+    res.json([]);
+  }
 };
