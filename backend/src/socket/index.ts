@@ -1,5 +1,5 @@
-import { Server } from 'socket.io';
 import http from 'http';
+import { Server } from 'socket.io';
 import { env } from '../config/env';
 
 export const initSocket = (httpServer: http.Server) => {
