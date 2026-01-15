@@ -1,6 +1,8 @@
 import http from 'http';
 import { Server } from 'socket.io';
 import { env } from '../config/env';
+import { socketAuthMiddleware } from './middleware/auth';
+import { setupGameHandlers } from './handlers/gameHandler';
 
 export const initSocket = (httpServer: http.Server) => {
   const io = new Server(httpServer, {
@@ -10,7 +12,17 @@ export const initSocket = (httpServer: http.Server) => {
     }
   });
 
-  console.log('Socket.io initialized');
+  // Apply authentication middleware for sockets
+  io.use(socketAuthMiddleware);
 
+  // Handle new socket connections
+  io.on('connection', (socket) => {
+    console.log(`User connected: ${socket.data.userId}`);
+    
+    // Set up all game-related event handlers for this socket
+    setupGameHandlers(io, socket);
+  });
+
+  console.log('Socket.io initialized');
   return io;
 };
