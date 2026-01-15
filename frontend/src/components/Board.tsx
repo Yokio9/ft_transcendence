@@ -7,6 +7,9 @@ type BoardProps = {
 	setPlayer: Dispatch<SetStateAction<string>>
 	board: number[][]
 	setBoard: Dispatch<SetStateAction<number[][]>>
+	col: number
+	setCol: Dispatch<SetStateAction<number>>
+	setLine: Dispatch<SetStateAction<number>>
 	win: number
 	setWin: Dispatch<SetStateAction<number>>
 	playerNumber: number
@@ -33,6 +36,9 @@ export default function Board ({
 	setPlayerNumber,
 	colors,
 	setColors,
+	setLine,
+	col,
+	setCol,
 	theme = 'themes'
 }: BoardProps) {
 
@@ -50,7 +56,7 @@ export default function Board ({
 			{Array.from({ length: 7 }).map((_, i) => (
 				<BoardCol
 					key={i}
-					line={i}
+					index={i}
 					board={board}
 					setBoard={setBoard}
 					win={win}
@@ -61,6 +67,9 @@ export default function Board ({
 					setPlayerNumber={setPlayerNumber}
 					colors={colors[i]}
 					setColors={setColors}
+					col={col}
+					setCol={setCol}
+					setLine={setLine}
 				/>
 			))}
 		</div>

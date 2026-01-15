@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Board from "../../components/Board";
 import VideoBackground from "../../components/VideoBackground";
+import { updateBoard } from "./gameLogic";
 
 export default function Local () {
 	const [player, setPlayer] = useState('bg-red-600');
@@ -10,11 +11,15 @@ export default function Local () {
 	const [playerNumber, setPlayerNumber] = useState(1);
 	const [win, setWin] = useState(0);
 	const [colors, setColors] = useState<string[][]>(Array.from({ length: 7 }, () => []));
+	const [line, setLine] = useState(0);
+	const [col, setCol] = useState(0);
 
-
+	debugger;
 	useEffect(() => {
-		;
-	})
+		if (colors.every(column => column.length === 0))
+			return;
+		updateBoard(player, setPlayer, board, setBoard, col, line, playerNumber, setPlayerNumber, setWin);
+	}, [colors])
 
 	useEffect(() => {
 		if (win) {
@@ -28,6 +33,9 @@ export default function Local () {
 		<>
 			<VideoBackground src="/themes/local/videos/background.mp4" />
 			<Board
+				col={col}
+				setCol={setCol}
+				setLine={setLine}
 				player={player}
 				setPlayer={setPlayer}
 				colors={colors}
