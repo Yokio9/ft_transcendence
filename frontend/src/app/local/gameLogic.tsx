@@ -127,6 +127,29 @@ export function addColor(
 	setCol(colors.length);
 }
 
+export function aiAddColor(
+	player: string,
+	index: number,
+	colors: string[][],
+	setColors: Dispatch<SetStateAction<string[][]>>,
+	setLine: Dispatch<SetStateAction<number>>,
+	setCol: Dispatch<SetStateAction<number>>,
+) {
+	debugger;
+	if (colors[index].length === 6)
+		return;
+
+	setColors(prevColors => {
+		const newColors = [...prevColors];
+		newColors[index] = [...colors[index], player];
+		return newColors;
+	})
+
+	setLine(index);
+	setCol(colors[index].length);
+	return;
+}
+
 export function updateBoard(
 	player: string,
 	setPlayer: Dispatch<SetStateAction<string>>,

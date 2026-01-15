@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Board from "../../components/Board";
 import VideoBackground from "../../components/VideoBackground";
-import { updateBoard } from "./gameLogic";
+import { updateBoard, aiAddColor } from "./gameLogic";
 
 export default function Local () {
 	const [player, setPlayer] = useState('bg-red-600');
@@ -13,6 +13,7 @@ export default function Local () {
 	const [colors, setColors] = useState<string[][]>(Array.from({ length: 7 }, () => []));
 	const [line, setLine] = useState(0);
 	const [col, setCol] = useState(0);
+	const mode = 'ai';
 
 	debugger;
 	useEffect(() => {
@@ -20,6 +21,16 @@ export default function Local () {
 			return;
 		updateBoard(player, setPlayer, board, setBoard, col, line, playerNumber, setPlayerNumber, setWin);
 	}, [colors])
+
+	debugger;
+	useEffect(() => {
+		if (mode === 'ai' && playerNumber === 2 && win === 0)
+		{
+			setTimeout(() => {
+				aiAddColor(player, 6, colors, setColors, setLine, setCol)
+			}, 500);
+		}
+	}, [playerNumber, win])
 
 	useEffect(() => {
 		if (win) {

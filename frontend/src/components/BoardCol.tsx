@@ -37,7 +37,7 @@ export default function BoardCol ({
 }) {
 
 	function handleClick() {
-		if (win)
+		if (win || playerNumber !== 1)
 			return;
 		debugger;
 		addColor(player, index, colors, setColors, setLine, setCol);
