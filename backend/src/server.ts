@@ -1,3 +1,4 @@
+import http from 'http';
 import express from 'express';
 import cors from 'cors';
 import { env } from './config/env';
@@ -8,6 +9,7 @@ import friendsRouter from './routes/friends';
 import blockRouter from './routes/block';
 import gamesRouter from './routes/games';
 import statsRouter from './routes/stats';
+import { initSocket } from './socket';
 
 const app = express();
 
@@ -27,7 +29,10 @@ app.use('/stats', statsRouter);
 
 app.use(errorHandler);
 
-app.listen(env.PORT, () => {
+const server = http.createServer(app);
+const io = initSocket(server);
+export { io };
+
+server.listen(env.PORT, () => {
   console.log(`Server running on port ${env.PORT}`);
 });
-
