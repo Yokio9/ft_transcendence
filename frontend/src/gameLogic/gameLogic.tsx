@@ -1,5 +1,6 @@
 import { Dispatch, SetStateAction } from "react";
 import { playerWin } from "@/src/gameLogic/checkWin";
+import * as G from "../definitions/gameplay";
 
 export function addColor(
 	player: string,
@@ -10,7 +11,7 @@ export function addColor(
 	setCol: Dispatch<SetStateAction<number>>,
 ) {
 	debugger;
-	if (colors.length === 6)
+	if (colors.length === G.ROW_COUNT)
 		return;
 
 	setColors(prevColors => {
@@ -24,7 +25,7 @@ export function addColor(
 }
 
 function minmax() {
-	return Math.floor(Math.random() * 6);
+	return Math.floor(Math.random() * G.COL_COUNT);
 }
 
 export function aiAddColor(
@@ -36,7 +37,7 @@ export function aiAddColor(
 ) {
 	debugger;
 	const index = minmax();
-	if (colors[index].length === 6)
+	if (colors[index].length === G.ROW_COUNT)
 		return;
 
 	setColors(prevColors => {
@@ -62,22 +63,29 @@ export function updateBoard(
 	setWin: Dispatch<SetStateAction<number>>
 ) {
 	debugger;
-	const player1 = 'bg-red-600';
-	const player2 = 'bg-yellow-300';
 	const copy = board.map(row => [...row]);
-	if (player === player1)
+	if (player === G.PLAYER_ONE_COLOR)
 	{
 		copy[row][col] = playerNumber;
 		playerWin(copy, col, row, playerNumber, setWin);
-		setPlayer(player2);
+		setPlayer(G.PLAYER_TWO_COLOR);
 		setPlayerNumber(2);
 	}
 	else
 	{
 		copy[row][col] = playerNumber;
 		playerWin(copy, col, row, playerNumber, setWin);
-		setPlayer(player1);
+		setPlayer(G.PLAYER_ONE_COLOR);
 		setPlayerNumber(1);
 	}
 	setBoard(copy);
 }
+
+/* export function nextOpenRow(
+	board: number[][],
+	col: number
+) {
+
+}
+
+ */

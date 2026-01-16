@@ -1,7 +1,8 @@
 'use client'
 import BoardCol from "./BoardCol"
 import { useEffect, useState } from "react";
-import { updateBoard, aiAddColor } from "../app/local/gameLogic";
+import { updateBoard, aiAddColor } from "../gameLogic/gameLogic";
+import * as G from "../definitions/gameplay"
 
 type BoardProps = {
 	mode: string,
@@ -19,12 +20,12 @@ export default function Board ({
 	theme = 'themes'
 }: BoardProps) {
 
-	const [player, setPlayer] = useState('bg-red-600');
-	const grid = Array.from({ length: 6 }, () => Array(7).fill(0));
+	const [player, setPlayer] = useState<string>(G.PLAYER_ONE_COLOR);
+	const grid = Array.from({ length: G.ROW_COUNT }, () => Array(G.COL_COUNT).fill(0));
 	const [board, setBoard] = useState(grid);
 	const [playerNumber, setPlayerNumber] = useState(1);
 	const [win, setWin] = useState(0);
-	const [colors, setColors] = useState<string[][]>(Array.from({ length: 7 }, () => []));
+	const [colors, setColors] = useState<string[][]>(Array.from({ length: G.COL_COUNT }, () => []));
 	const [line, setLine] = useState(0);
 	const [col, setCol] = useState(0);
 
@@ -66,7 +67,7 @@ export default function Board ({
 				transform: 'perspective(1200px) rotateX(2deg) translateZ(20px)'
 			}}
 		>
-			{Array.from({ length: 7 }).map((_, i) => (
+			{Array.from({ length: G.COL_COUNT }).map((_, i) => (
 				<BoardCol
 					key={i}
 					index={i}

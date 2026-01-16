@@ -1,14 +1,15 @@
 'use client'
 import Circle from "./Circle"
-import { addColor } from "@/src/app/local/gameLogic";
+import { addColor } from "@/src/gameLogic/gameLogic";
 import { Dispatch, SetStateAction } from "react"
+import * as G from "../definitions/gameplay"
 
 export default function BoardCol ({
-	player = '',
+	player,
 	win,
 	colors,
 	setColors,
-	index = 0,
+	index,
 	playerNumber,
 	setLine,
 	setCol,
@@ -28,7 +29,7 @@ export default function BoardCol ({
 	function handleClick() {
 		if (win)
 			return;
-		if (playerNumber === 2 && mode === 'ai')
+		if (playerNumber === G.PLAYER_TWO_NBR && mode === 'ai')
 			return;
 		addColor(player, index, colors, setColors, setLine, setCol);
 	}
