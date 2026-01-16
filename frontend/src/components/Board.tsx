@@ -33,6 +33,7 @@ export default function Board ({
 		if (colors.every(column => column.length === 0))
 			return;
 		updateBoard(player, setPlayer, board, setBoard, col, line, playerNumber, setPlayerNumber, setWin);
+	// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [colors])
 
 	debugger;
@@ -40,9 +41,10 @@ export default function Board ({
 		if (mode === 'ai' && playerNumber === 2 && win === 0)
 		{
 			setTimeout(() => {
-				aiAddColor(player, 6, colors, setColors, setLine, setCol)
+				aiAddColor(player, colors, setColors, setLine, setCol)
 			}, 500);
 		}
+	// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [playerNumber, win])
 
 	useEffect(() => {
