@@ -1,7 +1,7 @@
 import { Dispatch, SetStateAction } from "react";
 import { playerWin } from "@/src/gameLogic/checkWin";
 import { scorePosition } from "./aiAlgorithm";
-import { PLAYER_ONE_COLOR, PLAYER_TWO_COLOR, ROW_COUNT } from "../definitions/game";
+import { PLAYER_ONE_COLOR, PLAYER_ONE_NBR, PLAYER_TWO_COLOR, PLAYER_TWO_NBR, ROW_COUNT } from "../definitions/game";
 
 export function addColor(
 	player: string,
@@ -64,15 +64,16 @@ export function updateBoard(
 		if (playerWin(newBoard, playerNumber))
 			setWin(playerNumber);
 		setPlayer(PLAYER_TWO_COLOR);
-		setPlayerNumber(2);
+		setPlayerNumber(PLAYER_TWO_NBR);
 	}
 	else
 	{
 		newBoard[row][col] = playerNumber;
+		//debugger;
 		if (playerWin(newBoard, playerNumber))
 			setWin(playerNumber);
 		setPlayer(PLAYER_ONE_COLOR);
-		setPlayerNumber(1);
+		setPlayerNumber(PLAYER_ONE_NBR);
 	}
 	setBoard(newBoard);
 
@@ -91,7 +92,7 @@ export function updateBoard(
 	});
 	console.log('open rows', openRows);
 	console.log('open cols', openCols); */
-	console.log('1 score', scorePosition(newBoard, 1));
-	console.log('2 score', scorePosition(newBoard, 2));
+	console.log('1 score', scorePosition(newBoard, PLAYER_ONE_NBR));
+	console.log('2 score', scorePosition(newBoard, PLAYER_TWO_NBR));
 	console.log();
 }

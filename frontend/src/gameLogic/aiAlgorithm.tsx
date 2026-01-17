@@ -136,6 +136,48 @@ export function minmax(
 		return move;
 	}
 
-	const move: Move = {col: 1, score: 0}
-	return move;
+	if (isMaximazingPlayer)
+	{
+		let value = -Infinity;
+		let bestCol = validCols[Math.floor(Math.random() * validCols.length)];
+		for (let i = 0; i < validCols.length; i++)
+		{
+			const row = nextOpenRow(board, validCols[i]);
+			const copyBoard = board.map(row => [...row]);
+			copyBoard[row][validCols[i]] = PLAYER_TWO_NBR;
+			const result = minmax(copyBoard, depth - 1, alpha, beta, !isMaximazingPlayer);
+			const newScore = result.score;
+			if (newScore > value)
+			{
+				value = newScore;
+				bestCol = validCols[i];
+			}
+			alpha = Math.max(alpha, value);
+			if (alpha >= beta) break;
+		}
+		const move: Move = {col: bestCol, score: value};
+		return move;
+	}
+	else
+	{
+		let value = Infinity;
+		let bestCol = validCols[Math.floor(Math.random() * validCols.length)];
+		for (let i = 0; i < validCols.length; i++)
+		{
+			const row = nextOpenRow(board, validCols[i]);
+			const copyBoard = board.map(row => [...row]);
+			copyBoard[row][validCols[i]] = PLAYER_ONE_NBR;
+			const result = minmax(copyBoard, depth - 1, alpha, beta, !isMaximazingPlayer);
+			const newScore = result.score;
+			if (newScore < value)
+			{
+				value = newScore;
+				bestCol = validCols[i];
+			}
+			beta = Math.min(beta, value);
+			if (alpha >= beta) break;
+		}
+		const move: Move = {col: bestCol, score: value};
+		return move;
+	}
 }

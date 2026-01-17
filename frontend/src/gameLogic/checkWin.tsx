@@ -1,4 +1,3 @@
-import { Dispatch, SetStateAction } from "react";
 import { COL_COUNT, ROW_COUNT } from "../definitions/game";
 
 function checkVertical(board: number[][], playerNumber: number) {
@@ -16,7 +15,7 @@ function checkVertical(board: number[][], playerNumber: number) {
 
 function checkHorizontal(board: number[][], playerNumber: number) {
 	for (let col = 0; col < COL_COUNT; col++) {
-		for (let row = 0; row < ROW_COUNT - 2; row++) {
+		for (let row = 0; row < ROW_COUNT - 3; row++) {
 			if (board[row][col] === playerNumber
 					&& board[row + 1][col] === playerNumber
 					&& board[row + 2][col] === playerNumber
