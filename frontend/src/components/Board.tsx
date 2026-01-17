@@ -2,8 +2,8 @@
 import BoardCol from "./BoardCol"
 import { useEffect, useState } from "react";
 import { updateBoard, aiAddColor } from "../gameLogic/gameLogic";
-import * as G from "../definitions/gameplay"
 import { minmax } from "../gameLogic/aiAlgorithm";
+import { COL_COUNT, PLAYER_ONE_COLOR, ROW_COUNT } from "../definitions/game";
 
 type BoardProps = {
 	mode: string,
@@ -21,12 +21,12 @@ export default function Board ({
 	theme = 'themes'
 }: BoardProps) {
 
-	const [player, setPlayer] = useState<string>(G.PLAYER_ONE_COLOR);
-	const grid = Array.from({ length: G.ROW_COUNT }, () => Array(G.COL_COUNT).fill(0));
+	const [player, setPlayer] = useState<string>(PLAYER_ONE_COLOR);
+	const grid = Array.from({ length: ROW_COUNT }, () => Array(COL_COUNT).fill(0));
 	const [board, setBoard] = useState(grid);
 	const [playerNumber, setPlayerNumber] = useState(1);
 	const [win, setWin] = useState(0);
-	const [colors, setColors] = useState<string[][]>(Array.from({ length: G.COL_COUNT }, () => []));
+	const [colors, setColors] = useState<string[][]>(Array.from({ length: COL_COUNT }, () => []));
 	const [line, setLine] = useState(0);
 	const [col, setCol] = useState(0);
 
@@ -41,8 +41,8 @@ export default function Board ({
 		if (mode === 'ai' && playerNumber === 2 && win === 0)
 		{
 			setTimeout(() => {
-				const colToPlay = minmax(board, 5, -Infinity, Infinity, true);
-				aiAddColor(player, colors, colToPlay, setColors, setLine, setCol)
+				const move = minmax(board, 5, -Infinity, Infinity, true);
+				aiAddColor(player, colors, move.col, setColors, setLine, setCol)
 			}, 500);
 		}
 	// eslint-disable-next-line react-hooks/exhaustive-deps
@@ -67,7 +67,7 @@ export default function Board ({
 				transform: 'perspective(1200px) rotateX(2deg) translateZ(20px)'
 			}}
 		>
-			{Array.from({ length: G.COL_COUNT }).map((_, i) => (
+			{Array.from({ length: COL_COUNT }).map((_, i) => (
 				<BoardCol
 					key={i}
 					index={i}

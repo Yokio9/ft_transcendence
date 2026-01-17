@@ -21,3 +21,8 @@ export const {
 	PLAYER_ONE_COLOR,
 	PLAYER_TWO_COLOR
 } = gameDefinitions;
+
+export type Move = {
+	col: number,
+	score: number
+}

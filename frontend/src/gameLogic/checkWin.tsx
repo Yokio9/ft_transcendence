@@ -1,5 +1,5 @@
 import { Dispatch, SetStateAction } from "react";
-import { COL_COUNT, ROW_COUNT } from "../definitions/gameplay";
+import { COL_COUNT, ROW_COUNT } from "../definitions/game";
 
 function checkVertical(board: number[][], playerNumber: number) {
 	for (let row = 0; row < ROW_COUNT; row++) {

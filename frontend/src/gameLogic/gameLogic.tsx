@@ -1,7 +1,7 @@
 import { Dispatch, SetStateAction } from "react";
 import { playerWin } from "@/src/gameLogic/checkWin";
-import * as G from "../definitions/gameplay";
 import { scorePosition } from "./aiAlgorithm";
+import { PLAYER_ONE_COLOR, PLAYER_TWO_COLOR, ROW_COUNT } from "../definitions/game";
 
 export function addColor(
 	player: string,
@@ -11,7 +11,7 @@ export function addColor(
 	setLine: Dispatch<SetStateAction<number>>,
 	setCol: Dispatch<SetStateAction<number>>,
 ) {
-	if (colors.length === G.ROW_COUNT)
+	if (colors.length === ROW_COUNT)
 		return;
 
 	setColors(prevColors => {
@@ -32,7 +32,7 @@ export function aiAddColor(
 	setLine: Dispatch<SetStateAction<number>>,
 	setCol: Dispatch<SetStateAction<number>>,
 ) {
-	if (colors[index].length === G.ROW_COUNT)
+	if (colors[index].length === ROW_COUNT)
 		return;
 
 	setColors(prevColors => {
@@ -58,12 +58,12 @@ export function updateBoard(
 	setWin: Dispatch<SetStateAction<number>>
 ) {
 	const newBoard = oldBoard.map(row => [...row]);
-	if (player === G.PLAYER_ONE_COLOR)
+	if (player === PLAYER_ONE_COLOR)
 	{
 		newBoard[row][col] = playerNumber;
 		if (playerWin(newBoard, playerNumber))
 			setWin(playerNumber);
-		setPlayer(G.PLAYER_TWO_COLOR);
+		setPlayer(PLAYER_TWO_COLOR);
 		setPlayerNumber(2);
 	}
 	else
@@ -71,7 +71,7 @@ export function updateBoard(
 		newBoard[row][col] = playerNumber;
 		if (playerWin(newBoard, playerNumber))
 			setWin(playerNumber);
-		setPlayer(G.PLAYER_ONE_COLOR);
+		setPlayer(PLAYER_ONE_COLOR);
 		setPlayerNumber(1);
 	}
 	setBoard(newBoard);
@@ -91,5 +91,7 @@ export function updateBoard(
 	});
 	console.log('open rows', openRows);
 	console.log('open cols', openCols); */
-	console.log(`${playerNumber} score`, scorePosition(newBoard, playerNumber));
+	console.log('1 score', scorePosition(newBoard, 1));
+	console.log('2 score', scorePosition(newBoard, 2));
+	console.log();
 }
