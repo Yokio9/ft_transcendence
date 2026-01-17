@@ -53,6 +53,47 @@ export const acceptRequest = async (req: AuthRequest, res: Response) => {
   }
 };
 
+export const getPendingRequests = async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+
+    const pending = await prisma.friendship.findMany({
+      where: { friendId: userId, status: 'PENDING' },
+      include: {
+        user: { select: { id: true, username: true, avatarUrl: true } }
+      }
+    });
+
+    res.json(pending.map(p => ({ ...p.user, requestId: p.id })));
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to get pending' });
+  }
+};
+
+export const removeFriend = async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    const friendId = req.params.id;
+
+    const deleted = await prisma.friendship.deleteMany({
+      where: {
+        OR: [
+          { userId, friendId, status: 'ACCEPTED' },
+          { userId: friendId, friendId: userId, status: 'ACCEPTED' }
+        ]
+      }
+    });
+
+    if (deleted.count === 0) {
+      return res.status(404).json({ error: 'Not friends' });
+    }
+
+    res.json({ message: 'Removed' });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to remove' });
+  }
+};
+
 export const rejectRequest = async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.user!.userId;
