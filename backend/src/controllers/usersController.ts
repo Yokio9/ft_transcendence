@@ -53,6 +53,27 @@ export const updateProfile = async (req: AuthRequest, res: Response) => {
   }
 };
 
+export const searchUsers = async (req: Request, res: Response) => {
+  try {
+    const q = req.query.q as string;
+    if (!q || q.length < 2) {
+      return res.status(400).json({ error: 'Query too short' });
+    }
+
+    const users = await prisma.user.findMany({
+      where: {
+        username: { contains: q, mode: 'insensitive' }
+      },
+      select: { id: true, username: true, avatarUrl: true },
+      take: 10
+    });
+
+    res.json(users);
+  } catch (err) {
+    res.status(500).json({ error: 'Search failed' });
+  }
+};
+
 export const uploadAvatar = async (req: AuthRequest, res: Response) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'No file' });

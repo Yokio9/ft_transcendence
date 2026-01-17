@@ -29,6 +29,9 @@ model User {
   gamesWon         Game[]       @relation("Winner")
   tournamentsCreated    Tournament[]              @relation("Creator")
   tournamentParticipations TournamentParticipant[]
+  
+  blockedUsers User[] @relation("BlockedUsers")
+  blockedBy    User[] @relation("BlockedUsers")
 }
 
 model Friendship {
