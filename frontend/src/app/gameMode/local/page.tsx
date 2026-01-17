@@ -1,6 +1,6 @@
 'use client'
-import Board from "../../components/Board";
-import VideoBackground from "../../components/VideoBackground";
+import Board from "../../../components/Board";
+import VideoBackground from "../../../components/VideoBackground";
 
 export default function Local () {
 

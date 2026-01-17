@@ -1,5 +1,5 @@
 import Image from "next/image"
-import VideoBackground from "../../components/VideoBackground";
+import VideoBackground from "../../../components/VideoBackground";
 
 
 export default function Tournois () {
