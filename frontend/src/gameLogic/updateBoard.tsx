@@ -1,7 +1,12 @@
 import { Dispatch, SetStateAction } from "react";
 import { playerWin } from "@/src/gameLogic/checkWin";
-import { scorePosition } from "./aiAlgorithm";
-import { PLAYER_ONE_COLOR, PLAYER_ONE_NBR, PLAYER_TWO_COLOR, PLAYER_TWO_NBR, ROW_COUNT } from "../definitions/game";
+import {
+	PLAYER_ONE_COLOR,
+	PLAYER_ONE_NBR,
+	PLAYER_TWO_COLOR,
+	PLAYER_TWO_NBR,
+	ROW_COUNT
+} from "../definitions/game";
 
 export function addColor(
 	player: string,
@@ -69,30 +74,10 @@ export function updateBoard(
 	else
 	{
 		newBoard[row][col] = playerNumber;
-		//debugger;
 		if (playerWin(newBoard, playerNumber))
 			setWin(playerNumber);
 		setPlayer(PLAYER_ONE_COLOR);
 		setPlayerNumber(PLAYER_ONE_NBR);
 	}
 	setBoard(newBoard);
-
-/* debug to know what moves are valid
-	const openCols = openCol(newBoard);
-	const openRows: number[] = [];
-	console.log('the board', newBoard[0]);
-	console.log('the board', newBoard[1]);
-	console.log('the board', newBoard[2]);
-	console.log('the board', newBoard[3]);
-	console.log('the board', newBoard[4]);
-	console.log('the board', newBoard[5]);
-	console.log();
-	openCols.forEach(col => {
-		openRows.push(nextOpenRow(newBoard, col));
-	});
-	console.log('open rows', openRows);
-	console.log('open cols', openCols); */
-	console.log('1 score', scorePosition(newBoard, PLAYER_ONE_NBR));
-	console.log('2 score', scorePosition(newBoard, PLAYER_TWO_NBR));
-	console.log();
 }

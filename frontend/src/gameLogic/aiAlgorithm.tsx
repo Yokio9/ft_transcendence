@@ -33,29 +33,22 @@ export function scorePosition(
 	score *= 3;
 
 	const window:number[] = [];
-	//console.log('ROW ROW ROW ROW ROW ROW ROW ROW ROW ROW ROW ROW');
 	for (let row = 0; row < ROW_COUNT; row++) {
 		for (let col = 0; col < COL_COUNT - 3; col++) {
 			for (let i = 0; i < WINDOW_LENGTH; i++) {
 				window[i] = board[row][col + i];
 			}
-
-			//console.log(`row ${row}`, window, 'window score', evaluateWindow(window, playerNumber));
 			score += evaluateWindow(window, playerNumber);
 		}
-		//console.log();
 	}
 
-	//console.log('COL COL COL COL COL COL COL COL COL COL COL COL');
 	for (let col = 0; col < COL_COUNT; col++) {
 		for (let row = 0; row < ROW_COUNT - 3; row++) {
 			for (let i = 0; i < WINDOW_LENGTH; i++) {
 				window[i] = board[row + i][col];
 			}
-			//console.log(`col ${col}`, window, 'window score', evaluateWindow(window, playerNumber));
 			score += evaluateWindow(window, playerNumber);
 		}
-		//console.log();
 	}
 
 	for (let row = 0; row < ROW_COUNT - 3; row++) {
@@ -158,6 +151,7 @@ export function minmax(
 		const move: Move = {col: bestCol, score: value};
 		return move;
 	}
+
 	else
 	{
 		let value = Infinity;

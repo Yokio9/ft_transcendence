@@ -1,7 +1,7 @@
 'use client'
 import BoardCol from "./BoardCol"
 import { useEffect, useState } from "react";
-import { updateBoard, aiAddColor } from "../gameLogic/gameLogic";
+import { updateBoard, aiAddColor } from "../gameLogic/updateBoard";
 import { minmax } from "../gameLogic/aiAlgorithm";
 import { COL_COUNT, PLAYER_ONE_COLOR, ROW_COUNT } from "../definitions/game";
 
