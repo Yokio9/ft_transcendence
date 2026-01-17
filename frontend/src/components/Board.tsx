@@ -3,6 +3,7 @@ import BoardCol from "./BoardCol"
 import { useEffect, useState } from "react";
 import { updateBoard, aiAddColor } from "../gameLogic/gameLogic";
 import * as G from "../definitions/gameplay"
+import { minmax } from "../gameLogic/aiAlgorithm";
 
 type BoardProps = {
 	mode: string,
@@ -29,7 +30,6 @@ export default function Board ({
 	const [line, setLine] = useState(0);
 	const [col, setCol] = useState(0);
 
-	debugger;
 	useEffect(() => {
 		if (colors.every(column => column.length === 0))
 			return;
@@ -37,12 +37,12 @@ export default function Board ({
 	// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [colors])
 
-	debugger;
 	useEffect(() => {
 		if (mode === 'ai' && playerNumber === 2 && win === 0)
 		{
 			setTimeout(() => {
-				aiAddColor(player, colors, setColors, setLine, setCol)
+				const colToPlay = minmax(board, 5, -Infinity, Infinity, true);
+				aiAddColor(player, colors, colToPlay, setColors, setLine, setCol)
 			}, 500);
 		}
 	// eslint-disable-next-line react-hooks/exhaustive-deps

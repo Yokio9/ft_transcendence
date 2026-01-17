@@ -1,106 +1,64 @@
 import { Dispatch, SetStateAction } from "react";
+import { COL_COUNT, ROW_COUNT } from "../definitions/gameplay";
 
-function checkVertical(board: number[][], col: number, row: number, playerNumber: number) {
-	debugger;
-	let colorFound = 1;
-	let i = row - 1;
-
-	while (i >= 0 && board[i][col] === playerNumber)
-	{
-		colorFound++;
-		i--;
+function checkVertical(board: number[][], playerNumber: number) {
+	for (let row = 0; row < ROW_COUNT; row++) {
+		for (let col = 0; col < COL_COUNT - 3; col++) {
+			if (board[row][col] === playerNumber
+					&& board[row][col + 1] === playerNumber
+					&& board[row][col + 2] === playerNumber
+					&& board[row][col + 3] === playerNumber)
+				return true;
+		}
 	}
-
-	i = row + 1;
-	while (i < 6 && board[i][col] === playerNumber)
-	{
-		colorFound++;
-		i++;
-	}
-
-	if (colorFound >= 4)
-		return true;
 	return false;
 }
 
-function checkHorizontal(board: number[][], col: number, row: number, playerNumber: number) {
-	let colorFound = 1;
-	let i = col - 1;
-
-	while (i >= 0 && board[row][i] === playerNumber)
-	{
-		colorFound++;
-		i--;
+function checkHorizontal(board: number[][], playerNumber: number) {
+	for (let col = 0; col < COL_COUNT; col++) {
+		for (let row = 0; row < ROW_COUNT - 2; row++) {
+			if (board[row][col] === playerNumber
+					&& board[row + 1][col] === playerNumber
+					&& board[row + 2][col] === playerNumber
+					&& board[row + 3][col] === playerNumber)
+				return true;
+		}
 	}
-
-	i = col + 1;
-	while (i < 7 && board[row][i] === playerNumber)
-	{
-		colorFound++;
-		i++;
-	}
-
-	if (colorFound >= 4)
-		return true;
 	return false;
 }
 
-function checkUpwardDiagonal(board: number[][], col: number, row: number, playerNumber: number) {
-	let colorFound = 1;
-	let i = row - 1;
-	let j = col - 1;
-
-	while (i >= 0 && j >= 0 && board[i][j] === playerNumber)
-	{
-		colorFound++;
-		i--;
-		j--;
+function checkUpwardDiagonal(board: number[][], playerNumber: number) {
+	for (let row = 0; row < ROW_COUNT - 3; row++) {
+		for (let col = 0; col < COL_COUNT - 3; col++) {
+			if (board[row][col] === playerNumber
+					&& board[row + 1][col + 1] === playerNumber
+					&& board[row + 2][col + 2] === playerNumber
+					&& board[row + 3][col + 3] === playerNumber)
+				return true;
+		}
 	}
-
-	i = row + 1;
-	j = col + 1;
-	while (i < 6 && j < 7 && board[i][j] === playerNumber)
-	{
-		colorFound++;
-		i++;
-		j++;
-	}
-
-	if (colorFound >= 4)
-		return true;
 	return false;
 }
 
-function checkDownwardDiagonal(board: number[][], col: number, row: number, playerNumber: number) {
-	let colorFound = 1;
-	let i = row - 1;
-	let j = col + 1;
-
-	while (i >= 0 && j <= 7 && board[i][j] === playerNumber)
-	{
-		colorFound++;
-		i--;
-		j++;
+function checkDownwardDiagonal(board: number[][], playerNumber: number) {
+	for (let row = 3; row < ROW_COUNT; row++) {
+		for (let col = 0; col < COL_COUNT - 3; col++) {
+			if (board[row][col] === playerNumber
+					&& board[row - 1][col + 1] === playerNumber
+					&& board[row - 2][col + 2] === playerNumber
+					&& board[row - 3][col + 3] === playerNumber)
+				return true;
+		}
 	}
-
-	i = row + 1;
-	j = col - 1;
-	while (i < 6 && j >= 0 && board[i][j] === playerNumber)
-	{
-		colorFound++;
-		i++;
-		j--;
-	}
-
-	if (colorFound >= 4)
-		return true;
 	return false;
 }
 
-export function playerWin(board: number[][], col: number, row: number, playerNumber: number, setWin: Dispatch<SetStateAction<number>>) {
-	if (checkHorizontal(board, col, row, playerNumber)
-			|| checkVertical(board, col, row, playerNumber)
-			|| checkUpwardDiagonal(board, col, row, playerNumber)
-			|| checkDownwardDiagonal(board, col, row, playerNumber))
-		setWin(playerNumber);
+export function playerWin(
+	board: number[][],
+	playerNumber: number,
+) {
+	return (checkHorizontal(board, playerNumber)
+				|| checkVertical(board, playerNumber)
+				|| checkUpwardDiagonal(board, playerNumber)
+				|| checkDownwardDiagonal(board, playerNumber))
 }
