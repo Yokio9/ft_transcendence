@@ -7,6 +7,7 @@ import { COL_COUNT, PLAYER_ONE_COLOR, ROW_COUNT } from "../definitions/game";
 
 type BoardProps = {
 	mode: string,
+	level?: string,
 	theme: 'themes' | 'themes_2' | 'themes_3'
 }
 
@@ -18,6 +19,7 @@ const themeBg = {
 
 export default function Board ({
 	mode,
+	level= '',
 	theme = 'themes'
 }: BoardProps) {
 
@@ -41,7 +43,12 @@ export default function Board ({
 		if (mode === 'ai' && playerNumber === 2 && win === 0)
 		{
 			setTimeout(() => {
-				const move = minmax(board, 5, -Infinity, Infinity, true);
+				let depth = 0;
+				if (level === 'easy') depth = 1;
+				else if (level === 'intermediate') depth = 2;
+				else if (level === 'hard') depth = 3;
+
+				const move = minmax(board, depth, -Infinity, Infinity, true);
 				aiAddColor(player, colors, move.col, setColors, setLine, setCol)
 			}, 500);
 		}
