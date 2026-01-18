@@ -4,8 +4,7 @@ export default function Footer() {
 			<div>dimatayi</div>
 			<div>jquinodo</div>
 			<div>rtari-ca</div>
+			<div>aledos-s</div>
 		</div>
 	)
 }
-
-
