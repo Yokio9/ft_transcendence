@@ -2,8 +2,8 @@
 import BoardCol from "./BoardCol"
 import { useEffect, useState } from "react";
 import { updateBoard, aiAddColor } from "@/src/gameLogic/updateBoard";
-import { minmax } from "@/src/gameLogic/aiAlgorithm";
-import { COL_COUNT, PLAYER_ONE_COLOR, ROW_COUNT } from "@/src/definitions/game";
+import { aiMove } from "@/src/gameLogic/aiAlgorithm";
+import { COL_COUNT, Difficulty, PLAYER_ONE_COLOR, ROW_COUNT } from "@/src/definitions/game";
 
 type BoardProps = {
 	mode: string,
@@ -19,7 +19,7 @@ const themeBg = {
 
 export default function Board ({
 	mode,
-	level= '',
+	level= 'medium',
 	theme = 'themes'
 }: BoardProps) {
 
@@ -43,12 +43,7 @@ export default function Board ({
 		if (mode === 'ai' && playerNumber === 2 && win === 0)
 		{
 			setTimeout(() => {
-				let depth = 0;
-				if (level === 'easy') depth = 1;
-				else if (level === 'intermediate') depth = 2;
-				else if (level === 'hard') depth = 3;
-
-				const move = minmax(board, depth, -Infinity, Infinity, true);
+				const move = aiMove(board, level as Difficulty);
 				aiAddColor(player, colors, move.col, setColors, setLine, setCol)
 			}, 500);
 		}

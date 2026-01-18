@@ -1,5 +1,5 @@
 import { playerWin } from "./checkWin";
-import { COL_COUNT, EMPTY, Move, PLAYER_ONE_NBR, PLAYER_TWO_NBR, ROW_COUNT, WINDOW_LENGTH } from "../definitions/game";
+import { COL_COUNT, Difficulty, DifficultySettings, EMPTY, Move, PLAYER_ONE_NBR, PLAYER_TWO_NBR, ROW_COUNT, WINDOW_LENGTH } from "../definitions/game";
 
 export function nextOpenRow(
 	board: number[][],
@@ -27,8 +27,9 @@ export function scorePosition(
 	playerNumber: number
 ) {
 	let score = 0;
+	const centerCol = Math.floor(COL_COUNT / 2);
 	board.forEach(row => {
-		if (row[ROW_COUNT / 2] === playerNumber) score++;
+		if (row[centerCol] === playerNumber) score++;
 	});
 	score *= 3;
 
@@ -111,6 +112,7 @@ export function minmax(
 	alpha: number,
 	beta: number,
 	isMaximazingPlayer: boolean,
+	topN: number = 1
 ) {
 	const validCols = openCol(board);
 	const isEnd = end(board, validCols);
@@ -123,6 +125,8 @@ export function minmax(
 				move.score = -Infinity;
 			else if (playerWin(board, PLAYER_TWO_NBR))
 				move.score = Infinity;
+			else
+				move.score = 0;
 		}
 		else
 			move.score = scorePosition(board, PLAYER_TWO_NBR);
@@ -131,25 +135,29 @@ export function minmax(
 
 	if (isMaximazingPlayer)
 	{
-		let value = -Infinity;
-		let bestCol = validCols[Math.floor(Math.random() * validCols.length)];
+		const moveScores: {col: number, score: number}[] = [];
 		for (let i = 0; i < validCols.length; i++)
 		{
 			const row = nextOpenRow(board, validCols[i]);
 			const copyBoard = board.map(row => [...row]);
 			copyBoard[row][validCols[i]] = PLAYER_TWO_NBR;
-			const result = minmax(copyBoard, depth - 1, alpha, beta, !isMaximazingPlayer);
-			const newScore = result.score;
-			if (newScore > value)
-			{
-				value = newScore;
-				bestCol = validCols[i];
+
+			if (playerWin(copyBoard, PLAYER_TWO_NBR)) {
+				return {col: validCols[i], score: Infinity};
 			}
-			alpha = Math.max(alpha, value);
+
+			const result = minmax(copyBoard, depth - 1, alpha, beta, !isMaximazingPlayer, topN);
+			const newScore = result.score;
+			moveScores.push({col: validCols[i], score: newScore});
+			alpha = Math.max(alpha, newScore);
 			if (alpha >= beta) break;
 		}
-		const move: Move = {col: bestCol, score: value};
-		return move;
+		moveScores.sort((a, b) => b.score - a.score);
+		const numToConsider = Math.min(topN, moveScores.length);
+		const randomIndex = Math.floor(Math.random() * numToConsider);
+		const chosenMove = moveScores[randomIndex];
+
+		return {col: chosenMove.col, score: chosenMove.score};
 	}
 
 	else
@@ -174,4 +182,52 @@ export function minmax(
 		const move: Move = {col: bestCol, score: value};
 		return move;
 	}
+}
+
+export function aiMove(
+	board: number[][],
+	difficulty: Difficulty = 'medium'
+): Move {
+	const config = DifficultySettings[difficulty];
+
+	const validCols = openCol(board);
+	if (validCols.length === 0) {
+		return {col: -1, score: 0};
+	}
+
+	for (const col of validCols) {
+		const row = nextOpenRow(board, col);
+		const copyBoard = board.map(row => [...row]);
+		copyBoard[row][col] = PLAYER_TWO_NBR;
+		if (playerWin(copyBoard, PLAYER_TWO_NBR)) {
+				return {col: col, score: Infinity};
+		}
+	}
+
+	for (const col of validCols) {
+		const row = nextOpenRow(board, col);
+		const copyBoard = board.map(row => [...row]);
+		copyBoard[row][col] = PLAYER_ONE_NBR;
+		if (playerWin(copyBoard, PLAYER_ONE_NBR)) {
+				return {col: col, score: 0};
+		}
+	}
+
+	const move = minmax(
+		board,
+		config.depth,
+		-Infinity,
+		Infinity,
+		true,
+		config.topN
+	);
+
+	if (move.col < 0 || move.col >= COL_COUNT) {
+		return {
+			col: validCols[Math.floor(Math.random() * validCols.length)],
+			score: 0
+		};
+	}
+
+	return move;
 }
