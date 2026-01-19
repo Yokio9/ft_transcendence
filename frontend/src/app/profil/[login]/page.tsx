@@ -1,15 +1,13 @@
+
+'use client'
+import { useTheme } from "@/src/context/ThemeContext";
 import Image from "next/image";
 import Link from "next/link";
 import Button from "@/src/components/Button";
 import VideoBackground from "@/src/components/VideoBackground";
 
-export default async function Profil ({
-	searchParams
-}: {
-	searchParams: Promise<{ theme?: string }>
-}) {
-	const params = await searchParams;
-	const theme = params.theme || "themes";
+export default function Profil () {
+	const { theme } = useTheme();
 
 	return (
 		<>

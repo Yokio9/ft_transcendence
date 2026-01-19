@@ -6,7 +6,7 @@ export default function Header() {
 		<div className="flex justify-between items-center border-b border-gray-400 text-xl h-20 px-5">
 			<Link href={"/"}>
 			 <Image
-    				src="/shared/icons/logo.png"
+    				src="/shared/icons/logo_2.png"
     				alt="logo"
     				width={80}
    					height={80}

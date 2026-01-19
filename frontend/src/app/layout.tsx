@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import { ThemeProvider } from "../context/ThemeContext";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -27,13 +28,15 @@ export default function RootLayout({
 	return (
 		<html lang="en">
 			<body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-zinc-200 relative`}>
-				<div className="flex flex-col min-h-screen max-w-5/6 mx-auto bg-white/20">
-					<Header />
-					<main className="flex-1 flex items-center justify-center">
-						{children}
-					</main>
-					<Footer />
-				</div>
+				<ThemeProvider>
+					<div className="flex flex-col min-h-screen max-w-5/6 mx-auto bg-white/0">
+						<Header />
+						<main className="flex-1 flex items-center justify-center">
+							{children}
+						</main>
+						<Footer />
+					</div>
+				</ThemeProvider>
 			</body>
 		</html>
 	);

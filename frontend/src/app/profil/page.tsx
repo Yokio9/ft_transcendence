@@ -1,12 +1,15 @@
+'use client'
+import { useTheme } from "@/src/context/ThemeContext";
 import Image from "next/image"
 import VideoBackground from "@/src/components/VideoBackground";
 import Button from "@/src/components/Button";
 
 export default function Profil () {
+	const { theme } = useTheme();
+
 	return (
 		<>
-			<VideoBackground src="/themes/profil/videos/background.mp4"
-			/>
+			<VideoBackground src={`/${theme}/profil/videos/background.mp4`}/>
 			<Image
 				src="/themes/profil/icons/avatar_1.png"
 				alt="Profil"
