@@ -12,6 +12,7 @@ type BoardProps = {
 	playerNumber: number
 	setPlayerNumber: Dispatch<SetStateAction<number>>
 	theme: 'themes' | 'themes_2' | 'themes_3'
+	onMove: (col: number) => void
 }
 
 const themeBg = {
@@ -29,7 +30,8 @@ export default function Board ({
 	setWin,
 	playerNumber,
 	setPlayerNumber,
-	theme = 'themes'
+	theme = 'themes',
+	onMove
 }: BoardProps) {
 
 	return (
@@ -55,6 +57,7 @@ export default function Board ({
 					setPlayer={setPlayer}
 					playerNumber={playerNumber}
 					setPlayerNumber={setPlayerNumber}
+					onMove={onMove}
 				/>
 			))}
 		</div>

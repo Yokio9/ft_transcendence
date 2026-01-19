@@ -12,7 +12,8 @@ export default function BoardCol ({
 	setWin,
 	line = 0,
 	playerNumber,
-	setPlayerNumber
+	setPlayerNumber,
+	onMove
 } : {
 	player: string,
 	setPlayer: React.Dispatch<React.SetStateAction<string>>,
@@ -23,25 +24,47 @@ export default function BoardCol ({
 	line: number,
 	playerNumber: number
 	setPlayerNumber: React.Dispatch<React.SetStateAction<number>>
+	onMove?: (col: number) => void
 }) {
 
 	const [colors, setColors] = useState<string[]>([]);
 
+	const getColor = (row: number) => {
+	const cell = board[row]?.[line];
+	if (cell === 1) return 'bg-red-600';
+	if (cell === 2) return 'bg-yellow-400';
+	return '';
+	};
+
+	const showColor = (idx: number) => {
+	if (onMove) 
+		return getColor(idx);
+	else
+		return colors[idx];
+	};
+
 	function handleClick() {
 		if (win)
 			return;
+
+		// si on joue en ligne
+		if (onMove) {
+			onMove(line);
+			return;
+		}
+
 		addColor(colors, setColors, player, setPlayer, board, setBoard, line, playerNumber, setPlayerNumber);
 		playerWin(board, line, colors.length, playerNumber, setWin);
 	}
 
 	return (
 		<div onClick={handleClick} className="flex flex-col gap-4">
-			<Circle color={colors[5]}/>
-			<Circle color={colors[4]}/>
-			<Circle color={colors[3]}/>
-			<Circle color={colors[2]}/>
-			<Circle color={colors[1]}/>
-			<Circle color={colors[0]}/>
+            <Circle color={showColor(5)}/>
+            <Circle color={showColor(4)}/>
+            <Circle color={showColor(3)}/>
+            <Circle color={showColor(2)}/>
+            <Circle color={showColor(1)}/>
+            <Circle color={showColor(0)}/>
 		</div>
 	)
 }
