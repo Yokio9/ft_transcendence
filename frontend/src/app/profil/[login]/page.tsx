@@ -19,7 +19,7 @@ export default function Profil () {
 							<Image
 								src={`/${theme}/profil/icons/avatar_1.png`}
 								alt="Profil"
-								width={200}
+								width={420}
 								height={100}
 							/>
 							<Image

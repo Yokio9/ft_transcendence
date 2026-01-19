@@ -11,9 +11,9 @@ export default function Profil () {
 		<>
 			<VideoBackground src={`/${theme}/profil/videos/background.mp4`}/>
 			<Image
-				src="/themes/profil/icons/avatar_1.png"
+				src={`/${theme}/profil/icons/avatar_1.png`}
 				alt="Profil"
-				width={410}
+				width={450}
 				height={110}
 			/>
 			<div className="flex flex-col min-h-full items-center justify-center gap-y-10">
