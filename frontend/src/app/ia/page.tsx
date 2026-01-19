@@ -1,14 +1,15 @@
-import Image from "next/image"
-import VideoBackground from "../../components/VideoBackground";
+import Button from "@/src/components/Button";
+import VideoBackground from "@/src/components/VideoBackground";
 
 export default function Ia () {
 	return (
-		<div>
-			<VideoBackground src="/themes/ia/videos/background.mp4"/>
-		</div>
-	)
+		<>
+			<VideoBackground src="/themes/home/videos/background.mp4" />
+			<div className="flex flex-col min-h-full items-center justify-center gap-y-10">
+				<Button link="/ia/facile" text="Facile"/>
+				<Button link="/ia/moyen" text="Moyen"/>
+				<Button link="/ia/difficile" text="Difficile"/>
+			</div>
+		</>
+	);
 }
-
-
-
-
