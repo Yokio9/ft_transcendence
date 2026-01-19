@@ -1,37 +1,37 @@
 'use client'
 import Circle from "./Circle"
-import { useState } from "react";
-import { addColor, playerWin } from "@/src/app/local/gameLogic";
+import { addColor } from "@/src/gameLogic/updateBoard";
+import { Dispatch, SetStateAction } from "react"
+import { PLAYER_TWO_NBR } from "../definitions/game";
 
 export default function BoardCol ({
-	player = '',
-	setPlayer,
-	board = [],
-	setBoard,
+	player,
 	win,
-	setWin,
-	line = 0,
+	colors,
+	setColors,
+	index,
 	playerNumber,
-	setPlayerNumber
+	setLine,
+	setCol,
+	mode
 } : {
 	player: string,
-	setPlayer: React.Dispatch<React.SetStateAction<string>>,
-	board: number[][],
-	setBoard: React.Dispatch<React.SetStateAction<number[][]>>,
 	win: number,
-	setWin: React.Dispatch<React.SetStateAction<number>>,
-	line: number,
+	index: number,
 	playerNumber: number
-	setPlayerNumber: React.Dispatch<React.SetStateAction<number>>
+	colors: string[],
+	setColors: Dispatch<SetStateAction<string[][]>>,
+	setCol: Dispatch<SetStateAction<number>>
+	setLine: Dispatch<SetStateAction<number>>,
+	mode: string
 }) {
-
-	const [colors, setColors] = useState<string[]>([]);
 
 	function handleClick() {
 		if (win)
 			return;
-		addColor(colors, setColors, player, setPlayer, board, setBoard, line, playerNumber, setPlayerNumber);
-		playerWin(board, line, colors.length, playerNumber, setWin);
+		if (playerNumber === PLAYER_TWO_NBR && mode === 'ai')
+			return;
+		addColor(player, index, colors, setColors, setLine, setCol);
 	}
 
 	return (

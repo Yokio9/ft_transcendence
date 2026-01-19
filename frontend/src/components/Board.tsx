@@ -1,16 +1,13 @@
 'use client'
-import { Dispatch, SetStateAction } from "react"
 import BoardCol from "./BoardCol"
+import { useEffect, useState } from "react";
+import { updateBoard, aiAddColor } from "../gameLogic/updateBoard";
+import { minmax } from "../gameLogic/aiAlgorithm";
+import { COL_COUNT, PLAYER_ONE_COLOR, ROW_COUNT } from "../definitions/game";
 
 type BoardProps = {
-	player: string
-	setPlayer: Dispatch<SetStateAction<string>>
-	board: number[][]
-	setBoard: Dispatch<SetStateAction<number[][]>>
-	win: number
-	setWin: Dispatch<SetStateAction<number>>
-	playerNumber: number
-	setPlayerNumber: Dispatch<SetStateAction<number>>
+	mode: string,
+	level?: string,
 	theme: 'themes' | 'themes_2' | 'themes_3'
 }
 
@@ -21,16 +18,50 @@ const themeBg = {
 };
 
 export default function Board ({
-	player,
-	setPlayer,
-	board,
-	setBoard,
-	win,
-	setWin,
-	playerNumber,
-	setPlayerNumber,
+	mode,
+	level= '',
 	theme = 'themes'
 }: BoardProps) {
+
+	const [player, setPlayer] = useState<string>(PLAYER_ONE_COLOR);
+	const grid = Array.from({ length: ROW_COUNT }, () => Array(COL_COUNT).fill(0));
+	const [board, setBoard] = useState(grid);
+	const [playerNumber, setPlayerNumber] = useState(1);
+	const [win, setWin] = useState(0);
+	const [colors, setColors] = useState<string[][]>(Array.from({ length: COL_COUNT }, () => []));
+	const [line, setLine] = useState(0);
+	const [col, setCol] = useState(0);
+
+	useEffect(() => {
+		if (colors.every(column => column.length === 0))
+			return;
+		updateBoard(player, setPlayer, board, setBoard, col, line, playerNumber, setPlayerNumber, setWin);
+	// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [colors])
+
+	useEffect(() => {
+		if (mode === 'ai' && playerNumber === 2 && win === 0)
+		{
+			setTimeout(() => {
+				let depth = 0;
+				if (level === 'easy') depth = 1;
+				else if (level === 'intermediate') depth = 2;
+				else if (level === 'hard') depth = 3;
+
+				const move = minmax(board, depth, -Infinity, Infinity, true);
+				aiAddColor(player, colors, move.col, setColors, setLine, setCol)
+			}, 500);
+		}
+	// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [playerNumber, win])
+
+	useEffect(() => {
+		if (win) {
+			setTimeout(() => {
+				alert(`Player ${win} won!`);
+			}, 100);
+		}
+	}, [win])
 
 	return (
 		<div
@@ -43,18 +74,18 @@ export default function Board ({
 				transform: 'perspective(1200px) rotateX(2deg) translateZ(20px)'
 			}}
 		>
-			{Array.from({ length: 7 }).map((_, i) => (
+			{Array.from({ length: COL_COUNT }).map((_, i) => (
 				<BoardCol
 					key={i}
-					line={i}
-					board={board}
-					setBoard={setBoard}
+					index={i}
 					win={win}
-					setWin={setWin}
 					player={player}
-					setPlayer={setPlayer}
 					playerNumber={playerNumber}
-					setPlayerNumber={setPlayerNumber}
+					colors={colors[i]}
+					setColors={setColors}
+					setCol={setCol}
+					setLine={setLine}
+					mode={mode}
 				/>
 			))}
 		</div>
