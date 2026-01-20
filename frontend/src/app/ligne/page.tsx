@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from "react";
 import Board from "../../components/Board";
+import Image from "next/image"
 import VideoBackground from "../../components/VideoBackground";
 import { connectSocket, disconnectSocket, getSocket } from "../../lib/socket";
 
@@ -79,7 +80,15 @@ export default function Ligne() {
     return (
       <>
         <VideoBackground src="/themes/ligne/videos/background.mp4" />
-        <div className="flex items-center justify-center h-screen">
+
+        <div className="flex flex-col items-center justify-center h-screen gap-4">
+			<Image
+				src="/themes/ligne/images/ligne.gif"
+				alt="ligne"
+				width={400}
+				height={400}
+			/>
+
           <p className="text-black text-2xl">
             En attente d'un adversaire...
           </p>
