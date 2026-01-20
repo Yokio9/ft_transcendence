@@ -12,7 +12,7 @@ type BoardProps = {
 	playerNumber: number
 	setPlayerNumber: Dispatch<SetStateAction<number>>
 	theme: 'themes' | 'themes_2' | 'themes_3'
-	onMove: (col: number) => void
+	onMove?: (col: number) => void
 }
 
 const themeBg = {
