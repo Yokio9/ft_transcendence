@@ -2,6 +2,25 @@ import { Request, Response } from 'express';
 import { prisma } from '../lib/prisma';
 import { hashPassword, verifyPassword } from '../utils/hash';
 import { signToken } from '../utils/jwt';
+import { env } from '../config/env';
+
+interface OAuth42TokenResponse {
+  access_token?: string;
+  token_type?: string;
+  expires_in?: number;
+  refresh_token?: string;
+  scope?: string;
+  created_at?: number;
+}
+
+interface OAuth42UserResponse {
+  id: number;
+  email: string;
+  login: string;
+  image?: {
+    link?: string;
+  };
+}
 
 export const register = async (req: Request, res: Response) => {
   try {
@@ -56,6 +75,64 @@ export const login = async (req: Request, res: Response) => {
     });
   } catch (error) {
     res.status(500).json({ error: 'Login failed' });
+  }
+};
+
+export const oauth42Start = (req: Request, res: Response) => {
+  const params = new URLSearchParams({
+    client_id: env.OAUTH_42_CLIENT_ID,
+    redirect_uri: env.OAUTH_42_REDIRECT_URI,
+    response_type: 'code',
+    scope: 'public'
+  });
+
+  const url = `https://api.intra.42.fr/oauth/authorize?${params.toString()}`;
+  return res.redirect(url);
+};
+
+export const oauth42Callback = async (req: Request, res: Response) => {
+  try {
+    const code = req.query.code as string;
+    if (!code) return res.status(400).json({ error: 'Missing code' });
+
+    const tokenRes = await fetch('https://api.intra.42.fr/oauth/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'authorization_code',
+        client_id: env.OAUTH_42_CLIENT_ID,
+        client_secret: env.OAUTH_42_CLIENT_SECRET,
+        code,
+        redirect_uri: env.OAUTH_42_REDIRECT_URI
+      })
+    });
+
+    const tokenData = await tokenRes.json() as OAuth42TokenResponse;
+    if (!tokenData.access_token) {
+      return res.status(401).json({ error: 'OAuth token failed' });
+    }
+
+    const meRes = await fetch('https://api.intra.42.fr/v2/me', {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` }
+    });
+
+    const me = await meRes.json() as OAuth42UserResponse;
+
+    const email = me.email as string;
+    const username = (me.login as string) ?? `user_${me.id}`;
+    const avatarUrl = me.image?.link as string | undefined;
+
+    const user = await prisma.user.upsert({
+      where: { email },
+      update: { username, avatarUrl },
+      create: { email, username, avatarUrl }
+    });
+
+    const token = signToken(user.id);
+    const redirectUrl = `${env.FRONTEND_URL}/profil/oauth?token=${encodeURIComponent(token)}`;
+    return res.redirect(redirectUrl);
+  } catch (err) {
+    return res.status(500).json({ error: 'OAuth failed' });
   }
 };
 
