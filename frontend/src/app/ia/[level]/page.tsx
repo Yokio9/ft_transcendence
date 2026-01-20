@@ -1,20 +1,23 @@
+'use client'
+import { useTheme } from "@/src/context/ThemeContext";
 import Board from "@/src/components/Board";
 import VideoBackground from "@/src/components/VideoBackground";
 
-export default async function Level ({
+export default function Level ({
 	params,
 }: {
-	params: Promise<{ level: string }>;
+	params: { level: string };
 }) {
-	const { level } = await params;
+	const { theme } = useTheme();
+	const { level } = params;
 
 	return (
 		<div>
-			<VideoBackground src="/themes/ia/videos/background.mp4"/>
+			<VideoBackground src={`/${theme}/ia/videos/background.mp4`} />
 			<Board
 				mode="ai"
 				level={level}
-				theme="themes"
+				theme={theme as 'themes' | 'themes_2' | 'themes_3'}
 			/>
 		</div>
 	)

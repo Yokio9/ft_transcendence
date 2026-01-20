@@ -1,23 +1,25 @@
+'use client'
+import { useTheme } from "@/src/context/ThemeContext";
 import Image from "next/image"
-import VideoBackground from "../../components/VideoBackground";
+import VideoBackground from "@/src/components/VideoBackground";
+import Button from "@/src/components/Button";
 
 export default function Profil () {
+	const { theme } = useTheme();
+
 	return (
 		<>
-			<VideoBackground src="/themes/profil/videos/background.mp4"
-			/>
+			<VideoBackground src={`/${theme}/profil/videos/background.mp4`}/>
 			<Image
-				src="/themes/profil/icons/avatar_1.png"
+				src={`/${theme}/profil/icons/avatar_1.png`}
 				alt="Profil"
-				width={110}
+				width={450}
 				height={110}
 			/>
-			<Image
-				src="/themes/profil/images/profil_1.jpg"
-				alt="Profil"
-				width={800}
-				height={600}
-			/>
+			<div className="flex flex-col min-h-full items-center justify-center gap-y-10">
+				<Button link="/profil/user" text="Connection"/>
+
+			</div>
 		</>
 	)
 }

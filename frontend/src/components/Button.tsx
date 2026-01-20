@@ -4,6 +4,7 @@ export default function Button({text, link} : {text:string, link:string}) {
 	return(
 		<Link href={link} className="border-2
 		border-gray-200
+		bg-white
 		rounded-xl
 		text-3xl
 		py-6
