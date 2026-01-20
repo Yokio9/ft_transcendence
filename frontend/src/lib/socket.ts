@@ -5,6 +5,8 @@ let socket: Socket | null = null;
 export const getSocket = (token?: string) => {
   if (!socket) {
     socket = io('http://localhost:3001', {
+	  transports: ['websocket'],
+  	  withCredentials: true,
       autoConnect: false,
 	  auth: {
         token: token || 'fake-token-for-testing'
