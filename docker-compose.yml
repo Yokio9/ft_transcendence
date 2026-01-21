@@ -12,6 +12,13 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://transcendence:transcendence@postgres:5432/transcendence
+    depends_on:
+      - postgres
+
   nginx:
     build: ./nginx
     ports:
@@ -19,6 +26,7 @@ services:
       - "80:80"
     depends_on:
       - postgres
+      - backend
 
 volumes:
   postgres_data:
