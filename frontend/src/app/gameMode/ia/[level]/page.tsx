@@ -1,3 +1,4 @@
+'use client'
 import { useTheme } from "@/src/context/ThemeContext";
 import Board from "@/src/app/gameMode/components/Board";
 import VideoBackground from "@/src/components/VideoBackground";
