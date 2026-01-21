@@ -3,13 +3,12 @@ import { useTheme } from "@/src/context/ThemeContext";
 import Board from "@/src/app/gameMode/components/Board";
 import VideoBackground from "@/src/components/VideoBackground";
 
-export default function Level ({
-	params,
-}: {
-	params: { level: string };
-}) {
+import { use } from 'react';
+
+export default function Level({ params }: { params: Promise<{ level: string }> }) {
+
 	const { theme } = useTheme();
-	const { level } = params;
+	const { level } = use(params);
 
 	return (
 		<div>
