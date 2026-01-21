@@ -1,7 +1,7 @@
 'use client'
 import { useTheme } from "@/src/context/ThemeContext";
-import Board from "../../components/Board";
-import VideoBackground from "../../components/VideoBackground";
+import Board from "../components/Board";
+import VideoBackground from "../../../components/VideoBackground";
 
 export default function Local () {
 	const { theme } = useTheme();

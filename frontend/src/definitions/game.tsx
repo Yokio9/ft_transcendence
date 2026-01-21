@@ -26,3 +26,29 @@ export type Move = {
 	col: number,
 	score: number
 }
+
+export type Difficulty = 'easy' | 'medium' | 'hard' | 'expert';
+
+interface DifficultyConfig {
+	depth: number;
+	topN: number;
+}
+
+export const DifficultySettings: Record<Difficulty, DifficultyConfig> = {
+	easy: {
+		depth: 2,
+		topN: 5
+	},
+	medium: {
+		depth: 4,
+		topN: 3
+	},
+	hard: {
+		depth: 7,
+		topN: 2
+	},
+	expert: {
+		depth: 5,
+		topN: 1
+	}
+};

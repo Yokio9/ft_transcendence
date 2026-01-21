@@ -1,7 +1,7 @@
 'use client'
 import { useTheme } from "@/src/context/ThemeContext";
 import Image from "next/image"
-import VideoBackground from "../../components/VideoBackground";
+import VideoBackground from "../../../components/VideoBackground";
 
 
 export default function Ligne () {
