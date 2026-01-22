@@ -19,6 +19,11 @@ services:
     depends_on:
       - postgres
 
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+
   nginx:
     build: ./nginx
     ports:
