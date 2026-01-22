@@ -12,6 +12,8 @@ interface ActiveGame {
   gameId: string;
   player1: string;
   player2: string;
+  player1UserId: string;
+  player2UserId: string;
   board: number[][];
   currentPlayer: number;
 }
@@ -41,12 +43,19 @@ export const findMatch = (currentSocketId: string): WaitingPlayer | undefined =>
   return undefined;
 };
 
-export const createGame = (player1SocketId: string, player2SocketId: string): string => {
+export const createGame = (
+  player1SocketId: string, 
+  player2SocketId: string,
+  player1UserId: string,
+  player2UserId: string
+): string => {
   const gameId = `game_${Date.now()}`;
   activeGames.set(gameId, {
     gameId,
     player1: player1SocketId,
     player2: player2SocketId,
+    player1UserId,
+    player2UserId,
     board: Array.from({ length: 6 }, () => Array(7).fill(0)),
     currentPlayer: 1
   });

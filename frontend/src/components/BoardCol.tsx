@@ -40,14 +40,13 @@ export default function BoardCol ({
 	if (onMove) 
 		return getColor(idx);
 	else
-		return colors[idx];
+		return colors[idx];0
 	};
 
 	function handleClick() {
 		if (win)
 			return;
 
-		// si on joue en ligne
 		if (onMove) {
 			onMove(line);
 			return;

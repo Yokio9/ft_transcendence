@@ -8,6 +8,7 @@ import {
   deleteGame
 } from "../utils/rooms";
 import { checkWinner } from "../utils/winLogic";
+import { prisma } from "../../lib/prisma";
 
 
 export function setupGameHandlers(io: Server, socket: Socket) {
@@ -18,7 +19,7 @@ export function setupGameHandlers(io: Server, socket: Socket) {
     const opponent = findMatch(socket.id);
 
     if (opponent) {
-      const gameId = createGame(opponent.socketId, socket.id);
+      const gameId = createGame(opponent.socketId, socket.id, opponent.userId, socket.data.userId);
 
       opponent.socket.join(gameId);
       socket.join(gameId);
@@ -29,13 +30,13 @@ export function setupGameHandlers(io: Server, socket: Socket) {
       console.log("Game started :", gameId);
     }
     else {
-      addPlayerToQueue(socket.id, socket.id, socket);
+      addPlayerToQueue(socket.data.userId, socket.id, socket);
       console.log("Waiting for opponent...");
     }
   });
 
 
-  socket.on("game:make-move", (data: { column: number }) => {
+  socket.on("game:make-move", async (data: { column: number }) => {
 
     const column = data.column;
     const result = getGame(socket.id);
@@ -80,6 +81,32 @@ export function setupGameHandlers(io: Server, socket: Socket) {
 
       io.to(gameId).emit("game:winner", {
         winner: playerNumber
+      });
+
+      const winnerId = playerNumber === 1 ? game.player1UserId : game.player2UserId;
+      const loserId = playerNumber === 1 ? game.player2UserId : game.player1UserId;
+
+      await prisma.game.create({
+        data: {
+          player1Id: game.player1UserId,
+          player2Id: game.player2UserId,
+          winnerId: winnerId,
+          status: 'FINISHED',
+        }
+      });
+
+      await prisma.user.update({
+        where: { id: winnerId },
+        data: {
+          winStreak: { increment: 1 },
+        }
+      });
+
+      await prisma.user.update({
+        where: { id: loserId },
+        data: {
+          winStreak: 0,
+        }
       });
 
       deleteGame(gameId);
