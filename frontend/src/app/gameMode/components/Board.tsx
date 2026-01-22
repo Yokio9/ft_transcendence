@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { updateBoard, aiAddColor } from "@/src/gameLogic/updateBoard";
 import { aiMove } from "@/src/gameLogic/aiAlgorithm";
 import { COL_COUNT, Difficulty, PLAYER_ONE_COLOR, ROW_COUNT } from "@/src/definitions/game";
-import Modal from "@/src/components/ui/Modal";
+import Modal from "@/src/components/Modal";
 import { Dispatch, SetStateAction } from "react";
 
 type BoardProps = {
