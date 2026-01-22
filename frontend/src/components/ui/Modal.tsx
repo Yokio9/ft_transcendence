@@ -13,11 +13,13 @@ import Link from "next/link"
 export default function Modal ({
 	open,
 	setOpen,
-	setGameId
+	setGameId,
+	winner
 }: {
 	open: boolean,
 	setOpen: Dispatch<SetStateAction<boolean>>,
 	setGameId: Dispatch<SetStateAction<number>>
+	winner: number
 }) {
 	function playAgain (event: React.MouseEvent<HTMLButtonElement>) {
 		event.preventDefault();
@@ -31,7 +33,7 @@ export default function Modal ({
 				<DialogHeader>
 					<DialogTitle>Félicitations !</DialogTitle>
 					<DialogDescription>
-						Le joueur 1 a gagné la partie.
+						Le joueur {winner} a gagné la partie.
 					</DialogDescription>
 				</DialogHeader>
 					Que voulez-vous faire maintenant ?

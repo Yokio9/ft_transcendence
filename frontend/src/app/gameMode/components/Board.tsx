@@ -68,6 +68,7 @@ export default function Board ({
 				open={modal}
 				setOpen={setModal}
 				setGameId={setGameId}
+				winner={playerNumber}
 			/>
 			<div
 				className="flex gap-4 bg-sky-950 p-8 border-2 border-sky-800 rounded-4xl shadow-2xl"
