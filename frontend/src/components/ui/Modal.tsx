@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Dispatch, SetStateAction } from "react"
+import Link from "next/link"
 
 export default function Modal ({
 	open,
@@ -36,7 +37,9 @@ export default function Modal ({
 					Que voulez-vous faire maintenant ?
 				<DialogFooter>
 					<Button onClick={playAgain} type="button">Rejouer</Button>
-					<Button type="button">Changer de mode de jeu</Button>
+					<Button asChild>
+						<Link href='/gameMode'>Changer de mode de jeu</Link>
+					</Button>
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>
