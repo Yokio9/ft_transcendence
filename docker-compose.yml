@@ -16,6 +16,9 @@ services:
     build: ./backend
     environment:
       DATABASE_URL: postgresql://transcendence:transcendence@postgres:5432/transcendence
+      JWT_SECRET: supersecretkey123
+      PORT: 3000
+      FRONTEND_URL: https://localhost
     depends_on:
       - postgres
 
