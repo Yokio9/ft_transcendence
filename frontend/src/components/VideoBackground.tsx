@@ -6,6 +6,7 @@ type VideoBackgroundProps = {
 export default function VideoBackground({ src, className }: VideoBackgroundProps) {
   return (
     <video
+			crossOrigin="anonymous"
       autoPlay
       muted
       loop

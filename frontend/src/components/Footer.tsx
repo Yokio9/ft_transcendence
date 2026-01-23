@@ -5,8 +5,7 @@ export default function Footer() {
 			<div>jquinodo</div>
 			<div>aledos-s</div>
 			<div>rtari-ca</div>
+			<div>aledos-s</div>
 		</div>
 	)
 }
-
-
