@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useRef, useEffect } from "react";
 
 interface ChatMessage {
 	message: string;
@@ -91,23 +91,19 @@ function ChatMessages({ chatMessages }: ChatMessagesProps) {
 
 
 export default function Chat () {
+	const messagesRef = useRef<HTMLDivElement>(null);
 	const [chatMessages, setChatMessages] = useState([{
-					message: 'hello wanna play',
-					sender: 'user',
-					id: 'id1'
-				}, {
-					message: 'hey sure! who starts ?',
-					sender: 'friend',
-					id: 'id2'
-				}, {
-					message: 'you can start ;)',
-					sender: 'user',
-					id: 'id3'
-				}, {
-					message: 'prepare to lose :P',
-					sender: 'friend',
-					id: 'id4'
+					message: '',
+					sender: '',
+					id: ''
 				}]);
+
+		useEffect(() => {
+			const containerElem = messagesRef.current;
+			if (containerElem) {
+				containerElem.scrollTop = containerElem.scrollHeight;
+			}
+		}, [chatMessages]);
 
 	return (
 		<div className="border
@@ -122,7 +118,7 @@ export default function Chat () {
 		w-90
 		max-h-35
 		gap-2">
-			<div className="flex-1 overflow-y-auto">
+			<div ref={messagesRef} className="flex-1 overflow-y-auto">
 				<ChatMessages
 					chatMessages={chatMessages}
 				/>
