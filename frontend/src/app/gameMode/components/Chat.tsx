@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { SetStateAction } from "react";
 
 interface ChatMessage {
 	message: string;
@@ -9,9 +10,10 @@ interface ChatMessage {
 interface ChatInputProps {
 	chatMessages: ChatMessage[];
 	setChatMessages: (messages: ChatMessage[]) => void;
+	onActivate: () => void;
 }
 
-function ChatInput({ chatMessages, setChatMessages }: ChatInputProps) {
+function ChatInput({ chatMessages, setChatMessages, onActivate }: ChatInputProps) {
 	const [inputText, setInputText] = useState('');
 
 	function saveInputText(event: React.ChangeEvent<HTMLInputElement>) {
@@ -20,7 +22,7 @@ function ChatInput({ chatMessages, setChatMessages }: ChatInputProps) {
 
 	async function sendMessage() {
 		if (!inputText)
-			return ;
+			return;
 		const newChatMessages = [
 			...chatMessages,
 			{
@@ -32,13 +34,14 @@ function ChatInput({ chatMessages, setChatMessages }: ChatInputProps) {
 
 		setChatMessages(newChatMessages);
 		setInputText('');
+		onActivate();
 	}
 
 	function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
 		if (event.key === 'Enter')
 			sendMessage();
 		else if (event.key === 'Escape')
-		setInputText('');
+			setInputText('');
 	}
 
 	return (
@@ -49,6 +52,7 @@ function ChatInput({ chatMessages, setChatMessages }: ChatInputProps) {
 				value={inputText}
 				onKeyDown={handleKeyDown}
 				className="flex-1"
+				onFocus={onActivate}
 			/>
 			<button
 				onClick={sendMessage}
@@ -91,24 +95,37 @@ function ChatMessages({ chatMessages }: ChatMessagesProps) {
 
 
 export default function Chat () {
+	const timerRef = useRef<NodeJS.Timeout | null>(null);
 	const messagesRef = useRef<HTMLDivElement>(null);
 	const [chatMessages, setChatMessages] = useState([{
-					message: '',
-					sender: '',
-					id: ''
-				}]);
+		message: '',
+		sender: '',
+		id: ''
+	}]);
+	const [active, setActive] = useState(false);
 
-		useEffect(() => {
-			const containerElem = messagesRef.current;
-			if (containerElem) {
-				containerElem.scrollTop = containerElem.scrollHeight;
-			}
-		}, [chatMessages]);
+	const activateChat = () => {
+		setActive(true);
+		if (timerRef.current) {
+			clearTimeout(timerRef.current);
+		}
+		timerRef.current = setTimeout(() => {
+			setActive(false);
+		}, 5000);
+	};
 
-	return (
-		<div className="border
+	useEffect(() => {
+		const containerElem = messagesRef.current;
+		if (containerElem) {
+			containerElem.scrollTop = containerElem.scrollHeight;
+		}
+	}, [chatMessages]);
+
+	const bg = active ? 'bg-gray-300' : 'invisible';
+
+	const style = `border
 		border-black
-		bg-gray-300
+		${bg}
 		flex
 		flex-col
 		2xl:w-90
@@ -118,8 +135,11 @@ export default function Chat () {
 		sm:w-110
 		w-90
 		h-35
-		gap-2">
-			<div ref={messagesRef} className="flex-1 overflow-y-auto">
+		gap-2`;
+
+	return (
+		<div>
+			<div className={`${bg} ${style} flex-1 overflow-y-auto`} ref={messagesRef}>
 				<ChatMessages
 					chatMessages={chatMessages}
 				/>
@@ -127,7 +147,15 @@ export default function Chat () {
 			<ChatInput
 				chatMessages={chatMessages}
 				setChatMessages={setChatMessages}
+				onActivate={activateChat}
 			/>
 		</div>
 	)
 }
+
+//useeffect
+//dependance: chatmessages
+//set inactive false
+//lance timer 5s
+//when timer = 0 setinactive true
+//if inactive==true hide chatmessages
