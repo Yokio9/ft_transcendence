@@ -1,14 +1,24 @@
 'use client'
 import BoardCol from "./BoardCol"
+import { Dispatch, SetStateAction } from "react"
 import { useEffect, useState } from "react";
 import { updateBoard, aiAddColor } from "@/src/gameLogic/updateBoard";
 import { aiMove } from "@/src/gameLogic/aiAlgorithm";
 import { COL_COUNT, Difficulty, PLAYER_ONE_COLOR, ROW_COUNT } from "@/src/definitions/game";
 
 type BoardProps = {
-	mode: string,
-	level?: string,
+	mode: string
+	level?: string
 	theme: 'themes' | 'themes_2' | 'themes_3'
+	player?: string
+	setPlayer?: Dispatch<SetStateAction<string>>
+	board?: number[][]
+	setBoard?: Dispatch<SetStateAction<number[][]>>
+	win?: number
+	setWin?: Dispatch<SetStateAction<number>>
+	playerNumber?: number
+	setPlayerNumber?: Dispatch<SetStateAction<number>>
+	onMove?: (col: number) => void
 }
 
 const themeBg = {

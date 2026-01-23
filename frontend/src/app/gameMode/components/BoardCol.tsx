@@ -1,4 +1,5 @@
 'use client'
+import { useState } from "react";
 import Circle from "./Circle"
 import { addColor } from "@/src/gameLogic/updateBoard";
 import { Dispatch, SetStateAction } from "react"
