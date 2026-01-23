@@ -10,14 +10,6 @@ type BoardProps = {
 	mode: string
 	level?: string
 	theme: 'themes' | 'themes_2' | 'themes_3'
-	player?: string
-	setPlayer?: Dispatch<SetStateAction<string>>
-	board?: number[][]
-	setBoard?: Dispatch<SetStateAction<number[][]>>
-	win?: number
-	setWin?: Dispatch<SetStateAction<number>>
-	playerNumber?: number
-	setPlayerNumber?: Dispatch<SetStateAction<number>>
 	onMove?: (col: number) => void
 }
 
@@ -30,7 +22,8 @@ const themeBg = {
 export default function Board ({
 	mode,
 	level= 'medium',
-	theme = 'themes'
+	theme = 'themes',
+	onMove
 }: BoardProps) {
 
 	const [player, setPlayer] = useState<string>(PLAYER_ONE_COLOR);
@@ -41,6 +34,7 @@ export default function Board ({
 	const [colors, setColors] = useState<string[][]>(Array.from({ length: COL_COUNT }, () => []));
 	const [line, setLine] = useState(0);
 	const [col, setCol] = useState(0);
+
 
 	useEffect(() => {
 		if (colors.every(column => column.length === 0))
@@ -87,11 +81,14 @@ export default function Board ({
 						win={win}
 						player={player}
 						playerNumber={playerNumber}
+						board={board}
+						setBoard={setBoard}
 						colors={colors[i]}
 						setColors={setColors}
 						setCol={setCol}
 						setLine={setLine}
 						mode={mode}
+						onMove={onMove}
 					/>
 				))}
 			</div>

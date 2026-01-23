@@ -16,6 +16,7 @@ export default function Ligne () {
 	const [playerNumber, setPlayerNumber] = useState(1);
 	const [win, setWin] = useState(0);
 	const [waiting, setWaiting] = useState(true);
+	
 
   useEffect(() => {
 	// TODO: Recup le vrai token JWT
