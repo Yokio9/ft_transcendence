@@ -111,12 +111,13 @@ export default function Chat () {
 		bg-gray-300
 		flex
 		flex-col
-		xl:w-90
-		lg:w-180
+		2xl:w-90
+		xl:w-50 xl:h-158
+		lg:w-140
 		md:w-140
 		sm:w-110
 		w-90
-		max-h-35
+		h-35
 		gap-2">
 			<div ref={messagesRef} className="flex-1 overflow-y-auto">
 				<ChatMessages
