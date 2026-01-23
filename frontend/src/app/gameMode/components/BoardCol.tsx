@@ -1,9 +1,8 @@
 'use client'
-import { useState } from "react";
 import Circle from "./Circle"
 import { addColor } from "@/src/gameLogic/updateBoard";
 import { Dispatch, SetStateAction } from "react"
-import { PLAYER_ONE_COLOR, PLAYER_TWO_COLOR, PLAYER_TWO_NBR } from "../../../definitions/game";
+import { PLAYER_TWO_NBR } from "../../../definitions/game";
 
 export default function BoardCol ({
 	player,
