@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Dispatch, SetStateAction } from "react"
 import Link from "next/link"
 
-export default function WinModal ({
+export default function WinningModal ({
 	open,
 	setOpen,
 	setGameId,
