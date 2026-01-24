@@ -10,17 +10,19 @@ import { Button } from "@/components/ui/button"
 import { Dispatch, SetStateAction } from "react"
 import Link from "next/link"
 
-export default function Modal ({
+export default function WinModal ({
 	open,
 	setOpen,
 	setGameId,
-	winner
+	loser
 }: {
 	open: boolean,
 	setOpen: Dispatch<SetStateAction<boolean>>,
 	setGameId: Dispatch<SetStateAction<number>>
-	winner: number
+	loser: number
 }) {
+	const winner = loser === 1 ? 2 : 1;
+
 	function playAgain (event: React.MouseEvent<HTMLButtonElement>) {
 		event.preventDefault();
 		setGameId(prev => prev + 1);
