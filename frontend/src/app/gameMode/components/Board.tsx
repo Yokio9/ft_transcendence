@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { updateBoard, aiAddColor } from "@/src/gameLogic/updateBoard";
 import { aiMove } from "@/src/gameLogic/aiAlgorithm";
 import { COL_COUNT, Difficulty, PLAYER_ONE_COLOR, ROW_COUNT } from "@/src/definitions/game";
-import Modal from "@/src/components/ui/Modal";
+import WinModal from "@/src/app/gameMode/components/WinModal";
 import { Dispatch, SetStateAction } from "react";
 
 type BoardProps = {
@@ -64,11 +64,11 @@ export default function Board ({
 
 	return (
 		<div>
-			<Modal
+			<WinModal
 				open={modal}
 				setOpen={setModal}
 				setGameId={setGameId}
-				winner={playerNumber}
+				loser={playerNumber}
 			/>
 			<div
 				className="flex gap-4 bg-sky-950 p-8 border-2 border-sky-800 rounded-4xl shadow-2xl"
