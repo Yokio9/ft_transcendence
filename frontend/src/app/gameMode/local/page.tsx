@@ -4,7 +4,6 @@ import Board from "../components/Board";
 import VideoBackground from "../../../components/VideoBackground";
 import { useState } from "react";
 import Chat from "../components/Chat";
-import Score from "../components/Score";
 
 export default function Local () {
 	const [gameId, setGameId] = useState(0);
@@ -13,7 +12,7 @@ export default function Local () {
 	return (
 		<>
 			<VideoBackground src={`/${theme}/local/videos/background.mp4`} />
-			<div className="flex flex-wrap gap-10 mx-10 justify-center">
+			<div className="flex flex-wrap items-center content-center gap-10 mx-10 justify-center h-[80vh]">
 				<Board
 				key={gameId}
 				mode="local"

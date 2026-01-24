@@ -1,13 +1,12 @@
 import { useState, useRef, useEffect } from "react";
-import { SetStateAction } from "react";
 
-interface ChatMessage {
+type ChatMessage = {
 	message: string;
 	sender: string;
 	id: string;
 }
 
-interface ChatInputProps {
+type ChatInputProps = {
 	chatMessages: ChatMessage[];
 	setChatMessages: (messages: ChatMessage[]) => void;
 	onActivate: () => void;
@@ -27,7 +26,7 @@ function ChatInput({ chatMessages, setChatMessages, onActivate }: ChatInputProps
 			...chatMessages,
 			{
 				message: inputText,
-				sender: 'user',
+				sender: 'Joueur 1',
 				id: crypto.randomUUID()
 			}
 		];
@@ -45,46 +44,44 @@ function ChatInput({ chatMessages, setChatMessages, onActivate }: ChatInputProps
 	}
 
 	return (
-		<div className="flex bg-gray-500 px-2 pb-1 gap-5">
+		<div className="flex bg-gray-500 px-2 pb-1 gap-5 border border-black">
 			<input
-				placeholder="Send a message to a friend"
+				placeholder="Envoie un message à un ami"
 				onChange={saveInputText}
 				value={inputText}
 				onKeyDown={handleKeyDown}
 				className="flex-1"
 				onFocus={onActivate}
 			/>
-			<button
+			<button className="font-bold text-2xl mr-4"
 				onClick={sendMessage}
-			>Send</button>
+			>↲</button>
 		</div>
 	);
 }
 
-interface ChatMessageProps {
-	message: string;
-}
-
-function ChatMessage({ message }: ChatMessageProps) {
+function ChatMessage({ sender, message }: { sender: string, message: string }) {
+	if (message === ': ')
+		return;
 
 	return (
-		<div className="break-all whitespace-pre-wrap">
+		<div className="break-all whitespace-pre-wrap flex">
+			<div className="text-yellow-800">
+				{sender}
+			</div>
 			{message}
 		</div>
 	);
 }
 
-interface ChatMessagesProps {
-	chatMessages: ChatMessage[];
-}
-
-function ChatMessages({ chatMessages }: ChatMessagesProps) {
+function ChatMessages({ chatMessages }: { chatMessages: ChatMessage[] }) {
 	return (
 		<div className="px-2 pt-1">
 			{chatMessages.map((chatMessage) => {
 				return (
 					<ChatMessage
-						message={chatMessage.message}
+						sender={chatMessage.sender}
+						message={': ' + chatMessage.message}
 						key={chatMessage.id}
 					/>
 				);
@@ -92,7 +89,6 @@ function ChatMessages({ chatMessages }: ChatMessagesProps) {
 		</div>
 	);
 }
-
 
 export default function Chat () {
 	const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -123,23 +119,14 @@ export default function Chat () {
 
 	const bg = active ? 'bg-gray-300' : 'invisible';
 
-	const style = `border
-		border-black
-		${bg}
-		flex
-		flex-col
-		2xl:w-90
-		xl:w-50 xl:h-158
-		lg:w-140
-		md:w-140
-		sm:w-110
-		w-90
-		h-35
-		gap-2`;
+	const messagesStyle = `border border-black ${bg}
+		flex-col w-full gap-2 overflow-y-auto`;
+	const chatStyle = `flex flex-col h-44
+		[@media(width>=1088px)]:h-8/12 w-96`;
 
 	return (
-		<div>
-			<div className={`${bg} ${style} flex-1 overflow-y-auto`} ref={messagesRef}>
+		<div className={chatStyle}>
+			<div className={`${bg} ${messagesStyle} flex flex-1`} ref={messagesRef}>
 				<ChatMessages
 					chatMessages={chatMessages}
 				/>
@@ -152,10 +139,3 @@ export default function Chat () {
 		</div>
 	)
 }
-
-//useeffect
-//dependance: chatmessages
-//set inactive false
-//lance timer 5s
-//when timer = 0 setinactive true
-//if inactive==true hide chatmessages
