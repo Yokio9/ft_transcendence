@@ -5,7 +5,6 @@ import {
   tryCreateGame,
   findGameBySocket,
   removeGame,
-  Game
 } from "../utils/onlineGame";
 import { checkWinner } from "../utils/winLogic";
 import { prisma } from "../../lib/prisma";
@@ -52,7 +51,6 @@ export function setupGameHandlers(io: Server, socket: Socket) {
     }
 
     let rowPlaced = -1;
-
     for (let row = 5; row >= 0; row--) {
       if (game.board[row][column] === 0) {
         game.board[row][column] = playerNumber;
@@ -75,10 +73,8 @@ export function setupGameHandlers(io: Server, socket: Socket) {
         winner: playerNumber
       });
 
-      const winnerId =
-        playerNumber === 1 ? game.p1.userId : game.p2.userId;
-      const loserId =
-        playerNumber === 1 ? game.p2.userId : game.p1.userId;
+      const winnerId = playerNumber === 1 ? game.p1.userId : game.p2.userId;
+      const loserId = playerNumber === 1 ? game.p2.userId : game.p1.userId;
 
       await prisma.game.create({
         data: {
