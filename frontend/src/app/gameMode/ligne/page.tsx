@@ -5,6 +5,7 @@ import Image from "next/image"
 import VideoBackground from "../../../components/VideoBackground";
 import BoardOnline from "../components/BoardOnline";
 import { connectSocket, disconnectSocket, getSocket } from "../../../lib/socket";
+import ChatOnline from "../components/ChatOnline"
 
 
 export default function Ligne () {
@@ -18,7 +19,8 @@ export default function Ligne () {
 	const [waiting, setWaiting] = useState(true);
 
 	const [gameId, setGameId] = useState<string | null>(null);
-	const [chatMessages, setChatMessages] = useState<Array<{from: string, message: string}>>([]);
+	const [playerId] = useState(`Joueur ${playerNumber}`);
+	const [chatMessages, setChatMessages] = useState<{from: string, message: string}[]>([]);
 	const [chatInput, setChatInput] = useState('');
 	const [isTyping, setIsTyping] = useState(false);
 	
@@ -58,8 +60,8 @@ export default function Ligne () {
 	  setWin(data.winner);
 	});
 
-	socket.on('chat:message', (data) => {
-      setChatMessages(prev => [...prev, { from: data.from, message: data.message }]);
+	socket.on('chat:message', (data: {from: string, message: string}) => {
+      setChatMessages(prev => [...prev, data]);
     });
 
     socket.on('chat:typing', (data) => {
@@ -84,11 +86,10 @@ export default function Ligne () {
 	socket.emit('game:make-move', { column: col });
   };
 
-  const sendMessage = () => {
-    if (!chatInput.trim() || !gameId) return;
+  const sendMessage = (message: string) => {
+    if (!message.trim() || !gameId) return;
     const socket = getSocket();
-    socket.emit('chat:message', { gameId, message: chatInput });
-    setChatInput('');
+    socket.emit('chat:message', { gameId, message: message, from: `Joueur ${playerNumber}` });
   };
 
   const handleTyping = (typing: boolean) => {
@@ -128,14 +129,20 @@ export default function Ligne () {
 	return (
 	  <>
 		<VideoBackground src={`/${theme}/ligne/videos/background.mp4`}/>
-		<BoardOnline
-		  board={board}
-		  win={win}
-		  playerNumber={playerNumber}
-		  currentPlayer={currentPlayer}
-		  theme={theme}
-		  onMove={handleMove}
-		/>
+		<div className="flex flex-wrap items-center content-center gap-10 mx-10 justify-center h-[80vh]">
+			<BoardOnline
+				board={board}
+				win={win}
+				playerNumber={playerNumber}
+				currentPlayer={currentPlayer}
+				theme={theme}
+				onMove={handleMove}
+			/>
+			<ChatOnline
+				gameId={gameId}
+				playerNumber={playerNumber}
+			/>
+		</div>
 	  </>
 	);
 
