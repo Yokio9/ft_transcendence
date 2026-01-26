@@ -8,6 +8,7 @@ type BoardProps = {
   board: number[][];
   win: number;
   playerNumber: number;
+  currentPlayer: number;
   theme: string;
   onMove: (col: number) => void;
 };
@@ -22,11 +23,16 @@ export default function BoardOnline({
   board,
   win,
   playerNumber,
+  currentPlayer,
   theme = 'themes',
   onMove,
 }: BoardProps) {
   const [modal, setModal] = useState(false);
-  const [gameId, setGameId] = useState(1);
+  
+  const handlePlayAgain = () => {
+    // Pour le jeu en ligne, on recharge la page pour rejoindre la queue
+    window.location.reload();
+  };
 
   useEffect(() => {
     if (win) {
@@ -72,7 +78,7 @@ export default function BoardOnline({
       <WinningModal
         open={modal}
         setOpen={setModal}
-        setGameId={setGameId}
+        setGameId={handlePlayAgain as any}
         loser={win}
       />
       
@@ -81,7 +87,7 @@ export default function BoardOnline({
           {win ? (
             `Joueur ${win} a gagné ! 🎉`
           ) : (
-            `Tour du joueur ${playerNumber === 1 ? '1 (Rouge)' : '2 (Jaune)'}`
+            `Tour du joueur ${currentPlayer} ${currentPlayer === 1 ? '(Rouge)' : '(Jaune)'}`
           )}
         </p>
         {playerNumber && (

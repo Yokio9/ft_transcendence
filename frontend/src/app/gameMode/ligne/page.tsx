@@ -10,10 +10,10 @@ import { connectSocket, disconnectSocket, getSocket } from "../../../lib/socket"
 export default function Ligne () {
 	const { theme } = useTheme();
 
-	const [player, setPlayer] = useState('bg-red-600');
   	const grid = Array.from({ length: 6 }, () => Array(7).fill(0));
 	const [board, setBoard] = useState(grid);
 	const [playerNumber, setPlayerNumber] = useState(1);
+	const [currentPlayer, setCurrentPlayer] = useState(1); // Le joueur dont c'est le tour
 	const [win, setWin] = useState(0);
 	const [waiting, setWaiting] = useState(true);
 	
@@ -37,25 +37,14 @@ export default function Ligne () {
 
 	socket.on('game:matched', (data) => {
 	  setPlayerNumber(data.playerNumber);
+	  setCurrentPlayer(1); // Le joueur 1 commence toujours
 	  setWaiting(false);
-
-	  if (data.playerNumber === 1) {
-		setPlayer('bg-red-600');
-	  } else {
-		setPlayer('bg-yellow-400');
-	  }
 	});
 
 	socket.on('game:move', (data) => {
 	  const newBoard = [...data.board].reverse();
 	  setBoard(newBoard);
-	  setPlayerNumber(data.currentPlayer);
-
-	  if (data.currentPlayer === 1) {
-		setPlayer('bg-red-600');
-	  } else {
-		setPlayer('bg-yellow-400');
-	  }
+	  setCurrentPlayer(data.currentPlayer); // Mettre à jour le tour actuel
 	});
 
 	socket.on('game:winner', (data) => {
@@ -116,7 +105,8 @@ export default function Ligne () {
 		  board={board}
 		  win={win}
 		  playerNumber={playerNumber}
-		  theme="themes"
+		  currentPlayer={currentPlayer}
+		  theme={theme}
 		  onMove={handleMove}
 		/>
 	  </>
