@@ -3,6 +3,8 @@ import { Server } from 'socket.io';
 import { env } from '../config/env';
 import { socketAuthMiddleware } from './middleware/auth';
 import { setupGameHandlers } from './handlers/gameHandler';
+import { setupChatHandlers } from './handlers/chatHandler';
+import { setupNotificationHandlers } from './handlers/notificationHandler';
 
 export const initSocket = (httpServer: http.Server) => {
   const io = new Server(httpServer, {
@@ -21,6 +23,8 @@ export const initSocket = (httpServer: http.Server) => {
     
     // Set up all game-related event handlers for this socket
     setupGameHandlers(io, socket);
+	setupChatHandlers(io, socket);
+	setupNotificationHandlers(io, socket);
   });
 
   console.log('Socket.io initialized');
