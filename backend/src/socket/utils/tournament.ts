@@ -1,4 +1,4 @@
-import { Socket } from 'socket.io';
+import { Server, Socket } from 'socket.io';
 
 
 export interface Player {
@@ -21,6 +21,7 @@ export interface Tournament {
   demi2: Match;
   final?: Match;
   state: 'DEMI' | 'FINAL' | 'DONE';
+  finalStarted?: boolean;
 }
 
 
@@ -91,7 +92,14 @@ export function setMatchWinner(
     tournament.demi2.winner = winner;
   }
 
-  checkIfFinalReady(tournament);
+  if (tournament.state === 'DEMI') {
+    checkIfFinalReady(tournament);
+  }
+
+  if (tournament.final && tournament.final.id === matchId) {
+    tournament.final.winner = winner;
+    tournament.state = 'DONE';
+  }
 }
 
 function checkIfFinalReady(t: Tournament) {
@@ -107,15 +115,48 @@ function checkIfFinalReady(t: Tournament) {
     };
     t.state = 'FINAL';
   }
+
 }
 
-export function setFinalWinner(
-  tournamentId: string,
-  winner: Player
-) {
-  const t = findTournament(tournamentId);
-  if (!t || !t.final) return;
 
-  t.final.winner = winner;
-  t.state = 'DONE';
+export function startDemiFinals(io: Server, tournament: Tournament) {
+  io.to(tournament.demi1.p1.socketId).emit("tournament:match", {
+    tournamentId: tournament.id,
+    matchId: tournament.demi1.id,
+    opponent: tournament.demi1.p2.userId
+  });
+
+  io.to(tournament.demi1.p2.socketId).emit("tournament:match", {
+    tournamentId: tournament.id,
+    matchId: tournament.demi1.id,
+    opponent: tournament.demi1.p1.userId
+  });
+
+  io.to(tournament.demi2.p1.socketId).emit("tournament:match", {
+    tournamentId: tournament.id,
+    matchId: tournament.demi2.id,
+    opponent: tournament.demi2.p2.userId
+  });
+
+  io.to(tournament.demi2.p2.socketId).emit("tournament:match", {
+    tournamentId: tournament.id,
+    matchId: tournament.demi2.id,
+    opponent: tournament.demi2.p1.userId
+  });
+}
+
+export function startFinal(io: Server, tournament: Tournament) {
+  if (!tournament.final) return;
+
+  io.to(tournament.final.p1.socketId).emit("tournament:final", {
+    tournamentId: tournament.id,
+    matchId: tournament.final.id,
+    opponent: tournament.final.p2.userId
+  });
+
+  io.to(tournament.final.p2.socketId).emit("tournament:final", {
+    tournamentId: tournament.id,
+    matchId: tournament.final.id,
+    opponent: tournament.final.p1.userId
+  });
 }
