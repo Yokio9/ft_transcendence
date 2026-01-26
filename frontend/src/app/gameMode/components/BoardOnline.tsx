@@ -5,16 +5,10 @@ import { useState, useEffect } from "react"
 import { COL_COUNT } from "@/src/definitions/game";
 
 type BoardProps = {
-  player: string;
-  setPlayer: (player: string) => void;
   board: number[][];
-  setBoard: (board: number[][]) => void;
   win: number;
-  setWin: (win: number) => void;
   playerNumber: number;
-  setPlayerNumber: (num: number) => void;
   theme: string;
-  mode: string;
   onMove: (col: number) => void;
 };
 
@@ -25,7 +19,6 @@ const themeBg = {
 };
 
 export default function BoardOnline({
-  player,
   board,
   win,
   playerNumber,
@@ -80,7 +73,7 @@ export default function BoardOnline({
         open={modal}
         setOpen={setModal}
         setGameId={setGameId}
-        loser={win === 1 ? 2 : 1}
+        loser={win}
       />
       
       <div className="mb-6 text-center">

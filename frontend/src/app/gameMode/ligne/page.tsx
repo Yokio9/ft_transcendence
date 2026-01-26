@@ -26,6 +26,8 @@ export default function Ligne () {
 
 	socket.on('connect_error', (error) => {
 	  console.error('Connection error:', error.message);
+	  alert('Erreur de connexion au serveur. Veuillez réessayer.');
+	  window.location.href = '/gameMode';
 	});
 
 	socket.on('connect', () => {
@@ -58,6 +60,11 @@ export default function Ligne () {
 
 	socket.on('game:winner', (data) => {
 	  setWin(data.winner);
+	});
+
+	socket.on('game:player_left', () => {
+	  alert('Votre adversaire a quitté la partie.');
+	  window.location.href = '/gameMode';
 	});
 
 	return () => {
@@ -106,16 +113,10 @@ export default function Ligne () {
 	  <>
 		<VideoBackground src={`/${theme}/ligne/videos/background.mp4`}/>
 		<BoardOnline
-		  player={player}
-		  setPlayer={setPlayer}
 		  board={board}
-		  setBoard={setBoard}
 		  win={win}
-		  setWin={setWin}
 		  playerNumber={playerNumber}
-		  setPlayerNumber={setPlayerNumber}
 		  theme="themes"
-		  mode="online"
 		  onMove={handleMove}
 		/>
 	  </>
