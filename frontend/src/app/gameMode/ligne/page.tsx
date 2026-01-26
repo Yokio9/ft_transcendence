@@ -16,6 +16,11 @@ export default function Ligne () {
 	const [currentPlayer, setCurrentPlayer] = useState(1); // Le joueur dont c'est le tour
 	const [win, setWin] = useState(0);
 	const [waiting, setWaiting] = useState(true);
+
+	const [gameId, setGameId] = useState<string | null>(null);
+	const [chatMessages, setChatMessages] = useState<Array<{from: string, message: string}>>([]);
+	const [chatInput, setChatInput] = useState('');
+	const [isTyping, setIsTyping] = useState(false);
 	
 
   useEffect(() => {
@@ -37,8 +42,10 @@ export default function Ligne () {
 
 	socket.on('game:matched', (data) => {
 	  setPlayerNumber(data.playerNumber);
+	  setGameId(data.gameId); // Capture la gameId pour le chat
 	  setCurrentPlayer(1); // Le joueur 1 commence toujours
 	  setWaiting(false);
+	  socket.emit('chat:join', data.gameId);
 	});
 
 	socket.on('game:move', (data) => {
@@ -50,6 +57,14 @@ export default function Ligne () {
 	socket.on('game:winner', (data) => {
 	  setWin(data.winner);
 	});
+
+	socket.on('chat:message', (data) => {
+      setChatMessages(prev => [...prev, { from: data.from, message: data.message }]);
+    });
+
+    socket.on('chat:typing', (data) => {
+      setIsTyping(data.isTyping);
+    });
 
 	socket.on('game:player_left', () => {
 	  alert('Votre adversaire a quitté la partie.');
@@ -67,6 +82,19 @@ export default function Ligne () {
 	
 	const socket = getSocket();
 	socket.emit('game:make-move', { column: col });
+  };
+
+  const sendMessage = () => {
+    if (!chatInput.trim() || !gameId) return;
+    const socket = getSocket();
+    socket.emit('chat:message', { gameId, message: chatInput });
+    setChatInput('');
+  };
+
+  const handleTyping = (typing: boolean) => {
+    if (!gameId) return;
+    const socket = getSocket();
+    socket.emit('chat:typing', { gameId, isTyping: typing });
   };
 
   useEffect(() => {
@@ -97,8 +125,7 @@ export default function Ligne () {
 		</>
 	)
   }
-
-  return (
+	return (
 	  <>
 		<VideoBackground src={`/${theme}/ligne/videos/background.mp4`}/>
 		<BoardOnline
@@ -111,4 +138,5 @@ export default function Ligne () {
 		/>
 	  </>
 	);
+
   }
