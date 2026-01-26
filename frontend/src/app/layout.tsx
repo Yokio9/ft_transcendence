@@ -29,7 +29,7 @@ export default function RootLayout({
 		<html lang="en">
 			<body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-zinc-200 relative`}>
 				<ThemeProvider>
-					<div className="flex flex-col min-h-screen max-w-5/6 mx-auto bg-white/0">
+					<div className="flex flex-col min-h-screen mx-auto bg-white/0">
 						<Header />
 						<main className="flex-1 flex items-center justify-center">
 							{children}
