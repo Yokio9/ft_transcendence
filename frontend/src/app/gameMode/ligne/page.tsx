@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useTheme } from "@/src/context/ThemeContext";
 import Image from "next/image"
 import VideoBackground from "../../../components/VideoBackground";
-import Board from "../components/Board";
+import BoardOnline from "../components/BoardOnline";
 import { connectSocket, disconnectSocket, getSocket } from "../../../lib/socket";
 
 
@@ -105,7 +105,7 @@ export default function Ligne () {
   return (
 	  <>
 		<VideoBackground src={`/${theme}/ligne/videos/background.mp4`}/>
-		<Board
+		<BoardOnline
 		  player={player}
 		  setPlayer={setPlayer}
 		  board={board}
