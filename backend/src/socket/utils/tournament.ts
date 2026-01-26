@@ -160,3 +160,10 @@ export function startFinal(io: Server, tournament: Tournament) {
     opponent: tournament.final.p1.userId
   });
 }
+
+export function removeTournament(tournamentId: string) {
+  const index = tournaments.findIndex(t => t.id === tournamentId);
+  if (index !== -1) {
+    tournaments.splice(index, 1);
+  }
+}

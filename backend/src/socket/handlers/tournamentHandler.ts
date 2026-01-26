@@ -6,7 +6,8 @@ import {
   setMatchWinner,
   startDemiFinals,
   startFinal,
-  tournaments
+  tournaments,
+  removeTournament,
 } from "../utils/tournament";
 
 export function setupTournamentHandlers(io: Server, socket: Socket) {
@@ -50,11 +51,15 @@ export function setupTournamentHandlers(io: Server, socket: Socket) {
     }
 
     if (tournament.state === 'DONE' && tournament.final?.winner) {
-      io.emit("tournament:finished", {
-        tournamentId,
-        winnerUserId: tournament.final.winner.userId
-      });
+	  tournament.players.forEach(player => {
+		  io.to(player.socketId).emit("tournament:finished", {
+	  	  tournamentId,
+		  winnerUserId: tournament.final!.winner!.userId
+		  });
+		});
     }
+
+	removeTournament(tournamentId);
   });
 
   socket.on("disconnect", () => {
