@@ -11,7 +11,7 @@ export const socketAuthMiddleware = (socket: Socket, next: (err?: Error) => void
 
 	// MODE DEV: accepte un faux token
 	if (token === 'fake-token-for-testing') {
-		socket.data.userId = `test-user-${socket.id}`;
+		socket.data.userId = socket.id.slice(0, 8);
 		return next();
 	}
 
