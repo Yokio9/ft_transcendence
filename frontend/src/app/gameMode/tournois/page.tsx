@@ -29,6 +29,10 @@ export default function Tournois () {
 	const token = localStorage.getItem('jwt_token') || 'fake-token-for-testing';
 	const socket = connectSocket(token);
 
+	socket.on("tournament:waiting", ({ queueLength }) => {
+		console.log(`En attente de joueurs... (${queueLength}/4)`);
+	});
+
   	socket.emit('tournament:join', { userId: playerId });
 
 	socket.on('tournament:started', ({ tournamentId, players, currentTurn }) => {
@@ -45,6 +49,16 @@ export default function Tournois () {
 		setBoard(grid);
 		setCurrentPlayer(1);
 		console.log('Demi-finale commencée contre:', opponent);
+	});
+
+	socket.on("game:move", ({ board, currentPlayer }) => {
+		setBoard(board);
+		setCurrentPlayer(currentPlayer);
+	});
+
+	socket.on("game:winner", ({ winner }) => {
+		setWin(winner);
+		// show modal / alert si besoin
 	});
 
 	socket.on("tournament:final", ({ tournamentId, matchId, opponent }) => {

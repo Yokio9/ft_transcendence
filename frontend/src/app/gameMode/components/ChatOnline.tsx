@@ -24,14 +24,12 @@ export default function ChatOnline({ gameId, playerNumber }: ChatOnlineProps) {
 
 	const socket = getSocket();
 
-	// Activer le chat pour 5s quand on interagit
 	const activateChat = () => {
 		setActive(true);
 		if (timerRef.current) clearTimeout(timerRef.current);
 		timerRef.current = setTimeout(() => setActive(false), 5000);
 	};
 
-	// Envoyer un message
 	const sendMessage = () => {
 		if (!inputText.trim() || !gameId) return;
 
@@ -45,11 +43,9 @@ export default function ChatOnline({ gameId, playerNumber }: ChatOnlineProps) {
 		setInputText('');
 		activateChat();
 
-		// Émettre vers le backend
 		socket?.emit('chat:message', { gameId, message: inputText });
 	};
 
-	// Signaler qu'on écrit
 	const handleFocus = () => {
 		activateChat();
 		if (gameId) socket?.emit('chat:typing', { gameId, isTyping: true });
@@ -58,23 +54,19 @@ export default function ChatOnline({ gameId, playerNumber }: ChatOnlineProps) {
 		if (gameId) socket?.emit('chat:typing', { gameId, isTyping: false });
 	};
 
-	// Gestion du clavier
 	const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
 		if (e.key === 'Enter') sendMessage();
 		else if (e.key === 'Escape') setInputText('');
 	};
 
-	// Scroll automatique
 	useEffect(() => {
 		const container = messagesRef.current;
 		if (container) container.scrollTop = container.scrollHeight;
 	}, [chatMessages]);
 
-	// Socket listeners
 	useEffect(() => {
 		if (!socket || !gameId) return;
 
-		// Rejoindre la room
 		socket.emit('chat:join', gameId);
 
 		const handleIncoming = (data: { from: string; message: string }) => {
@@ -91,7 +83,6 @@ export default function ChatOnline({ gameId, playerNumber }: ChatOnlineProps) {
 		socket.on('chat:message', handleIncoming);
 		socket.on('chat:typing', handleTyping);
 
-		// Quitter la room à la déconnexion
 		return () => {
 			socket.emit('chat:leave', gameId);
 			socket.off('chat:message', handleIncoming);
@@ -99,7 +90,6 @@ export default function ChatOnline({ gameId, playerNumber }: ChatOnlineProps) {
 		};
 	}, [gameId, socket]);
 
-	// Styles
 	const messagesStyle = `border border-black ${active ? 'bg-gray-300' : 'invisible'} flex-col w-full gap-2 overflow-y-auto`;
 	const chatStyle = `flex flex-col h-44 [@media(width>=1088px)]:h-8/12 w-96`;
 

@@ -8,58 +8,33 @@ import {
   startFinal,
   tournaments,
   removeTournament,
+  queue,
 } from "../utils/tournament";
+import { makeMoveForTournament } from "../utils/tournament";
+
 
 export function setupTournamentHandlers(io: Server, socket: Socket) {
 
   socket.on("tournament:join", ({ userId }) => {
-    addToQueue({
-      userId,
-      socketId: socket.id,
-      socket
-    });
+    addToQueue({ userId, socketId: socket.id, socket });
 
     console.log("Player joined tournament queue:", userId);
 
     const tournament = createTournament();
+	if (!tournament) {
+      socket.emit("tournament:waiting", { queueLength: queue.length });
+      return;
+	}
 
-    if (tournament) {
-      startDemiFinals(io, tournament);
-    }
+	startDemiFinals(io, tournament);
   });
 
+  socket.on("game:make-move", ({ gameId, column, playerId }) => {
+    makeMoveForTournament(io, gameId, playerId, column);
+  });
 
   socket.on("tournament:leave", () => {
     removeFromQueue(socket.id);
-  });
-
-
-  socket.on("game:finished", ({ tournamentId, matchId, winnerUserId }) => {
-
-	const tournament = tournaments.find(t => t.id === tournamentId);
-    if (!tournament) return;
-
-    const winner =
-      tournament.players.find(p => p.userId === winnerUserId);
-    if (!winner) return;
-
-    setMatchWinner(tournamentId, matchId, winner);
-
-    if (tournament.state === 'FINAL' && tournament.final && !tournament.finalStarted) {
-      tournament.finalStarted = true;
-	  startFinal(io, tournament);
-    }
-
-    if (tournament.state === 'DONE' && tournament.final?.winner) {
-	  tournament.players.forEach(player => {
-		  io.to(player.socketId).emit("tournament:finished", {
-	  	  tournamentId,
-		  winnerUserId: tournament.final!.winner!.userId
-		  });
-		});
-    }
-
-	removeTournament(tournamentId);
   });
 
   socket.on("disconnect", () => {
