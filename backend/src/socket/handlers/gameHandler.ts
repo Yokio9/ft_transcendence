@@ -8,6 +8,8 @@ import {
 } from "../utils/onlineGame";
 import { checkWinner } from "../utils/winLogic";
 import { prisma } from "../../lib/prisma";
+import { placePiece } from '../utils/onlineGame';
+
 
 export function setupGameHandlers(io: Server, socket: Socket) {
 
@@ -50,15 +52,7 @@ export function setupGameHandlers(io: Server, socket: Socket) {
       return;
     }
 
-    let rowPlaced = -1;
-    for (let row = 5; row >= 0; row--) {
-      if (game.board[row][column] === 0) {
-        game.board[row][column] = playerNumber;
-        rowPlaced = row;
-        break;
-      }
-    }
-
+    let rowPlaced = placePiece(game.board, column, playerNumber)
     if (rowPlaced === -1) return;
 
     const isWinner = checkWinner(game.board, column, rowPlaced, playerNumber);

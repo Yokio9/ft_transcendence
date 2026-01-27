@@ -51,8 +51,18 @@ export function tryCreateGame(): Game | null {
   return game;
 }
 
-function createBoard(): number[][] {
+export function createBoard(): number[][] {
   return Array.from({ length: 6 }, () => Array(7).fill(0));
+}
+
+export function placePiece(board: number[][], column: number, playerNumber: number): number {
+  for (let row = 5; row >= 0; row--) {
+	if (board[row][column] === 0) {
+	  board[row][column] = playerNumber;
+	  return row;
+	}
+  }
+  return -1;
 }
 
 export function findGame(gameId: string): Game | undefined {
