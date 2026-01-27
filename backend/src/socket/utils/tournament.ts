@@ -1,6 +1,9 @@
 import { Server, Socket } from 'socket.io';
 import { checkWinner } from "./winLogic";
-
+import { 
+	createBoard,
+	placePiece,
+} from './onlineGame';
 
 export interface Player {
   userId: string;
@@ -32,10 +35,6 @@ export const queue: Player[] = [];
 export const tournaments: Tournament[] = [];
 
 
-export function createEmptyBoard() {
-  return Array.from({ length: 6 }, () => Array(7).fill(0));
-}
-
 export function addToQueue(player: Player) {
   const exists = queue.find(p => p.socketId === player.socketId);
   if (!exists) {
@@ -50,11 +49,9 @@ export function removeFromQueue(socketId: string) {
   }
 }
 
-export function createTournament(socket: Socket): Tournament | null {
-  if (queue.length < 4) {
-	socket.emit("tournament:waiting", { queueLength: queue.length });
-	return null;
-  }
+export function createTournament(): Tournament | null {
+  if (queue.length < 4) return null;
+
   const players = queue.splice(0, 4);
   const id = 'tournament_' + Date.now();
 
@@ -62,7 +59,7 @@ export function createTournament(socket: Socket): Tournament | null {
 	id: id + '_demi1',
 	p1: players[0],
 	p2: players[1],
-	board: createEmptyBoard(),
+	board: createBoard(),
 	currentPlayer: players[0]
   };
 
@@ -70,7 +67,7 @@ export function createTournament(socket: Socket): Tournament | null {
     id: id + '_demi2',
     p1: players[2],
     p2: players[3],
-	board: createEmptyBoard(),
+	board: createBoard(),
 	currentPlayer: players[2]
   };
 
@@ -79,7 +76,8 @@ export function createTournament(socket: Socket): Tournament | null {
     players,
     demi1,
     demi2,
-    state: 'DEMI'
+    state: 'DEMI',
+	finalStarted: false
   };
 
   tournaments.push(tournament);
@@ -126,14 +124,12 @@ function checkIfFinalReady(t: Tournament) {
 		id: t.id + '_final',
 		p1: t.demi1.winner!,
 		p2: t.demi2.winner!,
-		board: createEmptyBoard(),
+		board: createBoard(),
 		currentPlayer: t.demi1.winner!
     };
     t.state = 'FINAL';
   }
 }
-
-
 
 export function startDemiFinals(io: Server, tournament: Tournament) {
   io.to(tournament.demi1.p1.socketId).emit("tournament:match", {
@@ -188,11 +184,110 @@ function getTournament(tournamentId: string) {
   return tournaments.find(t => t.id === tournamentId);
 }
 
+function getPlayerMatch(t: Tournament, playerId: string) {
+  if (t.final &&
+      (t.final.p1.userId === playerId || t.final.p2.userId === playerId)) {
+    return t.final;
+  }
+
+  if (t.demi1.p1.userId === playerId || t.demi1.p2.userId === playerId) {
+    return t.demi1;
+  }
+
+  if (t.demi2.p1.userId === playerId || t.demi2.p2.userId === playerId) {
+    return t.demi2;
+  }
+
+  return undefined;
+}
+
+function getPlayerNumber(match: Match, playerId: string): number {
+  return match.p1.userId === playerId ? 1 : 2;
+}
+
+
+
+function isNotPlayerTurn(match: Match, playerId: string): boolean {
+  return match.currentPlayer.userId !== playerId;
+}
+
+function emitBoard(io: Server, match: Match, currentPlayerId: string | null) {
+  io.to(match.p1.socketId).emit('game:move', {
+    board: match.board,
+    currentPlayer: currentPlayerId
+  });
+
+  io.to(match.p2.socketId).emit('game:move', {
+    board: match.board,
+    currentPlayer: currentPlayerId
+  });
+}
+
+function handleMatchWin(io: Server, t: Tournament, match: Match) {
+  match.winner = match.currentPlayer;
+
+  emitBoard(io, match, null);
+
+  io.to(match.p1.socketId).emit('game:winner', {
+    winner: match.winner.userId
+  });
+
+  io.to(match.p2.socketId).emit('game:winner', {
+    winner: match.winner.userId
+  });
+
+  setMatchWinner(t.id, match.id, match.winner);
+
+  if (t.state === 'FINAL' && t.final && !t.finalStarted) {
+    t.finalStarted = true;
+    startFinal(io, t);
+  }
+
+  if (t.state === 'DONE' && t.final?.winner) {
+    t.players.forEach(p =>
+      io.to(p.socketId).emit('tournament:finished', {
+        tournamentId: t.id,
+        winnerUserId: t.final!.winner!.userId
+      })
+    );
+    removeTournament(t.id);
+  }
+}
+
+function switchPlayer(match: Match) {
+  match.currentPlayer =
+    match.currentPlayer.userId === match.p1.userId
+      ? match.p2
+      : match.p1;
+}
 
 export function makeMoveForTournament(io: Server, tournamentId: string, playerId: string, column: number) { 
-	const t = getTournament(tournamentId);
-	if (!t) return null;
+	const tournament = getTournament(tournamentId);
+	if (!tournament) return;
 
-	
+  const match = getPlayerMatch(tournament, playerId);
+  if (!match) return;
+
+  if (isNotPlayerTurn(match, playerId)) return;
+
+  const playerNumber = getPlayerNumber(match, playerId);
+
+  const rowPlaced = placePiece(match.board, column, playerNumber);
+  if (rowPlaced === -1) return;
+
+  const hasWon = checkWinner(
+    match.board,
+    column,
+    rowPlaced,
+    playerNumber
+  );
+
+  if (hasWon) {
+    handleMatchWin(io, tournament, match);
+    return;
+  }
+
+  switchPlayer(match);
+  emitBoard(io, match, match.currentPlayer.userId);
 
 }
