@@ -15,4 +15,20 @@ export const api = {
       },
       body: JSON.stringify(data),
     }).then(r => r.json()),
+
+  patch: (path: string, data: any, token?: string) =>
+    fetch(`${API_URL}${path}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token && { Authorization: `Bearer ${token}` }),
+      },
+      body: JSON.stringify(data),
+    }).then(r => r.json()),
+
+  delete: (path: string, token?: string) =>
+    fetch(`${API_URL}${path}`, {
+      method: 'DELETE',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    }).then(r => r.json()),
 };
