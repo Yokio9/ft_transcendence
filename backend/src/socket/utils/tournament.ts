@@ -1,4 +1,5 @@
 import { Server, Socket } from 'socket.io';
+import { checkWinner } from "./winLogic";
 
 
 export interface Player {
@@ -11,6 +12,8 @@ export interface Match {
   id: string;
   p1: Player;
   p2: Player;
+  board: number[][];
+  currentPlayer: Player;
   winner?: Player;
 }
 
@@ -28,6 +31,11 @@ export interface Tournament {
 export const queue: Player[] = [];
 export const tournaments: Tournament[] = [];
 
+
+export function createEmptyBoard() {
+  return Array.from({ length: 6 }, () => Array(7).fill(0));
+}
+
 export function addToQueue(player: Player) {
   const exists = queue.find(p => p.socketId === player.socketId);
   if (!exists) {
@@ -42,22 +50,28 @@ export function removeFromQueue(socketId: string) {
   }
 }
 
-export function createTournament(): Tournament | null {
-  if (queue.length < 4) return null;
-
+export function createTournament(socket: Socket): Tournament | null {
+  if (queue.length < 4) {
+	socket.emit("tournament:waiting", { queueLength: queue.length });
+	return null;
+  }
   const players = queue.splice(0, 4);
   const id = 'tournament_' + Date.now();
 
   const demi1: Match = {
-    id: id + '_demi1',
-    p1: players[0],
-    p2: players[1]
+	id: id + '_demi1',
+	p1: players[0],
+	p2: players[1],
+	board: createEmptyBoard(),
+	currentPlayer: players[0]
   };
 
   const demi2: Match = {
     id: id + '_demi2',
     p1: players[2],
-    p2: players[3]
+    p2: players[3],
+	board: createEmptyBoard(),
+	currentPlayer: players[2]
   };
 
   const tournament: Tournament = {
@@ -109,14 +123,16 @@ function checkIfFinalReady(t: Tournament) {
     t.demi2.winner
   ) {
     t.final = {
-      id: t.id + '_final',
-      p1: t.demi1.winner,
-      p2: t.demi2.winner
+		id: t.id + '_final',
+		p1: t.demi1.winner!,
+		p2: t.demi2.winner!,
+		board: createEmptyBoard(),
+		currentPlayer: t.demi1.winner!
     };
     t.state = 'FINAL';
   }
-
 }
+
 
 
 export function startDemiFinals(io: Server, tournament: Tournament) {
@@ -166,4 +182,17 @@ export function removeTournament(tournamentId: string) {
   if (index !== -1) {
     tournaments.splice(index, 1);
   }
+}
+
+function getTournament(tournamentId: string) {
+  return tournaments.find(t => t.id === tournamentId);
+}
+
+
+export function makeMoveForTournament(io: Server, tournamentId: string, playerId: string, column: number) { 
+	const t = getTournament(tournamentId);
+	if (!t) return null;
+
+	
+
 }
