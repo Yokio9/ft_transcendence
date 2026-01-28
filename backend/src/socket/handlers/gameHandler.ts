@@ -70,25 +70,6 @@ export function setupGameHandlers(io: Server, socket: Socket) {
       const winnerId = playerNumber === 1 ? game.p1.userId : game.p2.userId;
       const loserId = playerNumber === 1 ? game.p2.userId : game.p1.userId;
 
-      await prisma.game.create({
-        data: {
-          player1Id: game.p1.userId,
-          player2Id: game.p2.userId,
-          winnerId,
-          status: "FINISHED"
-        }
-      });
-
-      await prisma.user.update({
-        where: { id: winnerId },
-        data: { winStreak: { increment: 1 } }
-      });
-
-      await prisma.user.update({
-        where: { id: loserId },
-        data: { winStreak: 0 }
-      });
-
       removeGame(game.id);
       return;
     }
