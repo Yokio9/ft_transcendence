@@ -54,6 +54,7 @@ export default function Tournois () {
 	});
 
 	socket.on("game:move", ({ board, currentPlayer }) => {
+		const newBoard = [...board].reverse();
 		setBoard(board);
 		setCurrentPlayer(currentPlayer);
 	});
@@ -107,7 +108,7 @@ export default function Tournois () {
 		if (waiting || win || !gameId) return;
 		
 		const socket = getSocket();
-		socket.emit('tournament:make-move', { gameId, matchId, column: col, playerId });
+		socket.emit('tournament:make-move', { tournamentId: gameId, matchId, column: col, playerId });
 	};
 
 	const sendMessage = (message: string) => {
