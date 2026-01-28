@@ -19,7 +19,7 @@ export default function Ligne () {
 	const [waiting, setWaiting] = useState(true);
 
 	const [gameId, setGameId] = useState<string | null>(null);
-	//const [playerId] = useState(`Joueur ${playerNumber}`);
+	const [playerId] = useState(`Joueur ${playerNumber}`);
 	const [chatMessages, setChatMessages] = useState<{from: string, message: string}[]>([]);
 	const [chatInput, setChatInput] = useState('');
 	const [isTyping, setIsTyping] = useState(false);
