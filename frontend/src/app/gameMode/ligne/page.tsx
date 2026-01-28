@@ -98,14 +98,6 @@ export default function Ligne () {
     socket.emit('chat:typing', { gameId, isTyping: typing });
   };
 
-  useEffect(() => {
-	if (win) {
-	  setTimeout(() => {
-		alert(`Player ${win} won!`);
-	  }, 100);
-	}
-  }, [win]);
-
   if (waiting) {
 	return (
 		<>
