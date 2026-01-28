@@ -5,7 +5,7 @@ export default function SignIn() {
 	return (
 		<div className="flex min-h-full flex-col justify-center px-8 md:px-20 py-16 rounded-3xl bg-gray-800 mx-auto">
 			<div className="w-full">
-				<h2 className="text-center text-3xl/9 font-bold tracking-tight text-white">S&#39;inscrire</h2>
+				<h2 className="text-center text-3xl/9 font-bold tracking-tight text-white">Inscription</h2>
 			</div>
 
 			<div className="mt-10">
@@ -34,7 +34,7 @@ export default function SignIn() {
 							type="submit"
 							className="flex w-full justify-center rounded-md bg-indigo-500 px-3 py-1.5 text-sm/6 font-semibold text-white hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 hover:cursor-pointer"
 						>
-							Inscription
+							S&#39;inscrire
 						</button>
 					</div>
 				</form>
