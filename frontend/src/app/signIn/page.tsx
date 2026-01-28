@@ -11,10 +11,10 @@ export default function SignIn() {
 			<div className="mt-10">
 				<form action="#" method="POST" className="space-y-6">
 					<Input
-						type="email"
-						label="Adresse email"
-						autocomplete="email"
-						placeholder="xniel@email.ch"
+						type="text"
+						label="Login"
+						autocomplete="username"
+						placeholder="xniel"
 					/>
 					<Input
 						type="password"
