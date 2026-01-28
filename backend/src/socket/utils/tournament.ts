@@ -261,11 +261,18 @@ function switchPlayer(match: Match) {
       : match.p1;
 }
 
-export function makeMoveForTournament(io: Server, tournamentId: string, playerId: string, column: number) { 
+export function makeMoveForTournament(io: Server, tournamentId: string, matchId: string, playerId: string, column: number) { 
 	const tournament = getTournament(tournamentId);
 	if (!tournament) return;
 
-  const match = getPlayerMatch(tournament, playerId);
+  let match: Match | undefined = undefined;
+  if (tournament.demi1.id === matchId)
+    match = tournament.demi1;
+  else if (tournament.demi2.id === matchId)
+    match = tournament.demi2;
+  else if (tournament.final && tournament.final.id === matchId)
+    match = tournament.final;
+
   if (!match) return;
 
   if (isNotPlayerTurn(match, playerId)) return;

@@ -29,8 +29,8 @@ export function setupTournamentHandlers(io: Server, socket: Socket) {
 	startDemiFinals(io, tournament);
   });
 
-  socket.on("game:make-move", ({ gameId, column, playerId }) => {
-    makeMoveForTournament(io, gameId, playerId, column);
+  socket.on("tournament:make-move", ({ tournamentId, matchId, column, playerId }) => {
+    makeMoveForTournament(io, tournamentId, matchId, playerId, column);
   });
 
   socket.on("tournament:leave", () => {

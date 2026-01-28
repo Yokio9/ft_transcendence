@@ -19,6 +19,7 @@ export default function Tournois () {
 	const [waiting, setWaiting] = useState(true);
 
 	const [gameId, setGameId] = useState<string | null>(null);
+	const [matchId, setMatchId] = useState<string | null>(null);
 	const [playerId] = useState(`Joueur ${playerNumber}`);
 	const [chatMessages, setChatMessages] = useState<{from: string, message: string}[]>([]);
 	const [chatInput, setChatInput] = useState('');
@@ -45,6 +46,7 @@ export default function Tournois () {
 
 	socket.on("tournament:match", ({ tournamentId, matchId, opponent }) => {
 		setGameId(tournamentId);
+		setMatchId(matchId);
 		setWaiting(false);
 		setBoard(grid);
 		setCurrentPlayer(1);
@@ -63,6 +65,7 @@ export default function Tournois () {
 
 	socket.on("tournament:final", ({ tournamentId, matchId, opponent }) => {
 		setGameId(tournamentId);
+		setMatchId(matchId);
 		setWaiting(false);
 		setBoard(grid);
 		setCurrentPlayer(1);
@@ -104,7 +107,7 @@ export default function Tournois () {
 		if (waiting || win || !gameId) return;
 		
 		const socket = getSocket();
-		socket.emit('game:make-move', { gameId, column: col, playerId });
+		socket.emit('tournament:make-move', { gameId, matchId, column: col, playerId });
 	};
 
 	const sendMessage = (message: string) => {
