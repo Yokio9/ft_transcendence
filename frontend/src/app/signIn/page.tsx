@@ -14,11 +14,14 @@ export default function SignIn() {
 						type="email"
 						label="Adresse email"
 						autocomplete="email"
+						placeholder="xniel@email.ch"
 					/>
 					<Input
 						type="password"
 						label="Mot de passe"
+						signin={true}
 						autocomplete="current-password"
+						placeholder="********"
 					/>
 
 					<div>
@@ -45,7 +48,7 @@ export default function SignIn() {
 						type="button"
 						className="my-5 mx-auto flex justify-center rounded-md bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-700 hover:cursor-pointer"
 					>
-						Intra 42
+						Se connecter via l&#39;Intra 42
 					</button>
 				</div>
 
