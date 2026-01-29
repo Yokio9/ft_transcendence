@@ -132,29 +132,49 @@ function checkIfFinalReady(t: Tournament) {
 }
 
 export function startDemiFinals(io: Server, tournament: Tournament) {
+	//DEBUG
+  console.log('startDemiFinals', tournament.id, tournament.players.map(p => p.socketId));
+	
   io.to(tournament.demi1.p1.socketId).emit("tournament:match", {
     tournamentId: tournament.id,
     matchId: tournament.demi1.id,
-    opponent: tournament.demi1.p2.userId
+    opponent: tournament.demi1.p2.userId,
+    playerNumber: 1,
+    currentPlayer: 1
   });
 
   io.to(tournament.demi1.p2.socketId).emit("tournament:match", {
     tournamentId: tournament.id,
     matchId: tournament.demi1.id,
-    opponent: tournament.demi1.p1.userId
+    opponent: tournament.demi1.p1.userId,
+    playerNumber: 2,
+    currentPlayer: 1
   });
 
   io.to(tournament.demi2.p1.socketId).emit("tournament:match", {
     tournamentId: tournament.id,
     matchId: tournament.demi2.id,
-    opponent: tournament.demi2.p2.userId
+    opponent: tournament.demi2.p2.userId,
+    playerNumber: 1,
+    currentPlayer: 1
   });
 
   io.to(tournament.demi2.p2.socketId).emit("tournament:match", {
     tournamentId: tournament.id,
     matchId: tournament.demi2.id,
-    opponent: tournament.demi2.p1.userId
+    opponent: tournament.demi2.p1.userId,
+    playerNumber: 2,
+    currentPlayer: 1
   });
+
+  // broadcast
+  tournament.players.forEach(p =>
+    io.to(p.socketId).emit('tournament:started', {
+      tournamentId: tournament.id,
+      players: tournament.players.map(pl => pl.userId),
+      currentTurn: 1
+    })
+  );
 }
 
 export function startFinal(io: Server, tournament: Tournament) {
@@ -195,6 +215,10 @@ function isNotPlayerTurn(match: Match, playerId: string): boolean {
 }
 
 function emitBoard(io: Server, match: Match, currentPlayerId: string | null) {
+  const currentPlayerNumber = currentPlayerId
+    ? (currentPlayerId === match.p1.userId ? 1 : 2)
+    : null;
+
   io.to(match.p1.socketId).emit('tournament:move', {
     board: match.board,
     currentPlayer: currentPlayerId
@@ -211,12 +235,14 @@ function handleMatchWin(io: Server, t: Tournament, match: Match) {
 
   emitBoard(io, match, null);
 
+  const winnerNumber = match.winner.userId === match.p1.userId ? 1 : 2;
+
   io.to(match.p1.socketId).emit('game:winner', {
-    winner: match.winner.userId
+    winner: winnerNumber
   });
 
   io.to(match.p2.socketId).emit('game:winner', {
-    winner: match.winner.userId
+    winner: winnerNumber
   });
 
   setMatchWinner(t.id, match.id, match.winner);
