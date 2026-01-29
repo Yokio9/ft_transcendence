@@ -184,23 +184,6 @@ function getTournament(tournamentId: string) {
   return tournaments.find(t => t.id === tournamentId);
 }
 
-function getPlayerMatch(t: Tournament, playerId: string) {
-  if (t.final &&
-      (t.final.p1.userId === playerId || t.final.p2.userId === playerId)) {
-    return t.final;
-  }
-
-  if (t.demi1.p1.userId === playerId || t.demi1.p2.userId === playerId) {
-    return t.demi1;
-  }
-
-  if (t.demi2.p1.userId === playerId || t.demi2.p2.userId === playerId) {
-    return t.demi2;
-  }
-
-  return undefined;
-}
-
 function getPlayerNumber(match: Match, playerId: string): number {
   return match.p1.userId === playerId ? 1 : 2;
 }
@@ -212,12 +195,12 @@ function isNotPlayerTurn(match: Match, playerId: string): boolean {
 }
 
 function emitBoard(io: Server, match: Match, currentPlayerId: string | null) {
-  io.to(match.p1.socketId).emit('game:move', {
+  io.to(match.p1.socketId).emit('tournament:move', {
     board: match.board,
     currentPlayer: currentPlayerId
   });
 
-  io.to(match.p2.socketId).emit('game:move', {
+  io.to(match.p2.socketId).emit('tournament:move', {
     board: match.board,
     currentPlayer: currentPlayerId
   });
@@ -296,5 +279,4 @@ export function makeMoveForTournament(io: Server, tournamentId: string, matchId:
 
   switchPlayer(match);
   emitBoard(io, match, match.currentPlayer.userId);
-
 }
