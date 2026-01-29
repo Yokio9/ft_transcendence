@@ -32,5 +32,14 @@ export function useAuth() {
     setUser(null);
   };
 
-  return { user, loading, login, logout };
+  const register = async (email: string, username: string, password: string) => {
+    const res = await api.post('/auth/register', { email, username, password });
+    if (res.token) {
+      localStorage.setItem('token', res.token);
+      setUser(res.user);
+    }
+    return res;
+  };
+
+  return { user, loading, login, logout, register };
 }
