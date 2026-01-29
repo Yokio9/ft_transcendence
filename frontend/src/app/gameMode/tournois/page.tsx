@@ -20,7 +20,7 @@ export default function Tournois () {
 
 	const [gameId, setGameId] = useState<string | null>(null);
 	const [matchId, setMatchId] = useState<string | null>(null);
-	const [playerId] = useState(`Joueur ${playerNumber}`);
+	const playerId = `Joueur ${playerNumber}`;
 	const [chatMessages, setChatMessages] = useState<{from: string, message: string}[]>([]);
 	const [chatInput, setChatInput] = useState('');
 	const [isTyping, setIsTyping] = useState(false);
@@ -44,19 +44,19 @@ export default function Tournois () {
 		console.log('Tournoi démarré avec joueurs:', players);
 	});
 
-	socket.on("tournament:match", ({ tournamentId, matchId, opponent }) => {
+	socket.on("tournament:match", ({ tournamentId, matchId, opponent, playerNumber: assignedNumber }) => {
 		setGameId(tournamentId);
 		setMatchId(matchId);
 		setWaiting(false);
 		setBoard(grid);
+		setPlayerNumber(assignedNumber);
 		setCurrentPlayer(1);
 		console.log('Demi-finale commencée contre:', opponent);
 	});
 
-	socket.on("game:move", ({ board, currentPlayer }) => {
-		const newBoard = [...board].reverse();
+	socket.on("tournament:move", ({ board, currentPlayer }) => {
 		setBoard(board);
-		setCurrentPlayer(currentPlayer);
+		if (typeof currentPlayer === 'number') setCurrentPlayer(currentPlayer);
 	});
 
 	socket.on("game:winner", ({ winner }) => {
@@ -122,14 +122,6 @@ export default function Tournois () {
 	const socket = getSocket();
 	socket.emit('chat:typing', { gameId, isTyping: typing });
 	};
-
-  useEffect(() => {
-	if (win) {
-	  setTimeout(() => {
-		alert(`Player ${win} won!`);
-	  }, 100);
-	}
-  }, [win]);
 
   if (waiting) {
 	return (
