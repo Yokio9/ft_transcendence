@@ -3,35 +3,34 @@ import {
   addToQueue,
   removeFromQueue,
   createTournament,
-  setMatchWinner,
-  startDemiFinals,
-  startFinal,
-  tournaments,
-  removeTournament,
+  notifyDemiFinals,
+  makeMoveForTournament,
   queue,
-} from "../utils/tournament";
-import { makeMoveForTournament } from "../utils/tournament";
+} from "../utils/tournamentGame";
 
 
 export function setupTournamentHandlers(io: Server, socket: Socket) {
 
-  socket.on("tournament:join", ({ userId }) => {
+  socket.on('tournament:join', () => {
+    const userId = (socket.data.userId as string) || socket.id;
     addToQueue({ userId, socketId: socket.id, socket });
 
     console.log("Player joined tournament queue:", userId);
 
     const tournament = createTournament();
-	if (!tournament) {
-      socket.emit("tournament:waiting", { queueLength: queue.length });
+    if (!tournament) {
+      socket.emit('tournament:waiting', { queueLength: queue.length });
       return;
-	}
+    }
 
-	startDemiFinals(io, tournament);
+	notifyDemiFinals(io, tournament);
   });
 
-  socket.on("tournament:make-move", ({ tournamentId, matchId, column, playerId }) => {
-    makeMoveForTournament(io, tournamentId, matchId, playerId, column);
-  });
+  socket.on('tournament:make-move', ({ tournamentId, matchId, column }: { tournamentId: string; matchId: string; column: number }) => {
+      const userId = (socket.data.userId as string) || socket.id;
+      makeMoveForTournament(io, tournamentId, matchId, userId, column);
+    }
+  );
 
   socket.on("tournament:leave", () => {
     removeFromQueue(socket.id);
