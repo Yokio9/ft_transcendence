@@ -27,12 +27,26 @@ export default function Tournois () {
 	const token = localStorage.getItem('jwt_token') || 'fake-token-for-testing';
 	const socket = connectSocket(token);
 
-	socket.on("tournament:waiting", ({ queueLength: number }) => {
-		console.log(`En attente de joueurs...)`);
+	socket.on("tournament:waiting", function (data: { queueLength: number }) {
+		console.log(`En attente de joueurs... ${data.queueLength}/4)`);
 		setWaiting(true);
 	});
 
-
+    socket.on('tournament:match', function (data: {
+      tournamentId: string;
+      matchId: string;
+      opponent: string;
+      playerNumber: number;
+      currentPlayer: number;
+    }) {
+      setGameId(data.tournamentId);
+      setMatchId(data.matchId);
+      setPlayerNumber(data.playerNumber);
+      setCurrentPlayer(data.currentPlayer);
+      setBoard(createBoard);
+      setWin(0);
+      setWaiting(false);
+    });
 
 	return () => {
 	  socket.emit('tournament:leave');
