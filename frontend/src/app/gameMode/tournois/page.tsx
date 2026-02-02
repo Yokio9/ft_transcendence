@@ -1,10 +1,20 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useTheme } from '@/src/context/ThemeContext';
 import VideoBackground from '../../../components/VideoBackground';
 import BoardOnline from '../components/BoardOnline';
 import ChatOnline from '../components/ChatOnline';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 import { connectSocket, disconnectSocket, getSocket } from '../../../lib/socket';
 
 
@@ -121,27 +131,83 @@ export default function Tournois () {
 		socket.emit('tournament:make-move', { tournamentId: gameId, matchId: matchId, column: col });
 	};
 
+	function handleTournamentReplay() {
+		setTournamentFinishedWinner(null);
+		setWaiting(true);
+		const socket = getSocket();
+		socket.emit('tournament:join');
+	}
 
   if (waiting) {
-	return (
-		<>
-			<VideoBackground src={`/${theme}/tournois/videos/background.mp4`}/>
-
-			<div className="flex flex-col items-center justify-center h-screen gap-4">
-				<Image
-					src={`/${theme}/tournois/images/tournois.jpg`}
-					alt="Tournois"
-					width={800}
-					height={600}
-				/>
-
-				<p className="text-black text-2xl">
-					En attente d'adversaires...
-				</p>
-			</div>
-		</>
-	)
+    return (
+      <>
+        <VideoBackground
+          src={`/${theme}/tournois/videos/background.mp4`}
+        />
+        <div className="flex flex-col items-center justify-center h-screen gap-4">
+          <Image
+            src={`/${theme}/tournois/images/tournois.jpg`}
+            alt="Tournois"
+            width={800}
+            height={600}
+          />
+          <p className="text-black text-2xl">
+            En attente d&apos;adversaires... (4 joueurs)
+          </p>
+        </div>
+      </>
+    );
   }
+
+  if (waitingForFinal) {
+    return (
+      <>
+        <VideoBackground src={`/${theme}/tournois/videos/background.mp4`} />
+        <div className="flex flex-col items-center justify-center h-screen gap-4">
+          <Image
+            src={`/${theme}/tournois/images/tournois.jpg`}
+            alt="Tournois"
+            width={800}
+            height={600}
+          />
+          <p className="text-black text-2xl font-semibold">
+            Vous avez gagné votre demi-finale !
+          </p>
+          <p className="text-black text-xl">
+            En attente de l&apos;autre demi-finale pour jouer la finale...
+          </p>
+        </div>
+      </>
+    );
+  }
+
+  if (tournamentFinishedWinner) {
+    return (
+      <>
+        <VideoBackground src={`/${theme}/tournois/videos/background.mp4`} />
+        <Dialog open={true} onOpenChange={function () {}}>
+          <DialogContent className="sm:max-w-md" onPointerDownOutside={function (e) { e.preventDefault(); }}>
+            <DialogHeader>
+              <DialogTitle>Tournoi terminé !</DialogTitle>
+              <DialogDescription>
+                Gagnant du tournoi : {tournamentFinishedWinner}
+              </DialogDescription>
+            </DialogHeader>
+            <p>Que voulez-vous faire maintenant ?</p>
+            <DialogFooter>
+              <Button onClick={handleTournamentReplay} type="button">
+                Rejouer
+              </Button>
+              <Button asChild>
+                <Link href="/gameMode">Changer de mode de jeu</Link>
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </>
+    );
+  }
+
 	return (
 	  <>
 		<VideoBackground src={`/${theme}/tournois/videos/background.mp4`}/>
@@ -153,6 +219,7 @@ export default function Tournois () {
 				currentPlayer={currentPlayer}
 				theme={theme}
 				onMove={handleMove}
+				showReplayModal={!waitingForFinal}
 			/>
 			<ChatOnline
 				gameId={gameId}
