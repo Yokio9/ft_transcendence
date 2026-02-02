@@ -5,11 +5,7 @@ import { useTheme } from '@/src/context/ThemeContext';
 import VideoBackground from '../../../components/VideoBackground';
 import BoardOnline from '../components/BoardOnline';
 import ChatOnline from '../components/ChatOnline';
-import {
-  connectSocket,
-  disconnectSocket,
-  getSocket,
-} from '../../../lib/socket';
+import { connectSocket, disconnectSocket, getSocket } from '../../../lib/socket';
 
 
 export default function Tournois () {
@@ -37,19 +33,19 @@ export default function Tournois () {
 	});
 
 
-	
+
 	return () => {
 	  socket.emit('tournament:leave');
-	  socket.off();
+	  socket.off('tournament:waiting');
 	  disconnectSocket();
 	};
   }, []);
 
 	const handleMove = (col: number) => {
-		if (waiting || win || !gameId) return;
+		if (waiting || win || !gameId || !matchId) return;
 		
 		const socket = getSocket();
-		socket.emit('tournament:make-move', { tournamentId: gameId, matchId, column: col, playerId });
+		socket.emit('tournament:make-move', { tournamentId: gameId, matchId: matchId, column: col });
 	};
 
 
