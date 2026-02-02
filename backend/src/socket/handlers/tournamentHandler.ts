@@ -5,6 +5,7 @@ import {
   createTournament,
   notifyDemiFinals,
   makeMoveForTournament,
+  handlePlayerLeft,
   queue,
 } from "../utils/tournamentGame";
 
@@ -42,5 +43,6 @@ export function setupTournamentHandlers(io: Server, socket: Socket) {
 
   socket.on("disconnect", () => {
     removeFromQueue(socket.id);
+	handlePlayerLeft(io, socket.id);
   });
 }
