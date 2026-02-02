@@ -20,6 +20,8 @@ export function setupTournamentHandlers(io: Server, socket: Socket) {
     const tournament = createTournament();
     if (!tournament) {
       socket.emit('tournament:waiting', { queueLength: queue.length });
+      console.log(`[tournament] En attente de joueurs... ${queue.length}/4`);
+      console.log(`[tournament] queue = ${queue.map(p => p.userId).join(', ')}`); // DEBUG
       return;
     }
 
