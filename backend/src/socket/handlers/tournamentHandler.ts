@@ -24,8 +24,10 @@ export function setupTournamentHandlers(io: Server, socket: Socket) {
       console.log(`[tournament] queue = ${queue.map(p => p.userId).join(', ')}`); // DEBUG
       return;
     }
-
-	notifyDemiFinals(io, tournament);
+	else {
+	  console.log(`[tournament] created ${tournament.id} players = ${tournament.players.map(p => p.userId).join(', ')}`);
+	  setTimeout(() => notifyDemiFinals(io, tournament), 100);
+	}
   });
 
   socket.on('tournament:make-move', ({ tournamentId, matchId, column }: { tournamentId: string; matchId: string; column: number }) => {
