@@ -1,17 +1,17 @@
 import { Socket } from 'socket.io';
 import { verifyToken } from '../../utils/jwt';
+import { env } from '../../config/env';
 
 export const socketAuthMiddleware = (socket: Socket, next: (err?: Error) => void) => {
   try {
-    const token = socket.handshake.auth.token;
-    
+    const token = socket.handshake.auth.token; 
     if (!token) {
       return next(new Error('Authentication error'));
     }
 
 	// MODE DEV: accepte un faux token
-	if (token === 'fake-token-for-testing') {
-		socket.data.userId = `test-user-${socket.id}`;
+	if (token === 'fake-token-for-testing' && env.NODE_ENV !== 'production') {
+		socket.data.userId = socket.id;
 		return next();
 	}
 

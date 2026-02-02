@@ -1,136 +1,98 @@
 import { Server, Socket } from "socket.io";
 import {
-  addPlayerToQueue,
-  removePlayerFromQueue,
-  findMatch,
-  createGame,
-  getGame,
-  deleteGame
-} from "../utils/rooms";
+  addToQueue,
+  removeFromQueue,
+  tryCreateGame,
+  findGameBySocket,
+  removeGame,
+} from "../utils/onlineGame";
 import { checkWinner } from "../utils/winLogic";
 import { prisma } from "../../lib/prisma";
+import { placePiece } from '../utils/onlineGame';
 
 
 export function setupGameHandlers(io: Server, socket: Socket) {
 
   socket.on("game:join-queue", () => {
-    console.log("Player joined queue :", socket.id);
+    addToQueue({
+      userId: socket.data.userId,
+      socketId: socket.id,
+      socket
+    });
 
-    const opponent = findMatch(socket.id);
+    const game = tryCreateGame();
+    if (!game) return;
 
-    if (opponent) {
-      const gameId = createGame(opponent.socketId, socket.id, opponent.userId, socket.data.userId);
+    game.p1.socket.join(game.id);
+    game.p2.socket.join(game.id);
 
-      opponent.socket.join(gameId);
-      socket.join(gameId);
+    game.p1.socket.emit("game:matched", {
+      gameId: game.id,
+      playerNumber: 1
+    });
 
-      opponent.socket.emit("game:matched", {gameId, playerNumber: 1});
-      socket.emit("game:matched", {gameId, playerNumber: 2});
+    game.p2.socket.emit("game:matched", {
+      gameId: game.id,
+      playerNumber: 2
+    });
 
-      console.log("Game started :", gameId);
-    }
-    else {
-      addPlayerToQueue(socket.data.userId, socket.id, socket);
-      console.log("Waiting for opponent...");
-    }
+    console.log("Game started:", game.id);
   });
 
+  socket.on("game:make-move", async ({ column }: { column: number }) => {
 
-  socket.on("game:make-move", async (data: { column: number }) => {
-
-    const column = data.column;
-    const result = getGame(socket.id);
-
-    if (!result) {
-      console.log("Game not found");
-      return;
-    }
-
-    const game = result.game;
-    const gameId = result.gameId;
+    const game = findGameBySocket(socket.id);
+    if (!game) return;
 
     const playerNumber =
-      game.player1 === socket.id ? 1 : 2;
+      game.p1.socketId === socket.id ? 1 : 2;
 
-    if (playerNumber !== game.currentPlayer) {
+    if (game.currentPlayer.socketId !== socket.id) {
       console.log("Not your turn");
       return;
     }
 
-    let rowPlaced = -1;
-    for (let row = 5; row >= 0; row--) {
-      if (game.board[row][column] === 0) {
-        game.board[row][column] = playerNumber;
-        rowPlaced = row;
-        break;
-      }
-    }
+    let rowPlaced = placePiece(game.board, column, playerNumber)
+    if (rowPlaced === -1) return;
 
-    if (rowPlaced === -1) {
-      console.log("Column full");
-      return;
-    }
+    const isWinner = checkWinner(game.board, column, rowPlaced, playerNumber);
 
-    const winner = checkWinner(game.board, column, rowPlaced, playerNumber);
-
-    if (winner) {
-      io.to(gameId).emit("game:move", {
+    if (isWinner) {
+      io.to(game.id).emit("game:move", {
         board: game.board,
-        currentPlayer: game.currentPlayer
+        currentPlayer: null
       });
 
-      io.to(gameId).emit("game:winner", {
+      io.to(game.id).emit("game:winner", {
         winner: playerNumber
       });
 
-      const winnerId = playerNumber === 1 ? game.player1UserId : game.player2UserId;
-      const loserId = playerNumber === 1 ? game.player2UserId : game.player1UserId;
+      const winnerId = playerNumber === 1 ? game.p1.userId : game.p2.userId;
+      const loserId = playerNumber === 1 ? game.p2.userId : game.p1.userId;
 
-      await prisma.game.create({
-        data: {
-          player1Id: game.player1UserId,
-          player2Id: game.player2UserId,
-          winnerId: winnerId,
-          status: 'FINISHED',
-        }
-      });
-
-      await prisma.user.update({
-        where: { id: winnerId },
-        data: {
-          winStreak: { increment: 1 },
-        }
-      });
-
-      await prisma.user.update({
-        where: { id: loserId },
-        data: {
-          winStreak: 0,
-        }
-      });
-
-      deleteGame(gameId);
+      removeGame(game.id);
       return;
     }
 
-    game.currentPlayer = game.currentPlayer === 1 ? 2 : 1;
+    game.currentPlayer =
+      game.currentPlayer.socketId === game.p1.socketId
+        ? game.p2
+        : game.p1;
 
-    io.to(gameId).emit("game:move", {
+    io.to(game.id).emit("game:move", {
       board: game.board,
-      currentPlayer: game.currentPlayer
+      currentPlayer: game.currentPlayer.userId
     });
   });
 
 
   socket.on("disconnect", () => {
-    console.log("Player disconnected :", socket.id);
+    removeFromQueue(socket.id);
 
-    removePlayerFromQueue(socket.id);
-    const result = getGame(socket.id);
+    const game = findGameBySocket(socket.id);
+    if (!game) return;
 
-    if (result) {
-      socket.to(result.gameId).emit("game:player_left");
-      deleteGame(result.gameId);
-    }
+    socket.to(game.id).emit("game:player_left");
+    removeGame(game.id);
   });
 }

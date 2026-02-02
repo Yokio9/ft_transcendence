@@ -5,6 +5,7 @@ import Image from "next/image"
 import VideoBackground from "../../../components/VideoBackground";
 import BoardOnline from "../components/BoardOnline";
 import { connectSocket, disconnectSocket, getSocket } from "../../../lib/socket";
+import ChatOnline from "../components/ChatOnline"
 
 
 export default function Ligne () {
@@ -16,11 +17,15 @@ export default function Ligne () {
 	const [currentPlayer, setCurrentPlayer] = useState(1); // Le joueur dont c'est le tour
 	const [win, setWin] = useState(0);
 	const [waiting, setWaiting] = useState(true);
-	
+	const [gameId, setGameId] = useState<string | null>(null);
+
 
   useEffect(() => {
-	// TODO: Recup le vrai token JWT
-	const token = localStorage.getItem('jwt_token') || 'fake-token-for-testing';
+	const token = localStorage.getItem('jwt_token');
+	if (!token) {
+	  console.warn('No jwt token — cannot join tournament');
+	  return;
+	}
 	
 	const socket = connectSocket(token);
 
@@ -37,14 +42,15 @@ export default function Ligne () {
 
 	socket.on('game:matched', (data) => {
 	  setPlayerNumber(data.playerNumber);
+	  setGameId(data.gameId);
 	  setCurrentPlayer(1); // Le joueur 1 commence toujours
 	  setWaiting(false);
+	  socket.emit('chat:join', data.gameId);
 	});
 
 	socket.on('game:move', (data) => {
-	  const newBoard = [...data.board].reverse();
-	  setBoard(newBoard);
-	  setCurrentPlayer(data.currentPlayer); // Mettre à jour le tour actuel
+      setBoard(data.board);
+      setCurrentPlayer(data.currentPlayer);
 	});
 
 	socket.on('game:winner', (data) => {
@@ -69,14 +75,6 @@ export default function Ligne () {
 	socket.emit('game:make-move', { column: col });
   };
 
-  useEffect(() => {
-	if (win) {
-	  setTimeout(() => {
-		alert(`Player ${win} won!`);
-	  }, 100);
-	}
-  }, [win]);
-
   if (waiting) {
 	return (
 		<>
@@ -97,18 +95,24 @@ export default function Ligne () {
 		</>
 	)
   }
-
-  return (
+	return (
 	  <>
 		<VideoBackground src={`/${theme}/ligne/videos/background.mp4`}/>
-		<BoardOnline
-		  board={board}
-		  win={win}
-		  playerNumber={playerNumber}
-		  currentPlayer={currentPlayer}
-		  theme={theme}
-		  onMove={handleMove}
-		/>
+		<div className="flex flex-wrap items-center content-center gap-10 mx-10 justify-center h-[80vh]">
+			<BoardOnline
+				board={board}
+				win={win}
+				playerNumber={playerNumber}
+				currentPlayer={currentPlayer}
+				theme={theme}
+				onMove={handleMove}
+			/>
+			<ChatOnline
+				gameId={gameId}
+				playerNumber={playerNumber}
+			/>
+		</div>
 	  </>
 	);
+
   }
