@@ -1,18 +1,22 @@
-'use client'
-import { useEffect, useState } from "react";
-import { useTheme } from "@/src/context/ThemeContext";
-import Image from "next/image"
-import VideoBackground from "../../../components/VideoBackground";
-import BoardOnline from "../components/BoardOnline";
-import { connectSocket, disconnectSocket, getSocket } from "../../../lib/socket";
-import ChatOnline from "../components/ChatOnline"
+'use client';
+import { useEffect, useState } from 'react';
+import Image from 'next/image';
+import { useTheme } from '@/src/context/ThemeContext';
+import VideoBackground from '../../../components/VideoBackground';
+import BoardOnline from '../components/BoardOnline';
+import ChatOnline from '../components/ChatOnline';
+import {
+  connectSocket,
+  disconnectSocket,
+  getSocket,
+} from '../../../lib/socket';
 
 
 export default function Tournois () {
 	const { theme } = useTheme();
 
-  	const grid = Array.from({ length: 6 }, () => Array(7).fill(0));
-	const [board, setBoard] = useState(grid);
+  	const createBoard = Array.from({ length: 6 }, () => Array(7).fill(0));
+	const [board, setBoard] = useState(createBoard);
 	const [playerNumber, setPlayerNumber] = useState(1);
 	const [currentPlayer, setCurrentPlayer] = useState(1);
 	const [win, setWin] = useState(0);
@@ -20,83 +24,20 @@ export default function Tournois () {
 
 	const [gameId, setGameId] = useState<string | null>(null);
 	const [matchId, setMatchId] = useState<string | null>(null);
-	const playerId = `Joueur ${playerNumber}`;
-	const [chatMessages, setChatMessages] = useState<{from: string, message: string}[]>([]);
-	const [chatInput, setChatInput] = useState('');
-	const [isTyping, setIsTyping] = useState(false);
+
 	
 
   useEffect(() => {
 	const token = localStorage.getItem('jwt_token') || 'fake-token-for-testing';
 	const socket = connectSocket(token);
 
-	socket.on("tournament:waiting", ({ queueLength }) => {
-		console.log(`En attente de joueurs... (${queueLength}/4)`);
-	});
-
-  	socket.emit('tournament:join', { userId: playerId });
-
-	socket.on('tournament:started', ({ tournamentId, players, currentTurn }) => {
-		setGameId(tournamentId);
-		setWaiting(false);
-		setBoard(grid);
-		setCurrentPlayer(currentTurn);
-		console.log('Tournoi démarré avec joueurs:', players);
-	});
-
-	socket.on("tournament:match", ({ tournamentId, matchId, opponent, playerNumber: assignedNumber }) => {
-		setGameId(tournamentId);
-		setMatchId(matchId);
-		setWaiting(false);
-		setBoard(grid);
-		setPlayerNumber(assignedNumber);
-		setCurrentPlayer(1);
-		console.log('Demi-finale commencée contre:', opponent);
-	});
-
-	socket.on("tournament:move", ({ board, currentPlayer }) => {
-		setBoard(board);
-		if (typeof currentPlayer === 'number') setCurrentPlayer(currentPlayer);
-	});
-
-	socket.on("game:winner", ({ winner }) => {
-		setWin(winner);
-		// show modal / alert si besoin
-	});
-
-	socket.on("tournament:final", ({ tournamentId, matchId, opponent }) => {
-		setGameId(tournamentId);
-		setMatchId(matchId);
-		setWaiting(false);
-		setBoard(grid);
-		setCurrentPlayer(1);
-		console.log('Finale commencée contre:', opponent);
-	});
-
-	socket.on('tournament:finished', ({ tournamentId, winnerUserId }) => {
-		if (gameId === tournamentId) {
-			alert(`Le tournoi est terminé ! Le gagnant est ${winnerUserId}`);
-			setWaiting(true);
-			setGameId(null);
-			setBoard(grid);
-		}
-  	});
-
-	socket.on('chat:message', (data: {from: string, message: string}) => {
-      setChatMessages(prev => [...prev, data]);
-    });
-
-    socket.on('chat:typing', (data) => {
-      setIsTyping(data.isTyping);
-    });
-
-	socket.on('game:player_left', () => {
-		alert('Votre adversaire a quitté la partie.');
+	socket.on("tournament:waiting", ({ queueLength: number }) => {
+		console.log(`En attente de joueurs...)`);
 		setWaiting(true);
-		setBoard(grid);
-		setGameId(null);
 	});
 
+
+	
 	return () => {
 	  socket.emit('tournament:leave');
 	  socket.off();
@@ -111,17 +52,6 @@ export default function Tournois () {
 		socket.emit('tournament:make-move', { tournamentId: gameId, matchId, column: col, playerId });
 	};
 
-	const sendMessage = (message: string) => {
-	  if (!message.trim() || !gameId) return;
-	    const socket = getSocket();
-	    socket.emit('chat:message', { gameId, message, from: playerId });
-	};
-
-	const handleTyping = (typing: boolean) => {
-	if (!gameId) return;
-	const socket = getSocket();
-	socket.emit('chat:typing', { gameId, isTyping: typing });
-	};
 
   if (waiting) {
 	return (
