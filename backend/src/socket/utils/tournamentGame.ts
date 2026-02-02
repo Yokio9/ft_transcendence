@@ -263,3 +263,58 @@ export function makeMoveForTournament(
   const nextNum = getPlayerNumberInMatch(match, match.currentPlayer.userId) as 1 | 2;
   sendBoardToMatch(io, match, nextNum);
 }
+
+
+export function handlePlayerLeft(io: Server, socketId: string) {
+  // Trouver le tournoi et match du joueur disconnected
+  let isDemi: boolean;
+  isDemi = false;
+
+  for (const tournament of tournaments) {
+    let match: Match | undefined;
+    let winner: Player | undefined;
+
+    if (tournament.demi1.p1.socketId === socketId) {
+      winner = tournament.demi1.p2;
+      match = tournament.demi1;
+	  isDemi = true;
+    } else if (tournament.demi1.p2.socketId === socketId) {
+      winner = tournament.demi1.p1;
+      match = tournament.demi1;
+	  isDemi = true;
+    } else if (tournament.demi2.p1.socketId === socketId) {
+      winner = tournament.demi2.p2;
+      match = tournament.demi2;
+	  isDemi = true;
+    } else if (tournament.demi2.p2.socketId === socketId) {
+      winner = tournament.demi2.p1;
+      match = tournament.demi2;
+	  isDemi = true;
+    } else if (tournament.final && tournament.final.p1.socketId === socketId) {
+      winner = tournament.final.p2;
+      match = tournament.final;
+    } else if (tournament.final && tournament.final.p2.socketId === socketId) {
+      winner = tournament.final.p1;
+      match = tournament.final;
+    }
+
+    if (match && winner) {
+      match.winner = winner;
+      const winnerNum = getPlayerNumberInMatch(match, winner.userId) as 1 | 2;
+
+	io.to(winner.socketId).emit('game:winner', { 
+		winner: winnerNum, 
+		waitingFinal: isDemi ? true : undefined
+	});
+
+      setMatchWinner(tournament.id, match.id, winner);
+      if (tournament.state === 'FINAL' && tournament.final && !tournament.finalStarted) {
+        notifyFinal(io, tournament);
+      }
+      if (tournament.state === 'DONE' && tournament.final?.winner) {
+        notifyTournamentFinished(io, tournament, tournament.final.winner.userId);
+      }
+      break;
+    }
+  }
+}
