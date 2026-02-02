@@ -99,9 +99,17 @@ export default function Tournois () {
       alert("L'adversaire a quitté."); //// A VOIR PLUS TARD: soit gagnant direct, soit on arrete le tournois
     });
 
+	socket.emit('tournament:join');
+
 	return () => {
 	  socket.emit('tournament:leave');
-	  socket.off('tournament:waiting');
+      socket.off('tournament:waiting');
+      socket.off('tournament:match');
+      socket.off('tournament:move');
+      socket.off('tournament:final');
+      socket.off('tournament:finished');
+      socket.off('game:winner');
+      socket.off('game:player_left');
 	  disconnectSocket();
 	};
   }, []);
