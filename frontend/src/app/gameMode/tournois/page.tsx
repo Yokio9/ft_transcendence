@@ -17,6 +17,7 @@ export default function Tournois () {
 	const [currentPlayer, setCurrentPlayer] = useState(1);
 	const [win, setWin] = useState(0);
 	const [waiting, setWaiting] = useState(true);
+	const [waitingForFinal, setWaitingForFinal] = useState(false);
 
 	const [gameId, setGameId] = useState<string | null>(null);
 	const [matchId, setMatchId] = useState<string | null>(null);
@@ -28,8 +29,8 @@ export default function Tournois () {
 	const socket = connectSocket(token);
 
 	socket.on("tournament:waiting", function (data: { queueLength: number }) {
-		console.log(`En attente de joueurs... ${data.queueLength}/4)`);
-		setWaiting(true);
+	  console.log(`En attente de joueurs... ${data.queueLength}/4)`);
+	  setWaiting(true);
 	});
 
     socket.on('tournament:match', function (data: {
@@ -46,6 +47,20 @@ export default function Tournois () {
       setBoard(createBoard);
       setWin(0);
       setWaiting(false);
+    });
+
+	socket.on('tournament:move', function (data: { board: number[][]; currentPlayer: number }) {
+      setBoard(data.board);
+      setCurrentPlayer(data.currentPlayer);
+    });
+
+    socket.on('game:winner', function (data: { winner: number; waitingFinal?: boolean; eliminated?: boolean }) {
+      setWin(data.winner);
+      if (data.waitingFinal === true) {
+        setWaitingForFinal(true);
+      } else {
+        setWaitingForFinal(false);
+      }
     });
 
 	return () => {
