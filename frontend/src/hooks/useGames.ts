@@ -13,6 +13,11 @@ export function useGames() {
     api.get(`/games/${gameId}`, getToken());
 
   const matchmake = () => api.post('/games/matchmake', {}, getToken());
+  
+  const cancelMatchmake = () => api.delete('/games/matchmake', getToken());
 
-  return { createGame, joinGame, getGame, matchmake };
+  const endGame = (gameId: string, winnerId?: string) =>
+    api.post(`/games/${gameId}/end`, { winnerId }, getToken());
+
+  return { createGame, joinGame, getGame, matchmake, cancelMatchmake, endGame };
 }
