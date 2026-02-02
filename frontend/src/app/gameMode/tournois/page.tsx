@@ -104,15 +104,6 @@ export default function Tournois () {
       setTournamentFinishedWinner(data.winnerUserId);
     });
 
-    socket.on('game:player_left', function () {
-      setWaiting(true);
-      setGameId(null);
-      setMatchId(null);
-      setBoard(createBoard);
-      setWin(0);
-      alert("L'adversaire a quitté."); //// A VOIR PLUS TARD: soit gagnant direct, soit on arrete le tournois
-    });
-
 	socket.emit('tournament:join');
 
 	return () => {
@@ -123,7 +114,6 @@ export default function Tournois () {
       socket.off('tournament:final');
       socket.off('tournament:finished');
       socket.off('game:winner');
-      socket.off('game:player_left');
 	  disconnectSocket();
 	};
   }, []);
