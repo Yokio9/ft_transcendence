@@ -18,6 +18,7 @@ export default function Tournois () {
 	const [win, setWin] = useState(0);
 	const [waiting, setWaiting] = useState(true);
 	const [waitingForFinal, setWaitingForFinal] = useState(false);
+	const [tournamentFinishedWinner, setTournamentFinishedWinner] = useState<string | null>(null);
 
 	const [gameId, setGameId] = useState<string | null>(null);
 	const [matchId, setMatchId] = useState<string | null>(null);
@@ -78,6 +79,24 @@ export default function Tournois () {
       setWin(0);
       setWaitingForFinal(false);
       setWaiting(false);
+    });
+
+    socket.on('tournament:finished', function (data: { tournamentId: string; winnerUserId: string }) {
+      setWaitingForFinal(false);
+      setGameId(null);
+      setMatchId(null);
+      setBoard(createBoard);
+      setWin(0);
+      setTournamentFinishedWinner(data.winnerUserId);
+    });
+
+    socket.on('game:player_left', function () {
+      setWaiting(true);
+      setGameId(null);
+      setMatchId(null);
+      setBoard(createBoard);
+      setWin(0);
+      alert("L'adversaire a quitté."); //// A VOIR PLUS TARD: soit gagnant direct, soit on arrete le tournois
     });
 
 	return () => {
