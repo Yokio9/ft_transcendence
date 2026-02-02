@@ -17,17 +17,15 @@ export default function Ligne () {
 	const [currentPlayer, setCurrentPlayer] = useState(1); // Le joueur dont c'est le tour
 	const [win, setWin] = useState(0);
 	const [waiting, setWaiting] = useState(true);
-
 	const [gameId, setGameId] = useState<string | null>(null);
-	const [playerId] = useState(`Joueur ${playerNumber}`);
-	const [chatMessages, setChatMessages] = useState<{from: string, message: string}[]>([]);
-	const [chatInput, setChatInput] = useState('');
-	const [isTyping, setIsTyping] = useState(false);
-	
+
 
   useEffect(() => {
-	// TODO: Recup le vrai token JWT
-	const token = localStorage.getItem('jwt_token') || 'fake-token-for-testing';
+	const token = localStorage.getItem('jwt_token');
+	if (!token) {
+	  console.warn('No jwt token — cannot join tournament');
+	  return;
+	}
 	
 	const socket = connectSocket(token);
 
@@ -44,7 +42,7 @@ export default function Ligne () {
 
 	socket.on('game:matched', (data) => {
 	  setPlayerNumber(data.playerNumber);
-	  setGameId(data.gameId); // Capture la gameId pour le chat
+	  setGameId(data.gameId);
 	  setCurrentPlayer(1); // Le joueur 1 commence toujours
 	  setWaiting(false);
 	  socket.emit('chat:join', data.gameId);
@@ -58,14 +56,6 @@ export default function Ligne () {
 	socket.on('game:winner', (data) => {
 	  setWin(data.winner);
 	});
-
-	socket.on('chat:message', (data: {from: string, message: string}) => {
-      setChatMessages(prev => [...prev, data]);
-    });
-
-    socket.on('chat:typing', (data) => {
-      setIsTyping(data.isTyping);
-    });
 
 	socket.on('game:player_left', () => {
 	  alert('Votre adversaire a quitté la partie.');
