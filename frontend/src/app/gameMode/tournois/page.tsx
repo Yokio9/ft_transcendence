@@ -63,6 +63,23 @@ export default function Tournois () {
       }
     });
 
+    socket.on('tournament:final', function (data: {
+      tournamentId: string;
+      matchId: string;
+      opponent: string;
+      playerNumber: number;
+      currentPlayer: number;
+    }) {
+      setGameId(data.tournamentId);
+      setMatchId(data.matchId);
+      setPlayerNumber(data.playerNumber);
+      setCurrentPlayer(data.currentPlayer);
+      setBoard(createBoard);
+      setWin(0);
+      setWaitingForFinal(false);
+      setWaiting(false);
+    });
+
 	return () => {
 	  socket.emit('tournament:leave');
 	  socket.off('tournament:waiting');
