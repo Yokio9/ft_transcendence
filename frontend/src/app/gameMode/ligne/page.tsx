@@ -51,9 +51,8 @@ export default function Ligne () {
 	});
 
 	socket.on('game:move', (data) => {
-	  const newBoard = [...data.board].reverse();
-	  setBoard(newBoard);
-	  setCurrentPlayer(data.currentPlayer); // Mettre à jour le tour actuel
+      setBoard(data.board);
+      setCurrentPlayer(data.currentPlayer);
 	});
 
 	socket.on('game:winner', (data) => {
@@ -84,18 +83,6 @@ export default function Ligne () {
 	
 	const socket = getSocket();
 	socket.emit('game:make-move', { column: col });
-  };
-
-  const sendMessage = (message: string) => {
-    if (!message.trim() || !gameId) return;
-    const socket = getSocket();
-    socket.emit('chat:message', { gameId, message: message, from: `Joueur ${playerNumber}` });
-  };
-
-  const handleTyping = (typing: boolean) => {
-    if (!gameId) return;
-    const socket = getSocket();
-    socket.emit('chat:typing', { gameId, isTyping: typing });
   };
 
   if (waiting) {

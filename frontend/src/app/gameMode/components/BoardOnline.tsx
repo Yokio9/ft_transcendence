@@ -11,6 +11,7 @@ type BoardProps = {
   currentPlayer: number;
   theme: string;
   onMove: (col: number) => void;
+  showReplayModal?: boolean;
 };
 
 const themeBg = {
@@ -113,7 +114,7 @@ export default function BoardOnline({
             <div
               key={colIndex}
               onClick={() => handleColumnClick(colIndex)}
-              className="flex flex-col gap-4 cursor-pointer hover:opacity-80 transition-opacity"
+              className="flex flex-col-reverse gap-4 cursor-pointer hover:opacity-80 transition-opacity"
             >
               {colors.map((color, circleIndex) => (
                 <Circle key={circleIndex} color={color} />
