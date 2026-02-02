@@ -33,10 +33,14 @@ export default function Tournois () {
 	const [gameId, setGameId] = useState<string | null>(null);
 	const [matchId, setMatchId] = useState<string | null>(null);
 
-	
 
   useEffect(() => {
-	const token = localStorage.getItem('jwt_token') || 'fake-token-for-testing';
+	const token = localStorage.getItem('jwt_token');
+	if (!token) {
+	  console.warn('No jwt token — cannot join tournament');
+	  return;
+	}
+
 	const socket = connectSocket(token);
 
 	socket.on("tournament:waiting", function (data: { queueLength: number }) {
@@ -138,6 +142,7 @@ export default function Tournois () {
 		socket.emit('tournament:join');
 	}
 
+  // 1. Attente de tournoi
   if (waiting) {
     return (
       <>
@@ -158,7 +163,7 @@ export default function Tournois () {
       </>
     );
   }
-
+  // 2. Attente de final pour le gagnant
   if (waitingForFinal) {
     return (
       <>
@@ -174,13 +179,13 @@ export default function Tournois () {
             Vous avez gagné votre demi-finale !
           </p>
           <p className="text-black text-xl">
-            En attente de l&apos;autre demi-finale pour jouer la finale...
+            En attente de l&apos;autre partie pour jouer la finale...
           </p>
         </div>
       </>
     );
   }
-
+  // 3. Message final
   if (tournamentFinishedWinner) {
     return (
       <>
@@ -207,7 +212,7 @@ export default function Tournois () {
       </>
     );
   }
-
+  	// Match
 	return (
 	  <>
 		<VideoBackground src={`/${theme}/tournois/videos/background.mp4`}/>
