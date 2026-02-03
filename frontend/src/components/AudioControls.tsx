@@ -2,7 +2,7 @@
 import { useAudio } from '@/src/context/AudioContext';
 
 export default function AudioControls() {
-  const { isMuted, toggleMute, setMusicVolume, setSoundVolume } = useAudio();
+  const { isMuted, toggleMute } = useAudio();
 
   return (
     <button

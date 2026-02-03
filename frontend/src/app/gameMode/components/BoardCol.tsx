@@ -3,6 +3,7 @@ import Circle from "./Circle"
 import { addColor } from "@/src/gameLogic/updateBoard";
 import { Dispatch, SetStateAction } from "react"
 import { PLAYER_TWO_NBR } from "../../../definitions/game";
+import { useAudio } from "@/src/context/AudioContext";
 
 export default function BoardCol ({
 	player,
@@ -25,12 +26,14 @@ export default function BoardCol ({
 	setLine: Dispatch<SetStateAction<number>>,
 	mode: string
 }) {
+	const { playSound } = useAudio();
 
 	function handleClick() {
 		if (win)
 			return;
 		if (playerNumber === PLAYER_TWO_NBR && mode === 'ai')
 			return;
+		playSound('click');
 		addColor(player, index, colors, setColors, setLine, setCol);
 	}
 

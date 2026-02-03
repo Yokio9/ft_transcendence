@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from "react";
 import { useTheme } from "@/src/context/ThemeContext";
+import { useAudio } from "@/src/context/AudioContext";
 import Image from "next/image"
 import VideoBackground from "../../../components/VideoBackground";
 import BoardOnline from "../components/BoardOnline";
@@ -10,6 +11,7 @@ import ChatOnline from "../components/ChatOnline"
 
 export default function Ligne () {
 	const { theme } = useTheme();
+	const { playSound } = useAudio();
 
   	const grid = Array.from({ length: 6 }, () => Array(7).fill(0));
 	const [board, setBoard] = useState(grid);
@@ -26,7 +28,7 @@ export default function Ligne () {
 	  console.warn('No jwt token — cannot join tournament');
 	  return;
 	}
-	
+
 	const socket = connectSocket(token);
 
 	socket.on('connect_error', (error) => {
@@ -45,6 +47,7 @@ export default function Ligne () {
 	  setGameId(data.gameId);
 	  setCurrentPlayer(1); // Le joueur 1 commence toujours
 	  setWaiting(false);
+	  playSound('start');
 	  socket.emit('chat:join', data.gameId);
 	});
 
@@ -55,6 +58,11 @@ export default function Ligne () {
 
 	socket.on('game:winner', (data) => {
 	  setWin(data.winner);
+	  if (data.winner === playerNumber) {
+	  	playSound('win');
+	  } else {
+	  	playSound('lose');
+	  }
 	});
 
 	socket.on('game:player_left', () => {
@@ -66,11 +74,11 @@ export default function Ligne () {
 	  socket.off();
 	  disconnectSocket();
 	};
-  }, []);
+  }, [playSound]);
 
   const handleMove = (col: number) => {
 	if (waiting || win) return;
-	
+
 	const socket = getSocket();
 	socket.emit('game:make-move', { column: col });
   };

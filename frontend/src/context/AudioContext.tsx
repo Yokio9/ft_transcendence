@@ -5,8 +5,6 @@ type AudioContextType = {
   playMusic: (theme: string) => void;
   stopMusic: () => void;
   playSound: (sound: string) => void;
-  setMusicVolume: (vol: number) => void;
-  setSoundVolume: (vol: number) => void;
   isMuted: boolean;
   toggleMute: () => void;
   currentTheme: string;
@@ -33,8 +31,8 @@ const SOUND_EFFECTS: Record<string, string> = {
   paddle: '/shared/audio/sfx/paddle.wav',
   score: '/shared/audio/sfx/score.wav',
   wall: '/shared/audio/sfx/wall.wav',
-  win: '/shared/audio/sfx/win.mp3',
-  lose: '/shared/audio/sfx/lose.mp3',
+  win: '/shared/audio/sfx/win.wav',
+  lose: '/shared/audio/sfx/lose.wav',
   countdown: '/shared/audio/sfx/countdown.wav',
   start: '/shared/audio/sfx/start.wav',
 };
@@ -43,8 +41,6 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   const musicRef = useRef<HTMLAudioElement | null>(null);
   const [isMuted, setIsMuted] = useState(false);
   const [currentTheme, setCurrentTheme] = useState('');
-  const [musicVolume, setMusicVolumeState] = useState(0.3);
-  const [soundVolume, setSoundVolumeState] = useState(0.5);
   const [userInteracted, setUserInteracted] = useState(false);
   const pendingThemeRef = useRef<string | null>(null);
 
@@ -102,8 +98,8 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     // Créer et jouer la nouvelle musique
     const newMusic = new Audio(musicPath);
     newMusic.loop = true;
-    newMusic.volume = isMuted ? 0 : musicVolume;
-    
+    newMusic.volume = isMuted ? 0 : 1;
+
     // Stocker le thème en attente
     pendingThemeRef.current = theme;
     musicRef.current = newMusic;
@@ -117,7 +113,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     } else {
       console.log('En attente d\'une interaction utilisateur pour démarrer la musique...');
     }
-  }, [currentTheme, isMuted, musicVolume, userInteracted]);
+  }, [currentTheme, isMuted, userInteracted]);
 
   const stopMusic = useCallback(() => {
     if (musicRef.current) {
@@ -137,33 +133,19 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     }
 
     const audio = new Audio(soundPath);
-    audio.volume = soundVolume;
     audio.play().catch(() => {
       // Silently fail if autoplay blocked
     });
-  }, [isMuted, soundVolume]);
+  }, [isMuted]);
 
   const toggleMute = useCallback(() => {
     setIsMuted((prev) => {
       const newMuted = !prev;
       if (musicRef.current) {
-        musicRef.current.volume = newMuted ? 0 : musicVolume;
+        musicRef.current.volume = newMuted ? 0 : 1;
       }
       return newMuted;
     });
-  }, [musicVolume]);
-
-  const setMusicVolume = useCallback((vol: number) => {
-    const clampedVol = Math.max(0, Math.min(1, vol));
-    setMusicVolumeState(clampedVol);
-    if (musicRef.current && !isMuted) {
-      musicRef.current.volume = clampedVol;
-    }
-  }, [isMuted]);
-
-  const setSoundVolume = useCallback((vol: number) => {
-    const clampedVol = Math.max(0, Math.min(1, vol));
-    setSoundVolumeState(clampedVol);
   }, []);
 
   return (
@@ -172,8 +154,6 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
         playMusic,
         stopMusic,
         playSound,
-        setMusicVolume,
-        setSoundVolume,
         isMuted,
         toggleMute,
         currentTheme,
