@@ -19,7 +19,7 @@ export default function Profil () {
 							<Image
 								src={`/${theme}/profil/icons/avatar_1.png`}
 								alt="Profil"
-								width={420}
+								width={320}
 								height={100}
 							/>
 							<Image
@@ -28,16 +28,6 @@ export default function Profil () {
 								width={610}
 								height={10}
 							/>
-							<Link href="/shop">
-								<Image
-									src="/shared/images/themes_list.png"
-									alt="themes_list"
-									width={400}
-									height={10}
-									className="cursor-pointer"
-								/>
-							</Link>
-
 						</div>
 					</div>
 					<div className="absolute bottom-45 left-1/2 -translate-x-1/2 bg-white">
