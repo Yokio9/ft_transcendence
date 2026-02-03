@@ -11,11 +11,11 @@ export default function Profil () {
 	return (
 		<div className="w-full mx-10">
 			<VideoBackground src={`/${theme}/profil/videos/background.mp4`} />
-			<div className="flex flex-col items-center justify-center pt-10 w-full">
+			<div className="flex flex-col items-center justify-center w-full">
 				<div className="flex items-center gap-x-10 w-full">
 					<div className="relative w-full">
 						<div className="flex items-center gap-4 lg:gap-x-10 xl:gap-x-48 px-0 xl:px-15 w-full">
-							<Image
+							<Image className="flex self-start"
 								src={`/${theme}/profil/icons/avatar_1.png`}
 								alt="Profil"
 								width={320}

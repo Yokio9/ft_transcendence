@@ -19,7 +19,7 @@ export function Overview() {
 			label: "En ligne",
 			value: "online",
 			content: (
-				<div className="text-white border rounded-lg overflow-hidden">
+				<div className="text-white border rounded-lg overflow-y-auto max-h-130">
 					<LifetimeScore />
 					<DayScore />
 					<DayScore />
@@ -30,7 +30,7 @@ export function Overview() {
 			label: "Tournois",
 			value: "tournament",
 			content: (
-				<div className="text-white border rounded-lg overflow-hidden">
+				<div className="text-white border rounded-lg overflow-y-auto max-h-130">
 					<LifetimeScore />
 					<DayScore />
 				</div>
