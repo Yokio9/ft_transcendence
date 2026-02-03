@@ -2,27 +2,16 @@
 import { createContext, useContext, useRef, useState, useCallback, useEffect } from 'react';
 
 type AudioContextType = {
-  playMusic: (theme: string) => void;
+  playMusic: (musicName: string, theme?: string) => void;
   stopMusic: () => void;
   playSound: (sound: string) => void;
+  playIntro: () => void;
   isMuted: boolean;
   toggleMute: () => void;
   currentTheme: string;
 };
 
 const AudioContext = createContext<AudioContextType | null>(null);
-
-// Chemins des musiques par thème/page
-const MUSIC_THEMES: Record<string, string> = {
-  home: '/shared/audio/home.mp3',
-  game: '/shared/audio/game.mp3',
-  tournament: '/shared/audio/tournament.mp3',
-  shop: '/shared/audio/shop.mp3',
-  profil: '/shared/audio/profil.mp3',
-  local: '/shared/audio/local.mp3',
-  online: '/shared/audio/online.mp3',
-  ia: '/shared/audio/ia.mp3',
-};
 
 // Chemins des bruitages
 const SOUND_EFFECTS: Record<string, string> = {
@@ -35,13 +24,16 @@ const SOUND_EFFECTS: Record<string, string> = {
   lose: '/shared/audio/sfx/lose.wav',
   countdown: '/shared/audio/sfx/countdown.wav',
   start: '/shared/audio/sfx/start.wav',
+  intro: '/shared/audio/sfx/intro.mp3',
 };
 
 export function AudioProvider({ children }: { children: React.ReactNode }) {
   const musicRef = useRef<HTMLAudioElement | null>(null);
   const [isMuted, setIsMuted] = useState(false);
   const [currentTheme, setCurrentTheme] = useState('');
+  const [currentMusicTheme, setCurrentMusicTheme] = useState('');
   const [userInteracted, setUserInteracted] = useState(false);
+  const [introPlayed, setIntroPlayed] = useState(false);
   const pendingThemeRef = useRef<string | null>(null);
 
   // Détecter la première interaction utilisateur
@@ -67,18 +59,15 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     };
   }, [userInteracted]);
 
-  const playMusic = useCallback((theme: string) => {
-    // Ne pas rejouer si c'est déjà le même thème
-    if (currentTheme === theme && musicRef.current && !musicRef.current.paused) {
+  const playMusic = useCallback((musicName: string, theme?: string) => {
+    // Ne pas rejouer si c'est déjà la même musique ET le même thème
+    if (currentTheme === musicName && currentMusicTheme === theme && musicRef.current && !musicRef.current.paused) {
       return;
     }
 
     // Vérifier si le thème existe
-    const musicPath = MUSIC_THEMES[theme];
-    if (!musicPath) {
-      console.warn(`Audio theme "${theme}" not found`);
-      return;
-    }
+    const themePath = theme ? `/${theme}` : '/themes';
+    const musicPath = `${themePath}/home/audio/${musicName}.mp3`;
 
     // Arrêter l'ancienne musique avec fade out
     if (musicRef.current) {
@@ -100,10 +89,11 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     newMusic.loop = true;
     newMusic.volume = isMuted ? 0 : 1;
 
-    // Stocker le thème en attente
-    pendingThemeRef.current = theme;
+    // Stocker la musique en attente
+    pendingThemeRef.current = musicName;
     musicRef.current = newMusic;
-    setCurrentTheme(theme);
+    setCurrentTheme(musicName);
+    setCurrentMusicTheme(theme || '');
 
     // Tenter de jouer (fonctionnera si l'utilisateur a déjà interagi)
     if (userInteracted) {
@@ -113,7 +103,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     } else {
       console.log('En attente d\'une interaction utilisateur pour démarrer la musique...');
     }
-  }, [currentTheme, isMuted, userInteracted]);
+  }, [currentTheme, currentMusicTheme, isMuted, userInteracted]);
 
   const stopMusic = useCallback(() => {
     if (musicRef.current) {
@@ -138,6 +128,16 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     });
   }, [isMuted]);
 
+  const playIntro = useCallback(() => {
+    if (introPlayed || isMuted) return;
+
+    const audio = new Audio(SOUND_EFFECTS.intro);
+    audio.play().catch(() => {
+      // Silently fail if autoplay blocked
+    });
+    setIntroPlayed(true);
+  }, [introPlayed, isMuted]);
+
   const toggleMute = useCallback(() => {
     setIsMuted((prev) => {
       const newMuted = !prev;
@@ -154,6 +154,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
         playMusic,
         stopMusic,
         playSound,
+        playIntro,
         isMuted,
         toggleMute,
         currentTheme,
