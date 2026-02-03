@@ -19,55 +19,104 @@ export function UnderlineTabs() {
 			label: "En ligne",
 			value: "online",
 			desc: (
-				<div>
-					<div className="flex gap-10">
+				<div className="text-white border rounded-lg overflow-hidden">
+					<div className="flex justify-between gap-10 p-3 bg-neutral-500">
 						<div className="flex flex-col justify-between">
-							<p>Win / Loss</p>
+							<p className="text-gray-300">Win / Loss</p>
 							<p>15W 5L</p>
 						</div>
-						<div className="flex flex-col justify-between">
-							<p>Win rate</p>
+						<div>
+							<p className="text-gray-300">Win rate</p>
 							<p>75%</p>
 						</div>
-						<div className="flex flex-col justify-between">
-							<p>Games played</p>
+						<div>
+							<p className="text-gray-300">Games played</p>
 							<p>20</p>
 						</div>
-						<div className="flex flex-col justify-between">
-							<p>Streak</p>
-							<p>3</p>
+						<div>
+							<p className="text-gray-300">Streak</p>
+							<p>1</p>
 						</div>
 					</div>
-					<div className="flex justify-between">
-						<div className="flex gap-2">
-							<p>4 février</p>
-							<p>|</p>
-							<p>6 matches</p>
+					<div className="flex flex-col gap-3 bg-neutral-600 p-3">
+						<div className="flex justify-between">
+							<div className="flex gap-2">
+								<p>4 février</p>
+								<p>|</p>
+								<p>6 matches</p>
+							</div>
+							<div className="flex gap-2">
+								<p>4W 2L</p>
+								<p>|</p>
+								<p>Win rate : 66%</p>
+							</div>
 						</div>
-						<div className="flex gap-2">
-							<p>4W 2L</p>
-							<p>|</p>
-							<p>Win rate : 66%</p>
+						<div className="flex border rounded-lg overflow-x-hidden border-transparent">
+							<div className="w-2 bg-green-400"></div>
+							<div className="flex flex-1 justify-between max-h-15 p-3 bg-neutral-700">
+								<Image
+										src={`/${theme}/profil/icons/avatar_1.png`}
+										alt="Profil"
+										width={20}
+										height={20}
+								/>
+								<p className="self-center">Player123</p>
+								<Circle color="bg-red-600" size="h-10 w-10"></Circle>
+								<p className="self-center">VS</p>
+								<Circle color="bg-yellow-300" size="h-10 w-10"></Circle>
+								<p className="self-center">RandomPlayer</p>
+								<Image
+										src={`/${theme}/profil/icons/avatar_1.png`}
+										alt="Profil"
+										width={20}
+										height={20}
+								/>
+							</div>
 						</div>
-					</div>
-					<div className="flex justify-between max-h-10">
-						<Image
-								src={`/${theme}/profil/icons/avatar_1.png`}
-								alt="Profil"
-								width={20}
-								height={20}
-						/>
-						<p className="self-center">Player123</p>
-						<Circle color="bg-red-600" size="h-10 w-10"></Circle>
-						<p className="self-center">VS</p>
-						<Circle color="bg-yellow-300" size="h-10 w-10"></Circle>
-						<p className="self-center">Player123</p>
-						<Image
-								src={`/${theme}/profil/icons/avatar_1.png`}
-								alt="Profil"
-								width={20}
-								height={20}
-						/>
+						<div className="flex border rounded-lg overflow-x-hidden border-transparent">
+							<div className="w-2 bg-red-500"></div>
+							<div className="flex flex-1 justify-between max-h-15 p-3 bg-neutral-700">
+								<Image
+										src={`/${theme}/profil/icons/avatar_1.png`}
+										alt="Profil"
+										width={20}
+										height={20}
+								/>
+								<p className="self-center">Player123</p>
+								<Circle color="bg-red-600" size="h-10 w-10"></Circle>
+								<p className="self-center">VS</p>
+								<Circle color="bg-yellow-300" size="h-10 w-10"></Circle>
+								<p className="self-center">RandomPlayer</p>
+								<Image
+										src={`/${theme}/profil/icons/avatar_1.png`}
+										alt="Profil"
+										width={20}
+										height={20}
+								/>
+							</div>
+						</div>
+						<div className="flex border rounded-lg overflow-x-hidden border-transparent">
+							<div className="w-2 bg-red-500"></div>
+							<div className="flex flex-1 justify-between max-h-15 p-3 bg-neutral-700">
+								<Image
+										src={`/${theme}/profil/icons/avatar_1.png`}
+										alt="Profil"
+										width={20}
+										height={20}
+								/>
+								<p className="self-center">Player123</p>
+								<Circle color="bg-red-600" size="h-10 w-10"></Circle>
+								<p className="self-center">VS</p>
+								<Circle color="bg-yellow-300" size="h-10 w-10"></Circle>
+								<p className="self-center">RandomPlayer</p>
+								<Image
+										src={`/${theme}/profil/icons/avatar_1.png`}
+										alt="Profil"
+										width={20}
+										height={20}
+								/>
+							</div>
+						</div>
 					</div>
 				</div>
 			)
@@ -93,7 +142,7 @@ export function UnderlineTabs() {
 						key={value}
 						value={value}
 						onClick={() => setActiveTab(value)}
-						className={activeTab === value ? "text-gray-900" : ""}
+						className={activeTab === value ? "text-gray-900 text-2xl" : " text-2xl"}
 					>
 						{label}
 					</Tab>

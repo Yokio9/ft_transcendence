@@ -9,20 +9,20 @@ export default function Profil () {
 	const { theme } = useTheme();
 
 	return (
-		<>
+		<div className="w-full mx-10">
 			<VideoBackground src={`/${theme}/profil/videos/background.mp4`} />
-			<div className="flex flex-col items-center justify-center py-10">
-				<div className="flex items-center gap-x-10">
-					<div className="relative">
-						<div className="flex items-center gap-1">
-							{/* <Image
+			<div className="flex flex-col items-center justify-center pt-10 w-full">
+				<div className="flex items-center gap-x-10 w-full">
+					<div className="relative w-full">
+						<div className="flex items-center gap-1 w-full">
+							<Image
 								src={`/${theme}/profil/icons/avatar_1.png`}
 								alt="Profil"
 								width={320}
 								height={100}
-							/> */}
-							<div>
-								<div className="border border-black">
+							/>
+							<div className="flex flex-col gap-10 w-full">
+								<div className="flex flex-col items-center font-semibold text-xl">
 									<p>Player123</p>
 									<p>player123@example.com</p>
 								</div>
@@ -35,6 +35,6 @@ export default function Profil () {
 					</div> */}
 				</div>
 			</div>
-		</>
+		</div>
 	)
 }
