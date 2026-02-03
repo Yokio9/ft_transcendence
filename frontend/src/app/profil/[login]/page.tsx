@@ -3,7 +3,7 @@ import { useTheme } from "@/src/context/ThemeContext";
 import Image from "next/image";
 import Button from "@/src/components/Button";
 import VideoBackground from "@/src/components/VideoBackground";
-import { UnderlineTabs } from "@/src/components/UnderlineTabs";
+import { Overview } from "@/src/components/Overview";
 
 export default function Profil () {
 	const { theme } = useTheme();
@@ -14,7 +14,7 @@ export default function Profil () {
 			<div className="flex flex-col items-center justify-center pt-10 w-full">
 				<div className="flex items-center gap-x-10 w-full">
 					<div className="relative w-full">
-						<div className="flex items-center gap-1 w-full">
+						<div className="flex items-center gap-4 lg:gap-x-10 xl:gap-x-48 px-0 xl:px-15 w-full">
 							<Image
 								src={`/${theme}/profil/icons/avatar_1.png`}
 								alt="Profil"
@@ -26,7 +26,7 @@ export default function Profil () {
 									<p>Player123</p>
 									<p>player123@example.com</p>
 								</div>
-								<UnderlineTabs />
+								<Overview />
 							</div>
 						</div>
 					</div>
