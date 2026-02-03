@@ -1,10 +1,9 @@
-
 'use client'
 import { useTheme } from "@/src/context/ThemeContext";
 import Image from "next/image";
-import Link from "next/link";
 import Button from "@/src/components/Button";
 import VideoBackground from "@/src/components/VideoBackground";
+import { UnderlineTabs } from "@/src/components/UnderlineTabs";
 
 export default function Profil () {
 	const { theme } = useTheme();
@@ -22,12 +21,13 @@ export default function Profil () {
 								width={320}
 								height={100}
 							/>
-							<Image
-								src={`/${theme}/profil/images/profil_2.png`}
-								alt="Profil_1"
-								width={610}
-								height={10}
-							/>
+							<div>
+								<div className="border border-black">
+									<p>Player123</p>
+									<p>player123@example.com</p>
+								</div>
+								<UnderlineTabs />
+							</div>
 						</div>
 					</div>
 					<div className="absolute bottom-45 left-1/2 -translate-x-1/2 bg-white">
