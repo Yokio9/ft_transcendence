@@ -7,12 +7,11 @@ import VideoBackground from "../components/VideoBackground";
 
 export default function App() {
 	const { theme } = useTheme();
-	const { playMusic, playIntro } = useAudio();
+	const { playMusic } = useAudio();
 
 	useEffect(() => {
 		playMusic('home', theme);
-		playIntro();
-	}, [playMusic, playIntro, theme]);
+	}, [playMusic, theme]);
 
 	return (
 		<>

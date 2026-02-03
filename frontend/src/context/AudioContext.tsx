@@ -5,7 +5,6 @@ type AudioContextType = {
   playMusic: (musicName: string, theme?: string) => void;
   stopMusic: () => void;
   playSound: (sound: string) => void;
-  playIntro: () => void;
   isMuted: boolean;
   toggleMute: () => void;
   currentTheme: string;
@@ -24,7 +23,6 @@ const SOUND_EFFECTS: Record<string, string> = {
   lose: '/shared/audio/sfx/lose.wav',
   countdown: '/shared/audio/sfx/countdown.wav',
   start: '/shared/audio/sfx/start.wav',
-  intro: '/shared/audio/sfx/intro.mp3',
 };
 
 export function AudioProvider({ children }: { children: React.ReactNode }) {
@@ -33,7 +31,6 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   const [currentTheme, setCurrentTheme] = useState('');
   const [currentMusicTheme, setCurrentMusicTheme] = useState('');
   const [userInteracted, setUserInteracted] = useState(false);
-  const [introPlayed, setIntroPlayed] = useState(false);
   const pendingThemeRef = useRef<string | null>(null);
 
   // Détecter la première interaction utilisateur
@@ -128,16 +125,6 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     });
   }, [isMuted]);
 
-  const playIntro = useCallback(() => {
-    if (introPlayed || isMuted) return;
-
-    const audio = new Audio(SOUND_EFFECTS.intro);
-    audio.play().catch(() => {
-      // Silently fail if autoplay blocked
-    });
-    setIntroPlayed(true);
-  }, [introPlayed, isMuted]);
-
   const toggleMute = useCallback(() => {
     setIsMuted((prev) => {
       const newMuted = !prev;
@@ -154,7 +141,6 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
         playMusic,
         stopMusic,
         playSound,
-        playIntro,
         isMuted,
         toggleMute,
         currentTheme,
