@@ -1,3 +1,7 @@
+import Image from "next/image";
+import { useTheme } from "@/src/context/ThemeContext";
+import Circle from "../app/gameMode/components/Circle";
+
 import React from "react";
 import {
 	Tabs,
@@ -9,6 +13,7 @@ import {
 
 export function UnderlineTabs() {
 	const [activeTab, setActiveTab] = React.useState("html");
+	const { theme } = useTheme();
 	const data = [
 		{
 			label: "En ligne",
@@ -44,6 +49,25 @@ export function UnderlineTabs() {
 							<p>|</p>
 							<p>Win rate : 66%</p>
 						</div>
+					</div>
+					<div className="flex justify-between max-h-10">
+						<Image
+								src={`/${theme}/profil/icons/avatar_1.png`}
+								alt="Profil"
+								width={20}
+								height={20}
+						/>
+						<p className="self-center">Player123</p>
+						<Circle color="bg-red-600" size="h-10 w-10"></Circle>
+						<p className="self-center">VS</p>
+						<Circle color="bg-yellow-300" size="h-10 w-10"></Circle>
+						<p className="self-center">Player123</p>
+						<Image
+								src={`/${theme}/profil/icons/avatar_1.png`}
+								alt="Profil"
+								width={20}
+								height={20}
+						/>
 					</div>
 				</div>
 			)
