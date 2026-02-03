@@ -1,4 +1,3 @@
-import MatchScore from "./MatchScore";
 import React from "react";
 import {
 	Tabs,
@@ -22,33 +21,8 @@ export function Overview() {
 			content: (
 				<div className="text-white border rounded-lg overflow-hidden">
 					<LifetimeScore />
-					<div className="flex flex-col gap-3 bg-neutral-600 p-3">
-						<DayScore />
-						<MatchScore
-							result="win"
-							playerAvatar="avatar_1.png"
-							playerName="Player123"
-							playerColor="bg-yellow-300"
-							opponentColor="bg-red-600"
-							opponentName="RandomPlayer"
-							opponentAvatar="avatar_1.png" />
-						<MatchScore
-							result="loss"
-							playerAvatar="avatar_1.png"
-							playerName="Player123"
-							playerColor="bg-yellow-300"
-							opponentColor="bg-red-600"
-							opponentName="RandomPlayer"
-							opponentAvatar="avatar_1.png" />
-						<MatchScore
-							result="loss"
-							playerAvatar="avatar_1.png"
-							playerName="Player123"
-							playerColor="bg-yellow-300"
-							opponentColor="bg-red-600"
-							opponentName="RandomPlayer"
-							opponentAvatar="avatar_1.png" />
-					</div>
+					<DayScore />
+					<DayScore />
 				</div>
 			)
 		},
@@ -58,33 +32,7 @@ export function Overview() {
 			content: (
 				<div className="text-white border rounded-lg overflow-hidden">
 					<LifetimeScore />
-					<div className="flex flex-col gap-3 bg-neutral-600 p-3">
-						<DayScore />
-						<MatchScore
-							result="win"
-							playerAvatar="avatar_1.png"
-							playerName="Player123"
-							playerColor="bg-yellow-300"
-							opponentColor="bg-red-600"
-							opponentName="RandomPlayer"
-							opponentAvatar="avatar_1.png" />
-						<MatchScore
-							result="loss"
-							playerAvatar="avatar_1.png"
-							playerName="Player123"
-							playerColor="bg-yellow-300"
-							opponentColor="bg-red-600"
-							opponentName="RandomPlayer"
-							opponentAvatar="avatar_1.png" />
-						<MatchScore
-							result="loss"
-							playerAvatar="avatar_1.png"
-							playerName="Player123"
-							playerColor="bg-yellow-300"
-							opponentColor="bg-red-600"
-							opponentName="RandomPlayer"
-							opponentAvatar="avatar_1.png" />
-					</div>
+					<DayScore />
 				</div>
 			)
 		},
