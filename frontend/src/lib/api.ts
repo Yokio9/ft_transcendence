@@ -1,5 +1,11 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://localhost/api';
 
+const handleResponse = async (r: Response) => {
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || 'Request failed');
+  return data;
+};
+
 export const api = {
   get: (path: string, token?: string) =>
     fetch(`${API_URL}${path}`, {
