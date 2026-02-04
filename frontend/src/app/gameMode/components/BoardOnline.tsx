@@ -3,6 +3,7 @@ import Circle from "./Circle"
 import WinningModal from "./WinningModal";
 import { useState, useEffect } from "react"
 import { COL_COUNT } from "@/src/definitions/game";
+import { useAudio } from "@/src/context/AudioContext";
 
 type BoardProps = {
   board: number[][];
@@ -29,7 +30,8 @@ export default function BoardOnline({
   onMove,
 }: BoardProps) {
   const [modal, setModal] = useState(false);
-  
+  const { playSound } = useAudio();
+
   const handlePlayAgain = () => {
     // Pour le jeu en ligne, on recharge la page pour rejoindre la queue
     window.location.reload();
@@ -45,16 +47,17 @@ export default function BoardOnline({
 
   const handleColumnClick = (colIndex: number) => {
     if (win) return;
-    
+
     // Vérifier si c'est le tour du joueur
     // Le board utilise 1 et 2 comme numéros de joueurs
     const canPlay = true; // Le backend vérifie déjà si c'est le bon tour
-    
+
     if (!canPlay) {
       console.log("Ce n'est pas votre tour !");
       return;
     }
 
+    playSound('click');
     onMove(colIndex);
   };
 
@@ -82,7 +85,7 @@ export default function BoardOnline({
         setGameId={handlePlayAgain as any}
         loser={win}
       />
-      
+
       <div className="mb-6 text-center">
         <p className="text-2xl font-bold text-white bg-black/50 inline-block px-6 py-3 rounded-lg">
           {win ? (

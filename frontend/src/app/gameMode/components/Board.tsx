@@ -5,6 +5,7 @@ import { aiMove } from "@/src/gameLogic/aiAlgorithm";
 import { COL_COUNT, Difficulty, PLAYER_ONE_COLOR, ROW_COUNT } from "@/src/definitions/game";
 import WinningModal from "./WinningModal";
 import { Dispatch, SetStateAction } from "react";
+import { useAudio } from "@/src/context/AudioContext";
 
 type BoardProps = {
 	mode: string,
@@ -25,6 +26,7 @@ export default function Board ({
 	theme = 'themes',
 	setGameId
 }: BoardProps) {
+	const { playSound } = useAudio();
 
 	const [player, setPlayer] = useState<string>(PLAYER_ONE_COLOR);
 	const grid = Array.from({ length: ROW_COUNT }, () => Array(COL_COUNT).fill(0));
@@ -35,6 +37,10 @@ export default function Board ({
 	const [line, setLine] = useState(0);
 	const [col, setCol] = useState(0);
 	const [modal, setModal] = useState(false);
+
+	useEffect(() => {
+		playSound('start');
+	}, [playSound]);
 
 	useEffect(() => {
 		if (colors.every(column => column.length === 0))
@@ -56,11 +62,21 @@ export default function Board ({
 
 	useEffect(() => {
 		if (win) {
+			// Mode local/IA : win = 1 (joueur) = victoire, win = 2 (IA) = défaite
+			if (mode === 'local' || mode === 'ai') {
+				if (win === 1) {
+					playSound('win');
+				} else {
+					playSound('lose');
+				}
+			} else {
+				playSound('win');
+			}
 			setTimeout(() => {
 				setModal(true);
 			}, 100);
 		}
-	}, [win])
+	}, [win, playSound, mode])
 
 	return (
 		<div>
