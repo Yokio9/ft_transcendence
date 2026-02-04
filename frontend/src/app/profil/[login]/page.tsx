@@ -1,7 +1,6 @@
 'use client'
 import { useTheme } from "@/src/context/ThemeContext";
 import Image from "next/image";
-import Button from "@/src/components/Button";
 import VideoBackground from "@/src/components/VideoBackground";
 import { Overview } from "@/src/components/Overview";
 
@@ -30,9 +29,6 @@ export default function Profil () {
 							</div>
 						</div>
 					</div>
-					{/* <div className="absolute bottom-45 left-1/2 -translate-x-1/2 bg-white">
-							<Button link="/" text="JOUER"/>
-					</div> */}
 				</div>
 			</div>
 		</div>

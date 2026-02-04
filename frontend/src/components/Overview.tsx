@@ -13,7 +13,7 @@ import DayScore from "./DayScore";
 // Il faudra faire afficher l'historique des match dans un loop comme .map ou autre
 // Il faudra également envoyer les vraies valeures à LifetimeScore et DayScore
 export function Overview() {
-	const [activeTab, setActiveTab] = React.useState("html");
+	const [activeTab, setActiveTab] = React.useState("online");
 	const data = [
 		{
 			label: "En ligne",

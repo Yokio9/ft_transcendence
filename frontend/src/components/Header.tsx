@@ -2,9 +2,14 @@
 import { useTheme } from "@/src/context/ThemeContext";
 import Link from "next/link"
 import Image from "next/image"
+import { usePathname } from "next/navigation";
 
 export default function Header() {
 	const { theme } = useTheme();
+	const pathname = usePathname();
+	let playButton;
+	if (!pathname.includes('gameMode') && pathname !== '/')
+		playButton = <Link href={'/gameMode'}>Jouer</Link>
 	return (
 		<div className="flex justify-between items-center border-b border-gray-400 text-xl h-20 px-5">
 			<Link href={"/"}>
@@ -15,6 +20,8 @@ export default function Header() {
 						height={80}
 				/>
 			</Link>
+
+			{playButton}
 
 			<Link href="/shop">
 				Boutique
