@@ -1,14 +1,16 @@
-'use client'
 import BoardCol from "./BoardCol"
 import { useEffect, useState } from "react";
 import { updateBoard, aiAddColor } from "@/src/gameLogic/updateBoard";
 import { aiMove } from "@/src/gameLogic/aiAlgorithm";
 import { COL_COUNT, Difficulty, PLAYER_ONE_COLOR, ROW_COUNT } from "@/src/definitions/game";
+import WinningModal from "./WinningModal";
+import { Dispatch, SetStateAction } from "react";
 
 type BoardProps = {
 	mode: string,
 	level?: string,
-	theme: 'themes' | 'themes_2' | 'themes_3'
+	theme: 'themes' | 'themes_2' | 'themes_3',
+	setGameId: Dispatch<SetStateAction<number>>
 }
 
 const themeBg = {
@@ -20,7 +22,8 @@ const themeBg = {
 export default function Board ({
 	mode,
 	level= 'medium',
-	theme = 'themes'
+	theme = 'themes',
+	setGameId
 }: BoardProps) {
 
 	const [player, setPlayer] = useState<string>(PLAYER_ONE_COLOR);
@@ -31,6 +34,7 @@ export default function Board ({
 	const [colors, setColors] = useState<string[][]>(Array.from({ length: COL_COUNT }, () => []));
 	const [line, setLine] = useState(0);
 	const [col, setCol] = useState(0);
+	const [modal, setModal] = useState(false);
 
 	useEffect(() => {
 		if (colors.every(column => column.length === 0))
@@ -53,13 +57,19 @@ export default function Board ({
 	useEffect(() => {
 		if (win) {
 			setTimeout(() => {
-				alert(`Player ${win} won!`);
+				setModal(true);
 			}, 100);
 		}
 	}, [win])
 
 	return (
 		<div>
+			<WinningModal
+				open={modal}
+				setOpen={setModal}
+				setGameId={setGameId}
+				loser={playerNumber}
+			/>
 			<div
 				className="flex gap-4 bg-sky-950 p-8 border-2 border-sky-800 rounded-4xl shadow-2xl"
 				style={{
