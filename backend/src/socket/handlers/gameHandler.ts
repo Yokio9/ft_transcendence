@@ -1,49 +1,98 @@
-import { Server, Socket } from 'socket.io';
+import { Server, Socket } from "socket.io";
+import {
+  addToQueue,
+  removeFromQueue,
+  tryCreateGame,
+  findGameBySocket,
+  removeGame,
+} from "../utils/onlineGame";
+import { checkWinner } from "../utils/winLogic";
+import { prisma } from "../../lib/prisma";
+import { placePiece } from '../utils/onlineGame';
 
-export const setupGameHandlers = (io: Server, socket: Socket) => {
-  // Join a game room
-  socket.on('game:join', (gameId: string) => {
-    socket.join(`game:${gameId}`);
-    console.log(`User ${socket.data.userId} joined game ${gameId}`);
-    
-    // Notify other player in the room
-    socket.to(`game:${gameId}`).emit('game:player_joined', {
-      userId: socket.data.userId
-    });
-  });
 
-  // Leave a game room
-  socket.on('game:leave', (gameId: string) => {
-    socket.leave(`game:${gameId}`);
+export function setupGameHandlers(io: Server, socket: Socket) {
 
-    socket.to(`game:${gameId}`).emit('game:player_left', {
-      userId: socket.data.userId
-    });
-  });
-
-  // Make a move (coordinates sent from the frontend)
-  socket.on('game:move', async (data: { gameId: string; column: number }) => {
-    const { gameId, column } = data;
-    
-    // Here call backend logic to validate and save the move
-
-    socket.to(`game:${gameId}`).emit('game:move_made', {
+  socket.on("game:join-queue", () => {
+    addToQueue({
       userId: socket.data.userId,
-      column,
-      timestamp: new Date()
+      socketId: socket.id,
+      socket
+    });
+
+    const game = tryCreateGame();
+    if (!game) return;
+
+    game.p1.socket.join(game.id);
+    game.p2.socket.join(game.id);
+
+    game.p1.socket.emit("game:matched", {
+      gameId: game.id,
+      playerNumber: 1
+    });
+
+    game.p2.socket.emit("game:matched", {
+      gameId: game.id,
+      playerNumber: 2
+    });
+
+    console.log("Game started:", game.id);
+  });
+
+  socket.on("game:make-move", async ({ column }: { column: number }) => {
+
+    const game = findGameBySocket(socket.id);
+    if (!game) return;
+
+    const playerNumber =
+      game.p1.socketId === socket.id ? 1 : 2;
+
+    if (game.currentPlayer.socketId !== socket.id) {
+      console.log("Not your turn");
+      return;
+    }
+
+    let rowPlaced = placePiece(game.board, column, playerNumber)
+    if (rowPlaced === -1) return;
+
+    const isWinner = checkWinner(game.board, column, rowPlaced, playerNumber);
+
+    if (isWinner) {
+      io.to(game.id).emit("game:move", {
+        board: game.board,
+        currentPlayer: null
+      });
+
+      io.to(game.id).emit("game:winner", {
+        winner: playerNumber
+      });
+
+      const winnerId = playerNumber === 1 ? game.p1.userId : game.p2.userId;
+      const loserId = playerNumber === 1 ? game.p2.userId : game.p1.userId;
+
+      removeGame(game.id);
+      return;
+    }
+
+    game.currentPlayer =
+      game.currentPlayer.socketId === game.p1.socketId
+        ? game.p2
+        : game.p1;
+
+    io.to(game.id).emit("game:move", {
+      board: game.board,
+      currentPlayer: game.currentPlayer.userId
     });
   });
 
-    socket.on('disconnect', () => {
-      console.log(`User ${socket.data.userId} disconnected`);
-  
-      // Notify the other player in all game rooms
-      socket.rooms.forEach(room => {
-        if (room.startsWith('game:')) {
-          socket.to(room).emit('game:player_left', {
-            userId: socket.data.userId
-          });
-        }
-      });
-    });
-  };
+
+  socket.on("disconnect", () => {
+    removeFromQueue(socket.id);
+
+    const game = findGameBySocket(socket.id);
+    if (!game) return;
+
+    socket.to(game.id).emit("game:player_left");
+    removeGame(game.id);
+  });
+}
