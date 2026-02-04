@@ -14,7 +14,7 @@ export default function Profil () {
 				<div className="flex items-center gap-x-10 w-full">
 					<div className="relative w-full">
 						<div className="flex items-center gap-4 lg:gap-x-10 xl:gap-x-48 px-0 xl:px-15 w-full">
-							<Image className="flex self-start"
+							<Image className="flex self-start lg:w-80 mt-0 w-50 sm:mt-30"
 								src={`/${theme}/profil/icons/avatar_1.png`}
 								alt="Profil"
 								width={320}
