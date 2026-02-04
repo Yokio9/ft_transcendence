@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useTheme } from '@/src/context/ThemeContext';
+import { useAudio } from '@/src/context/AudioContext';
 import VideoBackground from '../../../components/VideoBackground';
 import BoardOnline from '../components/BoardOnline';
 import ChatOnline from '../components/ChatOnline';
@@ -20,6 +21,7 @@ import { connectSocket, disconnectSocket, getSocket } from '../../../lib/socket'
 
 export default function Tournois () {
 	const { theme } = useTheme();
+	const { playSound } = useAudio();
 
   	const createBoard = Array.from({ length: 6 }, () => Array(7).fill(0));
 	const [board, setBoard] = useState(createBoard);
@@ -62,6 +64,7 @@ export default function Tournois () {
       setBoard(createBoard);
       setWin(0);
       setWaiting(false);
+    playSound('start');
     });
 
 	socket.on('tournament:move', function (data: { board: number[][]; currentPlayer: number }) {
@@ -71,6 +74,11 @@ export default function Tournois () {
 
     socket.on('game:winner', function (data: { winner: number; waitingFinal?: boolean; eliminated?: boolean }) {
       setWin(data.winner);
+      if (data.winner === playerNumber) {
+        playSound('win');
+      } else {
+        playSound('lose');
+      }
       if (data.waitingFinal === true) {
         setWaitingForFinal(true);
       } else {
@@ -93,6 +101,7 @@ export default function Tournois () {
       setWin(0);
       setWaitingForFinal(false);
       setWaiting(false);
+    playSound('start');
     });
 
     socket.on('tournament:finished', function (data: { tournamentId: string; winnerUserId: string }) {
@@ -116,11 +125,11 @@ export default function Tournois () {
       socket.off('game:winner');
 	  disconnectSocket();
 	};
-  }, []);
+  }, [playSound]);
 
 	const handleMove = (col: number) => {
 		if (waiting || win || !gameId || !matchId) return;
-		
+
 		const socket = getSocket();
 		socket.emit('tournament:make-move', { tournamentId: gameId, matchId: matchId, column: col });
 	};
