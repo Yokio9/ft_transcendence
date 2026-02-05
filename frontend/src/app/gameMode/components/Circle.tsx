@@ -1,11 +1,13 @@
-export default function Circle ({color} : {color: string}) {
+export default function Circle ({color, size} : {color: string, size?: string}) {
+	if (!size) {
+		size = `xl:h-20 xl:w-20
+			md:h-15 md:w-15
+			sm:h-11 sm:w-11
+			w-8 h-8` }
 	return (
 		<div className={`
 			border-2
-			xl:h-20 xl:w-20
-			md:h-15 md:w-15
-			sm:h-11 sm:w-11
-			w-8 h-8
+			${size}
 			rounded-full
 			shadow-lg
 			${color}
