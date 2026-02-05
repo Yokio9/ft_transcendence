@@ -24,26 +24,23 @@ export default function Header() {
 
 			{playButton}
 
-			<Link href="/shop">
-				Boutique
-			</Link>
+		<Link href="/shop">
+			Boutique
+		</Link>
 
+		<div className="flex items-center gap-4">
+			<AudioControls />
 			<Link href={"/profil"} className="flex items-center gap-2 hover:opacity-70 transition">
-			<Image
-			<div className="flex items-center gap-4">
-				<AudioControls />
-				<Link href={"/profil"} className="flex items-center gap-2 hover:opacity-70 transition">
 				<Image
-						src={`/${theme}/profil/icons/avatar_1.png`}
-						alt="Profil"
-						width={33}
-						height={30}
+					src={`/${theme}/profil/icons/avatar_1.png`}
+					alt="Profil"
+					width={33}
+					height={30}
 				/>
-						Profil
+				Profil
 			</Link>
-				</Link>
-			</div>
-
 		</div>
+
+	</div>
 	)
 }
