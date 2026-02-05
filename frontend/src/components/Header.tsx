@@ -3,6 +3,7 @@ import { useTheme } from "@/src/context/ThemeContext";
 import Link from "next/link"
 import Image from "next/image"
 import { usePathname } from "next/navigation";
+import AudioControls from "./AudioControls"
 
 export default function Header() {
 	const { theme } = useTheme();
@@ -29,6 +30,10 @@ export default function Header() {
 
 			<Link href={"/profil"} className="flex items-center gap-2 hover:opacity-70 transition">
 			<Image
+			<div className="flex items-center gap-4">
+				<AudioControls />
+				<Link href={"/profil"} className="flex items-center gap-2 hover:opacity-70 transition">
+				<Image
 						src={`/${theme}/profil/icons/avatar_1.png`}
 						alt="Profil"
 						width={33}
@@ -36,6 +41,8 @@ export default function Header() {
 				/>
 						Profil
 			</Link>
+				</Link>
+			</div>
 
 		</div>
 	)
