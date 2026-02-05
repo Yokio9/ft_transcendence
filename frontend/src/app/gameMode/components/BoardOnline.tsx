@@ -83,7 +83,9 @@ export default function BoardOnline({
         open={modal}
         setOpen={setModal}
         setGameId={handlePlayAgain as any}
-        loser={win}
+				playerNumber={playerNumber}
+				mode='online'
+        winner={win}
       />
 
       <div className="mb-6 text-center">

@@ -14,15 +14,28 @@ export default function WinningModal ({
 	open,
 	setOpen,
 	setGameId,
-	loser
+	playerNumber,
+	winner,
+	mode
 }: {
 	open: boolean,
 	setOpen: Dispatch<SetStateAction<boolean>>,
-	setGameId: Dispatch<SetStateAction<number>>
-	loser: number
+	setGameId: Dispatch<SetStateAction<number>>,
+	playerNumber: number,
+	winner: number,
+	mode: string
 }) {
-	const winner = loser === 1 ? 2 : 1;
-
+	debugger;
+	if (mode === 'ai') playerNumber = 1;
+	if (mode === 'local') playerNumber = playerNumber === 1 ? 2 : 1;
+	const message: [string, string] = ['', ''];
+	if (winner === playerNumber) {
+		message[0] = 'Félicitations ';
+		message[1] = 'Vous avez gagné la partie.';
+	} else {
+		message[0] = 'Dommage '
+		message[1] = 'Vous avez perdu.'
+	}
 	function playAgain (event: React.MouseEvent<HTMLButtonElement>) {
 		event.preventDefault();
 		setGameId(prev => prev + 1);
@@ -33,9 +46,9 @@ export default function WinningModal ({
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>Félicitations !</DialogTitle>
+					<DialogTitle>{message[0]} joueur {playerNumber}.</DialogTitle>
 					<DialogDescription>
-						Le joueur {winner} a gagné la partie.
+						{message[1]}
 					</DialogDescription>
 				</DialogHeader>
 					Que voulez-vous faire maintenant ?
