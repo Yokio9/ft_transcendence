@@ -3,7 +3,6 @@ import { useTheme } from "@/src/context/ThemeContext";
 import Board from "../components/Board";
 import VideoBackground from "../../../components/VideoBackground";
 import { useState } from "react";
-import Chat from "../components/Chat";
 
 export default function Local () {
 	const [gameId, setGameId] = useState(0);
@@ -19,7 +18,6 @@ export default function Local () {
 				theme={theme as 'themes' | 'themes_2' | 'themes_3'}
 				setGameId={setGameId}
 				/>
-				<Chat />
 			</div>
 		</>
 	)

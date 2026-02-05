@@ -27,7 +27,7 @@ export default function ChatOnline({ gameId, playerNumber }: ChatOnlineProps) {
 	const activateChat = () => {
 		setActive(true);
 		if (timerRef.current) clearTimeout(timerRef.current);
-		timerRef.current = setTimeout(() => setActive(false), 5000);
+		timerRef.current = setTimeout(() => setActive(false), 20000);
 	};
 
 	const sendMessage = () => {

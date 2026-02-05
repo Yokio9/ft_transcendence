@@ -107,7 +107,7 @@ export default function Chat () {
 		}
 		timerRef.current = setTimeout(() => {
 			setActive(false);
-		}, 5000);
+		}, 20000);
 	};
 
 	useEffect(() => {
