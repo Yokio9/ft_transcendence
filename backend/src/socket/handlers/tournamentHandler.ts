@@ -18,17 +18,18 @@ export function setupTournamentHandlers(io: Server, socket: Socket) {
 
     console.log("Player joined tournament queue:", userId);
 
-    const tournament = createTournament();
-    if (!tournament) {
+	if (queue.length < 4) {
       socket.emit('tournament:waiting', { queueLength: queue.length });
       console.log(`[tournament] En attente de joueurs... ${queue.length}/4`);
       console.log(`[tournament] queue = ${queue.map(p => p.userId).join(', ')}`); // DEBUG
       return;
-    }
-	else {
-	  console.log(`[tournament] created ${tournament.id} players = ${tournament.players.map(p => p.userId).join(', ')}`);
-	  setTimeout(() => notifyDemiFinals(io, tournament), 100);
 	}
+
+    const tournament = createTournament(queue.splice(0, 4));
+    if (!tournament) return;
+
+	console.log(`[tournament] created ${tournament.id} players = ${tournament.players.map(p => p.userId).join(', ')}`); // DEBUG
+	notifyDemiFinals(io, tournament);
   });
 
   socket.on('tournament:make-move', ({ tournamentId, matchId, column }: { tournamentId: string; matchId: string; column: number }) => {
@@ -38,11 +39,14 @@ export function setupTournamentHandlers(io: Server, socket: Socket) {
   );
 
   socket.on("tournament:leave", () => {
+    console.log("[tournament] Player left:", socket.id);
     removeFromQueue(socket.id);
+    handlePlayerLeft(io, socket.id);
   });
 
   socket.on("disconnect", () => {
+    console.log("[tournament] Player disconnected:", socket.id);
     removeFromQueue(socket.id);
-	handlePlayerLeft(io, socket.id);
+    handlePlayerLeft(io, socket.id);
   });
 }
