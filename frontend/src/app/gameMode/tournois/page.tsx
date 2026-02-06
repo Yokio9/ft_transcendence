@@ -3,6 +3,7 @@ import { useEffect, useState, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useTheme } from '@/src/context/ThemeContext';
+import { useAudio } from '@/src/context/AudioContext';
 import { useSocket } from '@/src/context/SocketContext';
 import VideoBackground from '../../../components/VideoBackground';
 import BoardOnline from '../components/BoardOnline';
@@ -21,6 +22,7 @@ import { getSocket } from '../../../lib/socket';
 
 export default function Tournois () {
 	const { theme } = useTheme();
+	const { playSound } = useAudio();
 	const socket = useSocket();
 
     const leaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -69,6 +71,7 @@ export default function Tournois () {
       setBoard(createBoard);
       setWin(0);
       setWaiting(false);
+    playSound('start');
     });
 
 	socket.on('tournament:move', function (data: { board: number[][]; currentPlayer: number }) {
@@ -78,6 +81,11 @@ export default function Tournois () {
 
     socket.on('game:winner', function (data: { winner: number; waitingFinal?: boolean; eliminated?: boolean }) {
       setWin(data.winner);
+      if (data.winner === playerNumber) {
+        playSound('win');
+      } else {
+        playSound('lose');
+      }
       if (data.waitingFinal === true) {
         setWaitingForFinal(true);
       } else {
@@ -100,6 +108,7 @@ export default function Tournois () {
       setWin(0);
       setWaitingForFinal(false);
       setWaiting(false);
+    playSound('start');
     });
 
     socket.on('tournament:finished', function (data: { tournamentId: string; winnerUserId: string }) {
@@ -125,11 +134,11 @@ export default function Tournois () {
       }, 200);
 	
 	};
-  }, []);
+  }, [playSound]);
 
 	const handleMove = (col: number) => {
 		if (waiting || win || !gameId || !matchId) return;
-		
+
 		const socket = getSocket();
 		socket.emit('tournament:make-move', { tournamentId: gameId, matchId: matchId, column: col });
 	};
@@ -154,6 +163,7 @@ export default function Tournois () {
             alt="Tournois"
             width={800}
             height={600}
+            style={{ width: "auto", height: "auto" }}
           />
           <p className="text-black text-2xl">
             En attente d&apos;adversaires... (4 joueurs)
@@ -173,6 +183,7 @@ export default function Tournois () {
             alt="Tournois"
             width={800}
             height={600}
+            style={{ width: "auto", height: "auto" }}
           />
           <p className="text-black text-2xl font-semibold">
             Vous avez gagné votre demi-finale !

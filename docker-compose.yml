@@ -39,8 +39,8 @@ services:
     build: ./nginx
     restart: unless-stopped
     ports:
-      - "443:443"
-      - "80:80"
+      - "8443:443"
+      - "8080:80"
     depends_on:
       - backend
       - frontend

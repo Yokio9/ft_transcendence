@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState, useRef } from "react";
 import { useTheme } from "@/src/context/ThemeContext";
+import { useAudio } from "@/src/context/AudioContext";
 import { useSocket } from "@/src/context/SocketContext";
 import Image from "next/image"
 import VideoBackground from "../../../components/VideoBackground";
@@ -10,6 +11,7 @@ import ChatOnline from "../components/ChatOnline"
 
 export default function Ligne () {
 	const { theme } = useTheme();
+	const { playSound } = useAudio();
 	const socket = useSocket();
 
 	const leaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -46,6 +48,7 @@ export default function Ligne () {
 	  setGameId(data.gameId);
 	  setCurrentPlayer(1); // Le joueur 1 commence toujours
 	  setWaiting(false);
+	  playSound('start');
 	  socket.emit('chat:join', data.gameId);
 	});
 
@@ -56,6 +59,11 @@ export default function Ligne () {
 
 	socket.on('game:winner', (data: { winner: number }) => {
 	  setWin(data.winner);
+	  if (data.winner === playerNumber) {
+	  	playSound('win');
+	  } else {
+	  	playSound('lose');
+	  }
 	});
 
 	socket.on('game:player_left', () => {
@@ -75,7 +83,7 @@ export default function Ligne () {
 		socket.emit('game:leave-queue');
 	  }, 200);
 	};
-  }, []);
+  }, [playSound]);
 
   const handleMove = (col: number) => {
 	if (waiting || win) return;
