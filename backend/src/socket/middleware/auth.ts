@@ -15,10 +15,19 @@ export const socketAuthMiddleware = (socket: Socket, next: (err?: Error) => void
 		return next();
 	}
 
-	// MODE PRODUCTION: verifie le vrai token 
-    const payload = verifyToken(token);
-    socket.data.userId = payload.userId;
-    next();
+	// Tente de vérifier comme JWT
+	try {
+		const payload = verifyToken(token);
+		socket.data.userId = payload.userId;
+		return next();
+	} catch {
+		// En dev accepte le token pour guest
+		if (env.NODE_ENV !== 'production') {
+			socket.data.userId = socket.id;
+			return next();
+		}
+		return next(new Error('Authentication error'));
+	}
   } catch (error) {
     next(new Error('Authentication error'));
   }
