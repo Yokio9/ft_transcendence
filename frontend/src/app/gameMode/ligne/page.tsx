@@ -1,17 +1,20 @@
 'use client'
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useTheme } from "@/src/context/ThemeContext";
 import { useAudio } from "@/src/context/AudioContext";
+import { useSocket } from "@/src/context/SocketContext";
 import Image from "next/image"
 import VideoBackground from "../../../components/VideoBackground";
 import BoardOnline from "../components/BoardOnline";
-import { connectSocket, disconnectSocket, getSocket } from "../../../lib/socket";
 import ChatOnline from "../components/ChatOnline"
 
 
 export default function Ligne () {
 	const { theme } = useTheme();
 	const { playSound } = useAudio();
+	const socket = useSocket();
+
+	const leaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   	const grid = Array.from({ length: 6 }, () => Array(7).fill(0));
 	const [board, setBoard] = useState(grid);
@@ -23,26 +26,24 @@ export default function Ligne () {
 
 
   useEffect(() => {
-	const token = localStorage.getItem('jwt_token') || 'fake-token-for-testing';
-	if (!token) {
-	  console.warn('No jwt token — cannot join tournament');
-	  return;
+	console.log('Ligne mount');
+
+	if (leaveTimeoutRef.current) {
+	  clearTimeout(leaveTimeoutRef.current);
+	  leaveTimeoutRef.current = null;
+	} else {
+	  socket.emit('game:join-queue');
 	}
 
-	const socket = connectSocket(token);
+	socket.connect();
 
-	socket.on('connect_error', (error) => {
+	socket.on('connect_error', (error: Error) => {
 	  console.error('Connection error:', error.message);
 	  alert('Erreur de connexion au serveur. Veuillez réessayer.');
 	  window.location.href = '/gameMode';
 	});
 
-	socket.on('connect', () => {
-	  console.log('Connected to server');
-	  socket.emit('game:join-queue');
-	});
-
-	socket.on('game:matched', (data) => {
+	socket.on('game:matched', (data: { playerNumber: number; gameId: string }) => {
 	  setPlayerNumber(data.playerNumber);
 	  setGameId(data.gameId);
 	  setCurrentPlayer(1); // Le joueur 1 commence toujours
@@ -51,12 +52,12 @@ export default function Ligne () {
 	  socket.emit('chat:join', data.gameId);
 	});
 
-	socket.on('game:move', (data) => {
+	socket.on('game:move', (data: { board: number[][]; currentPlayer: number }) => {
       setBoard(data.board);
       setCurrentPlayer(data.currentPlayer);
 	});
 
-	socket.on('game:winner', (data) => {
+	socket.on('game:winner', (data: { winner: number }) => {
 	  setWin(data.winner);
 	  if (data.winner === playerNumber) {
 	  	playSound('win');
@@ -71,15 +72,21 @@ export default function Ligne () {
 	});
 
 	return () => {
-	  socket.off();
-	  disconnectSocket();
+	  console.log('UNMOUNT Ligne');
+	  socket.off('connect_error');
+	  socket.off('game:matched');
+	  socket.off('game:move');
+	  socket.off('game:winner');
+	  socket.off('game:player_left');
+
+	  leaveTimeoutRef.current = setTimeout(() => {
+		socket.emit('game:leave-queue');
+	  }, 200);
 	};
   }, [playSound]);
 
   const handleMove = (col: number) => {
 	if (waiting || win) return;
-
-	const socket = getSocket();
 	socket.emit('game:make-move', { column: col });
   };
 

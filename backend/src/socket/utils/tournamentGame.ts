@@ -40,10 +40,9 @@ export function removeFromQueue(socketId: string): void {
   if (i !== -1) queue.splice(i, 1);
 }
 
-export function createTournament(): Tournament | null {
-  if (queue.length < 4) return null;
+export function createTournament(players: Player[]): Tournament | null {
+  if (players.length < 4) return null;
 
-  const players = queue.splice(0, 4);
   const id = 'tournament_' + Date.now();
 
   const demi1: Match = createMatch(id + '_demi1', players[0], players[1]);

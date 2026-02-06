@@ -1,9 +1,10 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useTheme } from '@/src/context/ThemeContext';
 import { useAudio } from '@/src/context/AudioContext';
+import { useSocket } from '@/src/context/SocketContext';
 import VideoBackground from '../../../components/VideoBackground';
 import BoardOnline from '../components/BoardOnline';
 import ChatOnline from '../components/ChatOnline';
@@ -16,12 +17,15 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { connectSocket, disconnectSocket, getSocket } from '../../../lib/socket';
+import { getSocket } from '../../../lib/socket';
 
 
 export default function Tournois () {
 	const { theme } = useTheme();
 	const { playSound } = useAudio();
+	const socket = useSocket();
+
+    const leaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   	const createBoard = Array.from({ length: 6 }, () => Array(7).fill(0));
 	const [board, setBoard] = useState(createBoard);
@@ -37,13 +41,16 @@ export default function Tournois () {
 
 
   useEffect(() => {
-	const token = localStorage.getItem('jwt_token') || 'fake-token-for-testing';
-	if (!token) {
-	  console.warn('No jwt token — cannot join tournament');
-	  return;
-	}
+	console.log('Tournois mount');
 
-	const socket = connectSocket(token);
+    if (leaveTimeoutRef.current) {
+      clearTimeout(leaveTimeoutRef.current);
+      leaveTimeoutRef.current = null;
+    } else {
+      socket.emit('tournament:join');
+    }
+
+	socket.connect();
 
 	socket.on("tournament:waiting", function (data: { queueLength: number }) {
 	  console.log(`En attente de joueurs... ${data.queueLength}/4)`);
@@ -113,17 +120,19 @@ export default function Tournois () {
       setTournamentFinishedWinner(data.winnerUserId);
     });
 
-	socket.emit('tournament:join');
-
 	return () => {
-	  socket.emit('tournament:leave');
+	  console.log('UNMOUNT Tournois'); // DEBUG
       socket.off('tournament:waiting');
       socket.off('tournament:match');
       socket.off('tournament:move');
       socket.off('tournament:final');
       socket.off('tournament:finished');
       socket.off('game:winner');
-	  disconnectSocket();
+
+      leaveTimeoutRef.current = setTimeout(() => {
+        socket.emit('tournament:leave');
+      }, 200);
+	
 	};
   }, [playSound]);
 
