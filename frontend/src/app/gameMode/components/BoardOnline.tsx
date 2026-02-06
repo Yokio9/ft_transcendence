@@ -46,11 +46,7 @@ export default function BoardOnline({
   const handleColumnClick = (colIndex: number) => {
     if (win) return;
     
-    // Vérifier si c'est le tour du joueur
-    // Le board utilise 1 et 2 comme numéros de joueurs
-    const canPlay = true; // Le backend vérifie déjà si c'est le bon tour
-    
-    if (!canPlay) {
+    if (currentPlayer !== playerNumber) {
       console.log("Ce n'est pas votre tour !");
       return;
     }
