@@ -10,12 +10,15 @@ export default function Profil () {
 	return (
 		<>
 			<VideoBackground src={`/${theme}/profil/videos/background.mp4`}/>
-			<Image
-				src={`/${theme}/profil/icons/avatar_1.png`}
-				alt="Profil"
-				width={450}
-				height={110}
-			/>
+		<Image
+			src={`/${theme}/profil/icons/avatar_1.png`}
+			alt="Profil"
+			width={450}
+			height={110}
+			priority
+			unoptimized
+			style={{ height: "auto" }}
+		/>
 			<div className="flex flex-col min-h-full items-center justify-center gap-y-10">
 				<Button link="/profil/user" text="Connection"/>
 				<Button link="http://localhost:3001/auth/42" text="Connection avec 42"/>

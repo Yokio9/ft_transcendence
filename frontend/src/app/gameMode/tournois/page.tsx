@@ -154,6 +154,7 @@ export default function Tournois () {
             alt="Tournois"
             width={800}
             height={600}
+            style={{ width: "auto", height: "auto" }}
           />
           <p className="text-black text-2xl">
             En attente d&apos;adversaires... (4 joueurs)
@@ -173,6 +174,7 @@ export default function Tournois () {
             alt="Tournois"
             width={800}
             height={600}
+            style={{ width: "auto", height: "auto" }}
           />
           <p className="text-black text-2xl font-semibold">
             Vous avez gagné votre demi-finale !
