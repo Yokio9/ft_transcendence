@@ -78,18 +78,18 @@ export default function BoardOnline({
   };
 
   return (
-    <div>
+    <div className="flex flex-col items-center">
       <WinningModal
         open={modal}
         setOpen={setModal}
-        setGameId={handlePlayAgain as any}
-				playerNumber={playerNumber}
-				mode='online'
+        setGameId={handlePlayAgain}
+        playerNumber={playerNumber}
+        mode='online'
         winner={win}
       />
 
-      <div className="mb-6 text-center">
-        <p className="text-2xl font-bold text-white bg-black/50 inline-block px-6 py-3 rounded-lg">
+      <div className="mb-6 text-center justify-around flex flex-wrap">
+        <p className="text-2xl font-bold text-white bg-black/50 px-6 py-3 rounded-lg">
           {win ? (
             `Joueur ${win} a gagné ! 🎉`
           ) : (
@@ -97,14 +97,14 @@ export default function BoardOnline({
           )}
         </p>
         {playerNumber && (
-          <p className="text-xl text-white bg-black/50 inline-block px-4 py-2 rounded-lg mt-2 ml-4">
+          <p className="text-xl text-white bg-black/50 px-4 py-2 rounded-lg mt-2 ml-4">
             Vous êtes le joueur {playerNumber}
           </p>
         )}
       </div>
 
       <div
-        className="flex gap-4 bg-sky-950 p-8 border-2 border-sky-800 rounded-4xl shadow-2xl"
+        className="flex gap-4 bg-sky-950 p-8 border-2 border-sky-800 rounded-4xl shadow-2xl w-fit"
         style={{
           backgroundImage: `url('${themeBg[theme as keyof typeof themeBg] || themeBg.themes}')`,
           backgroundSize: 'cover',

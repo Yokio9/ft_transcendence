@@ -7,7 +7,7 @@ import VideoBackground from "../../../components/VideoBackground";
 import BoardOnline from "../components/BoardOnline";
 import { connectSocket, disconnectSocket, getSocket } from "../../../lib/socket";
 import ChatOnline from "../components/ChatOnline"
-
+import { ScoreModal } from "../components/ScoreModal";
 
 export default function Ligne () {
 	const { theme } = useTheme();
@@ -74,6 +74,7 @@ export default function Ligne () {
 	  socket.off();
 	  disconnectSocket();
 	};
+	// eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playSound]);
 
   const handleMove = (col: number) => {
@@ -97,30 +98,31 @@ export default function Ligne () {
 				/>
 
 				<p className="text-black text-2xl">
-					En attente d'un adversaire...
+					En attente d&apos;un adversaire...
 				</p>
 		  	</div>
 		</>
-	)
-  }
+	)}
 	return (
-	  <>
-		<VideoBackground src={`/${theme}/ligne/videos/background.mp4`}/>
-		<div className="flex flex-wrap items-center content-center gap-10 mx-10 justify-center h-[80vh]">
-			<BoardOnline
-				board={board}
-				win={win}
-				playerNumber={playerNumber}
-				currentPlayer={currentPlayer}
-				theme={theme}
-				onMove={handleMove}
-			/>
-			<ChatOnline
-				gameId={gameId}
-				playerNumber={playerNumber}
-			/>
-		</div>
-	  </>
+		<>
+			<VideoBackground src={`/${theme}/ligne/videos/background.mp4`}/>
+			<div className="flex flex-wrap content-center gap-10 mx-15 justify-center h-[65vh]">
+					<BoardOnline
+						board={board}
+						win={win}
+						playerNumber={playerNumber}
+						currentPlayer={currentPlayer}
+						theme={theme}
+						onMove={handleMove}
+					/>
+				<div className="flex flex-col items-center gap-5 [@media(width>=1088px)]:gap-10 w-96 justify-end">
+					<ChatOnline
+					gameId={gameId}
+					playerNumber={playerNumber}
+					/>
+					<ScoreModal />
+				</div>
+			</div>
+		</>
 	);
-
-  }
+}

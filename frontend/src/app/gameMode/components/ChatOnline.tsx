@@ -24,10 +24,9 @@ export default function ChatOnline({ gameId, playerNumber }: ChatOnlineProps) {
 
 	const socket = getSocket();
 
-	const activateChat = () => {
-		setActive(true);
+	const deactivateChat = () => {
 		if (timerRef.current) clearTimeout(timerRef.current);
-		timerRef.current = setTimeout(() => setActive(false), 20000);
+		timerRef.current = setTimeout(() => setActive(false), 2000);
 	};
 
 	const sendMessage = () => {
@@ -41,16 +40,21 @@ export default function ChatOnline({ gameId, playerNumber }: ChatOnlineProps) {
 
 		setChatMessages([...chatMessages, newMessage]);
 		setInputText('');
-		activateChat();
+		setActive(true);
 
 		socket?.emit('chat:message', { gameId, message: inputText });
 	};
 
 	const handleFocus = () => {
-		activateChat();
+		setActive(true);
 		if (gameId) socket?.emit('chat:typing', { gameId, isTyping: true });
 	};
-	const handleBlur = () => {
+
+	const buttonRef = useRef<HTMLButtonElement>(null);
+
+	const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+		if (e.relatedTarget === buttonRef.current) return;
+		deactivateChat();
 		if (gameId) socket?.emit('chat:typing', { gameId, isTyping: false });
 	};
 
@@ -70,6 +74,7 @@ export default function ChatOnline({ gameId, playerNumber }: ChatOnlineProps) {
 		socket.emit('chat:join', gameId);
 
 		const handleIncoming = (data: { from: string; message: string }) => {
+			setActive(true);
 			setChatMessages((prev) => [
 				...prev,
 				{ id: `${data.from}-${Date.now()}`, sender: data.from, message: data.message },
@@ -91,7 +96,7 @@ export default function ChatOnline({ gameId, playerNumber }: ChatOnlineProps) {
 	}, [gameId, socket]);
 
 	const messagesStyle = `border border-black ${active ? 'bg-gray-300' : 'invisible'} flex-col w-full gap-2 overflow-y-auto`;
-	const chatStyle = `flex flex-col h-44 [@media(width>=1088px)]:h-8/12 w-96`;
+	const chatStyle = `flex flex-col h-44 [@media(width>=1088px)]:h-9/12 w-96`;
 
 	return (
 		<div className={chatStyle}>
@@ -115,7 +120,10 @@ export default function ChatOnline({ gameId, playerNumber }: ChatOnlineProps) {
 					onBlur={handleBlur}
 					className="flex-1"
 				/>
-				<button className="font-bold text-2xl mr-4" onClick={sendMessage}>↲</button>
+				<button
+					className="font-bold text-2xl mr-4"
+					ref={buttonRef}
+					onClick={sendMessage}>↲</button>
 			</div>
 		</div>
 	);

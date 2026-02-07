@@ -15,7 +15,7 @@ export function ScoreModal() {
 			<Dialog>
 				<DialogTrigger asChild>
 					<Button
-					className="border border-cyan-900 hover:cursor-pointer"
+					className="border border-cyan-900 hover:cursor-pointer flex"
 					variant="outline"
 					size='lg'>
 						Voir les statistiques de l&#39;adversaire

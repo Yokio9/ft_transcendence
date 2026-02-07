@@ -1,7 +1,10 @@
 export default function Circle ({color, size} : {color: string, size?: string}) {
 	if (!size) {
-		size = `xl:h-20 xl:w-20
-			md:h-15 md:w-15
+		size = `
+			2xl:h-25 2xl:w-25
+			xl:h-20 xl:w-20
+			[@media(width>=1088px)]:h-14
+			[@media(width>=1088px)]:w-14
 			sm:h-11 sm:w-11
 			w-8 h-8` }
 	return (

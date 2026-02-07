@@ -25,7 +25,6 @@ export default function WinningModal ({
 	winner: number,
 	mode: string
 }) {
-	debugger;
 	if (mode === 'ai') playerNumber = 1;
 	if (mode === 'local') playerNumber = playerNumber === 1 ? 2 : 1;
 	const message: [string, string] = ['', ''];
