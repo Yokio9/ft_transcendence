@@ -45,7 +45,7 @@ export default function WinningModal ({
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>{message[0]} joueur {playerNumber}.</DialogTitle>
+					<DialogTitle>{message[0]} joueur {playerNumber} !</DialogTitle>
 					<DialogDescription>
 						{message[1]}
 					</DialogDescription>
