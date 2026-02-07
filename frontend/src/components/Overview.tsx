@@ -45,6 +45,11 @@ export function Overview() {
 					className:
 						"bg-transparent border-b-2 border-gray-900 shadow-none rounded-none",
 				}}
+				placeholder={undefined}
+				onResize={undefined}
+				onResizeCapture={undefined}
+				onPointerEnterCapture={undefined}
+				onPointerLeaveCapture={undefined}
 			>
 				{data.map(({ label, value }) => (
 					<Tab
@@ -52,12 +57,23 @@ export function Overview() {
 						value={value}
 						onClick={() => setActiveTab(value)}
 						className={activeTab === value ? "text-gray-900 text-2xl" : " text-2xl"}
+						placeholder={undefined}
+						onResize={undefined}
+						onResizeCapture={undefined}
+						onPointerEnterCapture={undefined}
+						onPointerLeaveCapture={undefined}
 					>
 						{label}
 					</Tab>
 				))}
 			</TabsHeader>
-			<TabsBody>
+			<TabsBody
+				placeholder={undefined}
+				onResize={undefined}
+				onResizeCapture={undefined}
+				onPointerEnterCapture={undefined}
+				onPointerLeaveCapture={undefined}
+			>
 				{data.map(({ value, content }) => (
 					<TabPanel key={value} value={value}>
 						{content}

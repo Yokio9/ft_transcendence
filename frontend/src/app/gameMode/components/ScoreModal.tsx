@@ -1,45 +1,38 @@
 import { Button } from "@/components/ui/button"
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
 } from "@/components/ui/dialog"
-import { Label } from "@/components/ui/label"
+import LifetimeScore from "@/src/components/LifetimeScore"
 
 export function ScoreModal() {
-  return (
-    <Dialog>
-      <form>
-        <DialogTrigger asChild>
-          <Button className="border border-cyan-900 hover:cursor-pointer"
-						variant="outline"
-						size='lg'>
-							Voir les scores de l&#39;adversaire
-						</Button>
-        </DialogTrigger>
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Edit profile</DialogTitle>
-            <DialogDescription>
-              Make changes to your profile here. Click save when you&apos;re
-              done.
-            </DialogDescription>
-          </DialogHeader>
-              <Label htmlFor="name-1">Name</Label>
-              <Label htmlFor="username-1">Username</Label>
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button variant="outline">Cancel</Button>
-            </DialogClose>
-            <Button type="submit">Save changes</Button>
-          </DialogFooter>
-        </DialogContent>
-      </form>
-    </Dialog>
-  )
+	return (
+		<div>
+			<Dialog>
+				<DialogTrigger asChild>
+					<Button
+					className="border border-cyan-900 hover:cursor-pointer"
+					variant="outline"
+					size='lg'>
+						Voir les statistiques de l&#39;adversaire
+					</Button>
+				</DialogTrigger>
+				<DialogContent>
+					<DialogHeader>
+						<DialogTitle className="text-center">Bilan des performances</DialogTitle>
+						<DialogDescription className="text-center">
+							Score cumulé sur l&#39;ensemble des matchs.
+						</DialogDescription>
+					</DialogHeader>
+					<div className="text-white border rounded-lg overflow-y-auto max-h-130">
+						<LifetimeScore />
+					</div>
+				</DialogContent>
+			</Dialog>
+		</div>
+	)
 }
