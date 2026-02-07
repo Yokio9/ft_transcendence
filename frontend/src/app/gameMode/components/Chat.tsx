@@ -46,7 +46,7 @@ function ChatInput({ chatMessages, setChatMessages, onActivate }: ChatInputProps
 	return (
 		<div className="flex bg-gray-500 px-2 pb-1 gap-5 border border-black">
 			<input
-				placeholder="Envoie un message à un ami"
+				placeholder="Envoyez un message à un ami"
 				onChange={saveInputText}
 				value={inputText}
 				onKeyDown={handleKeyDown}

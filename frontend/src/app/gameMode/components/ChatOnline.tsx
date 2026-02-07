@@ -26,7 +26,7 @@ export default function ChatOnline({ gameId, playerNumber }: ChatOnlineProps) {
 
 	const deactivateChat = () => {
 		if (timerRef.current) clearTimeout(timerRef.current);
-		timerRef.current = setTimeout(() => setActive(false), 2000);
+		timerRef.current = setTimeout(() => setActive(false), 10000);
 	};
 
 	const sendMessage = () => {
@@ -100,7 +100,7 @@ export default function ChatOnline({ gameId, playerNumber }: ChatOnlineProps) {
 		flex flex-col h-44
 		[@media(width>=1088px)]:h-9/12 w-96
 		[@media(width<=400px)]:h-32
-		[@media(width<=400px)]:w-80`;
+		[@media(width<=400px)]:w-60`;
 
 	return (
 		<div className={chatStyle}>
@@ -116,7 +116,7 @@ export default function ChatOnline({ gameId, playerNumber }: ChatOnlineProps) {
 
 			<div className="flex bg-gray-500 px-2 pb-1 gap-5 border border-black">
 				<input
-					placeholder="Envoie un message à un ami"
+					placeholder="Envoyez un message à un ami"
 					value={inputText}
 					onChange={(e) => setInputText(e.target.value)}
 					onKeyDown={handleKeyDown}

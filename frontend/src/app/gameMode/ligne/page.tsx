@@ -89,7 +89,7 @@ export default function Ligne () {
 		<>
 			<VideoBackground src={`/${theme}/ligne/videos/background.mp4`}/>
 
-			<div className="flex flex-col items-center justify-center h-screen gap-4">
+			<div className="flex flex-col items-center justify-center h-[73vh] gap-4">
 				<Image
 					src={`/${theme}/ligne/images/ligne.gif`}
 					alt="ligne"
