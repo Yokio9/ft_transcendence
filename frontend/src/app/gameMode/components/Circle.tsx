@@ -6,9 +6,14 @@ export default function Circle ({color, size} : {color: string, size?: string}) 
 			[@media(width>=1088px)]:h-14
 			[@media(width>=1088px)]:w-14
 			sm:h-11 sm:w-11
-			w-8 h-8` }
+			w-8 h-8
+			[@media(width<=400px)]:h-6
+			[@media(width<=400px)]:w-6
+		` }
 	return (
 		<div className={`
+			flex
+			self-center
 			border-2
 			${size}
 			rounded-full

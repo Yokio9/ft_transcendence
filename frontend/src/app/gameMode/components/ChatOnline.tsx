@@ -96,7 +96,11 @@ export default function ChatOnline({ gameId, playerNumber }: ChatOnlineProps) {
 	}, [gameId, socket]);
 
 	const messagesStyle = `border border-black ${active ? 'bg-gray-300' : 'invisible'} flex-col w-full gap-2 overflow-y-auto`;
-	const chatStyle = `flex flex-col h-44 [@media(width>=1088px)]:h-9/12 w-96`;
+	const chatStyle = `
+		flex flex-col h-44
+		[@media(width>=1088px)]:h-9/12 w-96
+		[@media(width<=400px)]:h-32
+		[@media(width<=400px)]:w-80`;
 
 	return (
 		<div className={chatStyle}>
