@@ -17,6 +17,7 @@ import {
 } from "lucide-react"
 import { useTheme } from "@/src/context/ThemeContext";
 import Link from "next/link";
+import { mockUser } from "@/mockData/mockUser";
 
 export default function Menu() {
 	const { theme } = useTheme();
@@ -26,25 +27,25 @@ export default function Menu() {
 				<Button variant="ghost" size="icon" className="rounded-full hover:cursor-pointer">
 					<Avatar>
 						<AvatarImage src={`/${theme}/profil/icons/avatar_1.png`} alt="shadcn" />
-						<AvatarFallback>LR</AvatarFallback>
+						<AvatarFallback>Menu</AvatarFallback>
 					</Avatar>
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent>
 				<DropdownMenuItem asChild>
-					<Link href="/profil">
+					<Link href={`/profil/${mockUser.login}`}>
 						<UserIcon />
 						Profil
 					</Link>
 				</DropdownMenuItem>
 				<DropdownMenuItem asChild>
-					<Link href="/profil">
+					<Link href={`/profil/${mockUser.login}/history`}>
 						<Gamepad2 />
 						Historique
 					</Link>
 				</DropdownMenuItem>
 				<DropdownMenuItem asChild>
-					<Link href="/profil">
+					<Link href="#">
 						<Trophy />
 						Classement
 					</Link>
