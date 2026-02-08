@@ -24,10 +24,6 @@ export default function Header() {
 
 			{playButton}
 
-		<Link href="/shop">
-			Boutique
-		</Link>
-
 		<div className="flex items-center gap-4">
 			<AudioControls />
 			<Link href={`/profil/${mockUser.login}`}  className="flex items-center gap-2 hover:opacity-70 transition">
