@@ -11,7 +11,9 @@ import {
 	LogOutIcon,
 	SettingsIcon,
 	UserIcon,
-	ShoppingCart
+	ShoppingCart,
+	Gamepad2,
+	Trophy
 } from "lucide-react"
 import { useTheme } from "@/src/context/ThemeContext";
 import Link from "next/link";
@@ -36,6 +38,18 @@ export default function Menu() {
 					</Link>
 				</DropdownMenuItem>
 				<DropdownMenuItem asChild>
+					<Link href="/profil">
+						<Gamepad2 />
+						Historique
+					</Link>
+				</DropdownMenuItem>
+				<DropdownMenuItem asChild>
+					<Link href="/profil">
+						<Trophy />
+						Classement
+					</Link>
+				</DropdownMenuItem>
+				<DropdownMenuItem asChild>
 					<Link href="/shop">
 						<ShoppingCart />
 						Boutique
@@ -48,7 +62,7 @@ export default function Menu() {
 					</Link>
 				</DropdownMenuItem>
 				<DropdownMenuSeparator />
-				<DropdownMenuItem variant="destructive">
+			<DropdownMenuItem variant="destructive" asChild>
 					<Link href="#">
 						<LogOutIcon />
 						Se déconnecter
