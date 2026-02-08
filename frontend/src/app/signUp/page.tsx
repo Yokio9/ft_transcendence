@@ -52,12 +52,13 @@ export default function SignIn() {
 						</div>
 					</div>
 
-					<button
+					<a
 						type="button"
+						href="http://localhost:3001/auth/42"
 						className="my-5 mx-auto flex justify-center rounded-md bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-700 hover:cursor-pointer"
 					>
 						S&#39;inscrire via l&#39;intra 42
-					</button>
+					</a>
 				</div>
 
 				<p className="text-center text-sm/6 text-gray-400">
