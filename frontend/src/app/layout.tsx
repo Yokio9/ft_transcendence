@@ -24,7 +24,7 @@ export default function RootLayout({
 }>) {
 	return (
 		<html lang="en">
-			<body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-zinc-200 relative`}>
+			<body className={`${geistSans.variable} ${geistMono.variable} antialiased relative`}>
 				{children}
 			</body>
 		</html>

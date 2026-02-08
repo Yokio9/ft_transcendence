@@ -3,7 +3,6 @@ import Link from "next/link"
 import Image from "next/image"
 import { usePathname } from "next/navigation";
 import AudioControls from "./AudioControls"
-import { mockUser } from "@/mockData/mockUser";
 import Menu from "@/src/components/Menu"
 
 export default function Header() {
@@ -24,13 +23,11 @@ export default function Header() {
 
 			{playButton}
 
-		<div className="flex items-center gap-4">
-			<AudioControls />
-			<Link href={`/profil/${mockUser.login}`}  className="flex items-center gap-2 hover:opacity-70 transition">
-			<Menu />
-			</Link>
-		</div>
+			<div className="flex items-center gap-4">
+				<AudioControls />
+				<Menu />
+			</div>
 
-	</div>
+		</div>
 	)
 }

@@ -48,7 +48,7 @@ export default function SignIn() {
 							<div className="w-full border-t border-gray-600"></div>
 						</div>
 						<div className="relative flex justify-center text-sm">
-							<span className="bg-slate-800 px-2 text-gray-400">OU</span>
+							<span className="bg-gray-900 px-2 text-gray-400">OU</span>
 						</div>
 					</div>
 
