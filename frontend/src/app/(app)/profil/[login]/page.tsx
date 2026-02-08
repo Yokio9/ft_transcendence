@@ -21,7 +21,34 @@ export default function Profil () {
 			label: "Amis",
 			value: "Friends",
 			content: (
-				<div>
+				<div className="overflow-y-auto h-[30vh] [@media(width<=500px)]:w-[50vh]">
+					<div>ami 1</div>
+					<div>ami 2</div>
+					<div>ami 3</div>
+					<div>ami 1</div>
+					<div>ami 2</div>
+					<div>ami 3</div>
+					<div>ami 1</div>
+					<div>ami 2</div>
+					<div>ami 3</div>
+					<div>ami 1</div>
+					<div>ami 2</div>
+					<div>ami 3</div>
+					<div>ami 1</div>
+					<div>ami 2</div>
+					<div>ami 3</div>
+					<div>ami 1</div>
+					<div>ami 2</div>
+					<div>ami 3</div>
+					<div>ami 1</div>
+					<div>ami 2</div>
+					<div>ami 3</div>
+					<div>ami 1</div>
+					<div>ami 2</div>
+					<div>ami 3</div>
+					<div>ami 1</div>
+					<div>ami 2</div>
+					<div>ami 3</div>
 					<div>ami 1</div>
 					<div>ami 2</div>
 					<div>ami 3</div>
@@ -32,7 +59,7 @@ export default function Profil () {
 			label: "Requêtes",
 			value: "Request",
 			content: (
-				<div>
+				<div className="overflow-y-auto h-[30vh] [@media(width<=500px)]:w-[50vh]">
 					Pas de requêtes d&apos;amitié
 				</div>
 			)
@@ -41,7 +68,7 @@ export default function Profil () {
 			label: <Search className="h-8" />,
 			value: "Requests",
 			content: (
-				<div>
+				<div className="overflow-y-auto h-[30vh] [@media(width<=500px)]:w-[50vh]">
 					Écrivez le login d&apos;un ami
 				</div>
 			)
