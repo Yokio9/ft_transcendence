@@ -1,25 +1,20 @@
-type InputProps = {
-	type: string;
+type InputProps = React.InputHTMLAttributes<HTMLInputElement> & {
 	label: string;
-	autocomplete: string;
-	placeholder: string;
-	signin?: boolean;
+	passwordForgotten?: boolean;
 };
 
 export default function Input({
-	type,
 	label,
-	autocomplete,
-	placeholder,
-	signin = false,
+	passwordForgotten = false,
+	...props
 }: InputProps) {
 	return (
 		<div>
 			<div className="flex items-center justify-between">
-				<label htmlFor={type} className="block text-sm/6 font-medium text-gray-100">
+				<label htmlFor={props.id} className="block text-sm/6 font-medium text-gray-100">
 					{label}
 				</label>
-				{signin && (
+				{passwordForgotten && (
 					<div className="text-sm">
 							<a href="#" className="font-semibold text-indigo-400 hover:text-indigo-300">
 									Mot de passe oublié ?
@@ -29,12 +24,8 @@ export default function Input({
 			</div>
 			<div className="mt-2">
 				<input
-					id={type}
-					name={type}
-					type={type}
+					{...props}
 					required
-					autoComplete={autocomplete}
-					placeholder={placeholder}
 					className="block w-full rounded-md bg-white/5 px-3 py-1.5 text-base text-white outline-1 -outline-offset-1 outline-white/10 placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500 sm:text-sm/6"
 				/>
 			</div>

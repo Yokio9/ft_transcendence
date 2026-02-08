@@ -1,5 +1,6 @@
 import Link from "next/link"
 import Input from "@/src/components/Input"
+import { mockLogin } from "./action"
 
 export default function SignIn() {
 	return (
@@ -9,18 +10,20 @@ export default function SignIn() {
 			</div>
 
 			<div className="mt-10">
-				<form action="#" method="POST" className="space-y-6">
+				<form action={mockLogin} className="space-y-6">
 					<Input
 						type="text"
 						label="Login"
-						autocomplete="username"
+						name="login"
+						autoComplete="username"
 						placeholder="xniel"
 					/>
 					<Input
 						type="password"
+						name="password"
 						label="Mot de passe"
-						signin={true}
-						autocomplete="current-password"
+						passwordForgotten={true}
+						autoComplete="current-password"
 						placeholder="********"
 					/>
 

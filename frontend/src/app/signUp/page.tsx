@@ -9,23 +9,26 @@ export default function SignIn() {
 			</div>
 
 			<div className="mt-10">
-				<form action="#" method="POST" className="space-y-6">
+				<form action="#" className="space-y-6">
 					<Input
 						type="text"
 						label="Login"
-						autocomplete="username"
+						name="login"
+						autoComplete="username"
 						placeholder="xniel"
 					/>
 					<Input
 						type="email"
 						label="Adresse email"
-						autocomplete="email"
+						name="email"
+						autoComplete="email"
 						placeholder="xniel@email.ch"
 					/>
 					<Input
 						type="password"
 						label="Mot de passe"
-						autocomplete="current-password"
+						name="password"
+						autoComplete="current-password"
 						placeholder="********"
 					/>
 
