@@ -2,6 +2,7 @@
 import { useTheme } from "@/src/context/ThemeContext";
 import VideoBackground from "@/src/components/VideoBackground";
 import { Overview } from "@/src/components/Overview";
+import { mockUser } from "@/mockData/mockUser";
 
 export default function Profil () {
 	const { theme } = useTheme();
@@ -12,8 +13,8 @@ export default function Profil () {
 		">
 			<VideoBackground src={`/${theme}/profil/videos/background.mp4`} />
 			<div className="flex flex-col items-center font-semibold text-xl">
-				<p>Player123</p>
-				<p>player123@example.com</p>
+				<p>{mockUser.login}</p>
+				<p>{mockUser.email}</p>
 			</div>
 			<div className="">
 				<Overview />
