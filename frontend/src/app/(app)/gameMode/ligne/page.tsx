@@ -3,9 +3,9 @@ import { useEffect, useState } from "react";
 import { useTheme } from "@/src/context/ThemeContext";
 import { useAudio } from "@/src/context/AudioContext";
 import Image from "next/image"
-import VideoBackground from "../../../components/VideoBackground";
+import VideoBackground from "../../../../components/VideoBackground";
 import BoardOnline from "../components/BoardOnline";
-import { connectSocket, disconnectSocket, getSocket } from "../../../lib/socket";
+import { connectSocket, disconnectSocket, getSocket } from "../../../../lib/socket";
 import ChatOnline from "../components/ChatOnline"
 import { ScoreModal } from "../components/ScoreModal";
 

@@ -1,7 +1,7 @@
 'use client'
 import { useTheme } from "@/src/context/ThemeContext";
 import Board from "../components/Board";
-import VideoBackground from "../../../components/VideoBackground";
+import VideoBackground from "../../../../components/VideoBackground";
 import { useState } from "react";
 
 export default function Local () {

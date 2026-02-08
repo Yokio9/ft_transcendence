@@ -4,7 +4,7 @@ import { mockLogin } from "./action"
 
 export default function SignIn() {
 	return (
-		<div className="flex min-h-full flex-col justify-center px-8 md:px-20 py-16 rounded-3xl bg-gray-800 mx-auto">
+		<div className="flex min-h-full flex-col justify-center px-8 md:px-20 py-16 rounded-3xl mx-auto">
 			<div className="w-full">
 				<h2 className="text-center text-3xl/9 font-bold tracking-tight text-white">Connexion</h2>
 			</div>
@@ -50,7 +50,7 @@ export default function SignIn() {
 					<a
 						type="button"
 						href="http://localhost:3001/auth/42"
-						className="my-5 mx-auto flex justify-center rounded-md bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-700 hover:cursor-pointer"
+						className="my-5 mx-auto flex justify-center rounded-md bg-emerald-700 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-900 hover:cursor-pointer"
 					>
 						Se connecter via l&#39;Intra 42
 					</a>

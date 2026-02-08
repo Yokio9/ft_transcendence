@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useTheme } from '@/src/context/ThemeContext';
 import { useAudio } from '@/src/context/AudioContext';
-import VideoBackground from '../../../components/VideoBackground';
+import VideoBackground from '../../../../components/VideoBackground';
 import BoardOnline from '../components/BoardOnline';
 import ChatOnline from '../components/ChatOnline';
 import {
@@ -16,7 +16,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { connectSocket, disconnectSocket, getSocket } from '../../../lib/socket';
+import { connectSocket, disconnectSocket, getSocket } from '../../../../lib/socket';
 
 
 export default function Tournois () {
