@@ -1,26 +1,29 @@
 import Link from "next/link"
 import Input from "@/src/components/Input"
+import { mockLogin } from "./action"
 
 export default function SignIn() {
 	return (
-		<div className="flex min-h-full flex-col justify-center px-8 md:px-20 py-16 rounded-3xl bg-gray-800 mx-auto">
+		<div className="flex min-h-full flex-col justify-center px-8 md:px-20 py-16 rounded-3xl mx-auto">
 			<div className="w-full">
 				<h2 className="text-center text-3xl/9 font-bold tracking-tight text-white">Connexion</h2>
 			</div>
 
 			<div className="mt-10">
-				<form action="#" method="POST" className="space-y-6">
+				<form action={mockLogin} className="space-y-6">
 					<Input
 						type="text"
 						label="Login"
-						autocomplete="username"
+						name="login"
+						autoComplete="username"
 						placeholder="xniel"
 					/>
 					<Input
 						type="password"
+						name="password"
 						label="Mot de passe"
-						signin={true}
-						autocomplete="current-password"
+						passwordForgotten={true}
+						autoComplete="current-password"
 						placeholder="********"
 					/>
 
@@ -40,16 +43,17 @@ export default function SignIn() {
 							<div className="w-full border-t border-gray-600"></div>
 						</div>
 						<div className="relative flex justify-center text-sm">
-							<span className="bg-slate-800 px-2 text-gray-400">OU</span>
+							<span className="bg-gray-900 px-2 text-gray-400">OU</span>
 						</div>
 					</div>
 
-					<button
+					<a
 						type="button"
-						className="my-5 mx-auto flex justify-center rounded-md bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-700 hover:cursor-pointer"
+						href="http://localhost:3001/auth/42"
+						className="my-5 mx-auto flex justify-center rounded-md bg-emerald-700 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-900 hover:cursor-pointer"
 					>
 						Se connecter via l&#39;Intra 42
-					</button>
+					</a>
 				</div>
 
 				<p className="text-center text-sm/6 text-gray-400">

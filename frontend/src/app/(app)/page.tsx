@@ -2,8 +2,8 @@
 import { useEffect } from "react";
 import { useTheme } from "@/src/context/ThemeContext";
 import { useAudio } from "@/src/context/AudioContext";
-import Button from "../components/Button";
-import VideoBackground from "../components/VideoBackground";
+import Button from "../../components/Button";
+import VideoBackground from "../../components/VideoBackground";
 
 export default function App() {
 	const { theme } = useTheme();

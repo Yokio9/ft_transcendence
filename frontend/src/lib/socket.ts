@@ -35,3 +35,17 @@ export function getSocket(): Socket {
 
   return socket;
 }
+
+export function connectSocket(token?: string): Socket {
+  const sock = getSocket();
+  if (!sock.connected) {
+    sock.connect();
+  }
+  return sock;
+}
+
+export function disconnectSocket(): void {
+  if (socket && socket.connected) {
+    socket.disconnect();
+  }
+}

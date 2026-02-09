@@ -2,7 +2,7 @@
 import Circle from "./Circle"
 import { addColor } from "@/src/gameLogic/updateBoard";
 import { Dispatch, SetStateAction } from "react"
-import { PLAYER_TWO_NBR } from "../../../definitions/game";
+import { PLAYER_TWO_NBR } from "../../../../definitions/game";
 import { useAudio } from "@/src/context/AudioContext";
 
 export default function BoardCol ({

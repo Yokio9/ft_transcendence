@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from "react";
-import { getSocket } from "../../../lib/socket";
+import { getSocket } from "../../../../lib/socket";
 
 type ChatMessage = {
 	id: string;

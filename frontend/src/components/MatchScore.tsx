@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { useTheme } from "@/src/context/ThemeContext";
-import Circle from "../app/gameMode/components/Circle";
+import Circle from "../app/(app)/gameMode/components/Circle";
 
 export default function MatchScore({
 	result,
