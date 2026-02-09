@@ -13,6 +13,7 @@ export default function App() {
 				<Button link="/gameMode/ligne" text="Joue en ligne"/>
 				<Button link="/gameMode/ia" text="Joue contre une IA"/>
 				<Button link="/gameMode/tournois" text="Tournois"/>
+				<Button link="/gameMode/spectateur" text="Spectateur"/>
 			</div>
 		</>
 	);
