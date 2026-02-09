@@ -6,6 +6,7 @@ import { setupGameHandlers } from './handlers/gameHandler';
 import { setupChatHandlers } from './handlers/chatHandler';
 import { setupNotificationHandlers } from './handlers/notificationHandler';
 import { setupTournamentHandlers } from './handlers/tournamentHandler';
+import { setupSpectatorHandlers } from './handlers/spectatorHandler';
 
 export const initSocket = (httpServer: http.Server) => {
   const io = new Server(httpServer, {
@@ -27,6 +28,7 @@ export const initSocket = (httpServer: http.Server) => {
 	setupTournamentHandlers(io, socket);
 	setupChatHandlers(io, socket);
 	setupNotificationHandlers(io, socket);
+	setupSpectatorHandlers(io, socket);
   });
 
   console.log('Socket.io initialized');
