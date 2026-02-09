@@ -79,9 +79,11 @@ export function setupGameHandlers(io: Server, socket: Socket) {
         ? game.p2
         : game.p1;
 
+    const nextPlayerNumber = game.currentPlayer.socketId === game.p1.socketId ? 1 : 2;
+
     io.to(game.id).emit("game:move", {
       board: game.board,
-      currentPlayer: game.currentPlayer.userId
+      currentPlayer: nextPlayerNumber
     });
   });
 

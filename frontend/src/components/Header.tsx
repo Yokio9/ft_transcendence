@@ -13,14 +13,15 @@ export default function Header() {
 		playButton = <Link href={'/gameMode'}>Jouer</Link>
 	return (
 		<div className="flex justify-between items-center border-b border-gray-400 text-xl h-20 px-5">
-			<Link href={"/"}>
-			<Image
-						src="/shared/icons/logo_2.png"
-						alt="logo"
-						width={80}
-						height={80}
-				/>
-			</Link>
+		<Link href={"/"}>
+		<Image
+					src="/shared/icons/logo_2.png"
+					alt="logo"
+					width={80}
+					height={80}
+					priority
+			/>
+		</Link>
 
 			{playButton}
 
@@ -31,12 +32,14 @@ export default function Header() {
 		<div className="flex items-center gap-4">
 			<AudioControls />
 			<Link href={"/profil"} className="flex items-center gap-2 hover:opacity-70 transition">
-				<Image
-					src={`/${theme}/profil/icons/avatar_1.png`}
-					alt="Profil"
-					width={33}
-					height={30}
-				/>
+			<Image
+				src={`/${theme}/profil/icons/avatar_1.png`}
+				alt="Profil"
+				width={33}
+				height={30}
+				loading="eager"
+				style={{ width: "auto", height: "auto" }}
+			/>
 				Profil
 			</Link>
 		</div>

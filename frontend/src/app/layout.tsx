@@ -4,6 +4,7 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { ThemeProvider } from "../context/ThemeContext";
 import { AudioProvider } from "../context/AudioContext";
+import { SocketProvider } from "@/src/context/SocketContext";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -31,13 +32,15 @@ export default function RootLayout({
 			<body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-zinc-200 relative`}>
 				<ThemeProvider>
 					<AudioProvider>
-						<div className="flex flex-col min-h-screen mx-auto bg-white/0">
-							<Header />
-							<main className="flex-1 flex items-center justify-center">
-								{children}
-							</main>
-							<Footer />
-						</div>
+						<SocketProvider>
+							<div className="flex flex-col min-h-screen mx-auto bg-white/0">
+								<Header />
+								<main className="flex-1 flex items-center justify-center">
+									{children}
+								</main>
+								<Footer />
+							</div>
+						</SocketProvider>
 					</AudioProvider>
 				</ThemeProvider>
 			</body>
