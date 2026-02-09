@@ -19,7 +19,7 @@ export function Overview() {
 			label: "En ligne",
 			value: "online",
 			content: (
-				<div className="text-white border rounded-lg overflow-y-auto max-h-130">
+				<div className="text-white border rounded-lg overflow-y-auto h-[55vh] [@media(width<=500px)]:w-[50vh]">
 					<LifetimeScore />
 					<DayScore />
 					<DayScore />
@@ -30,7 +30,7 @@ export function Overview() {
 			label: "Tournois",
 			value: "tournament",
 			content: (
-				<div className="text-white border rounded-lg overflow-y-auto max-h-130">
+				<div className="text-white border rounded-lg overflow-y-auto h-[55vh] my-0 [@media(width<=500px)]:w-[50vh]">
 					<LifetimeScore />
 					<DayScore />
 				</div>
@@ -45,6 +45,7 @@ export function Overview() {
 					className:
 						"bg-transparent border-b-2 border-gray-900 shadow-none rounded-none",
 				}}
+				placeholder={undefined}
 			>
 				{data.map(({ label, value }) => (
 					<Tab
@@ -52,12 +53,14 @@ export function Overview() {
 						value={value}
 						onClick={() => setActiveTab(value)}
 						className={activeTab === value ? "text-gray-900 text-2xl" : " text-2xl"}
+						placeholder={undefined}
 					>
 						{label}
 					</Tab>
 				))}
 			</TabsHeader>
-			<TabsBody>
+			<TabsBody
+			>
 				{data.map(({ value, content }) => (
 					<TabPanel key={value} value={value}>
 						{content}

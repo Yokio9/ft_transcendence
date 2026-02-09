@@ -32,9 +32,17 @@ export default function MatchScore({
 						height={20}
 				/>
 				<p className="self-center">{playerName}</p>
-				<Circle color={playerColor} size="h-10 w-10"></Circle>
+				<Circle color={playerColor}
+					size="h-10 w-10
+					[@media(width<=500px)]:h-5
+					[@media(width<=500px)]:w-5">
+				</Circle>
 				<p className="self-center">VS</p>
-				<Circle color={opponentColor} size="h-10 w-10"></Circle>
+				<Circle color={opponentColor}
+					size="h-10 w-10
+					[@media(width<=500px)]:h-5
+					[@media(width<=500px)]:w-5">
+				</Circle>
 				<p className="self-center">{opponentName}</p>
 				<Image
 						src={`/${theme}/profil/icons/${opponentAvatar}`}

@@ -1,6 +1,5 @@
 'use client'
 import { useTheme } from "@/src/context/ThemeContext";
-import Image from "next/image";
 import VideoBackground from "@/src/components/VideoBackground";
 import { Overview } from "@/src/components/Overview";
 
@@ -8,7 +7,9 @@ export default function Profil () {
 	const { theme } = useTheme();
 
 	return (
-		<div className="w-full mx-10">
+		<div className="flex flex-col gap-10 justify-start
+			[@media(width<=500px)]:gap-5 [@media(width<=500px)]:
+		">
 			<VideoBackground src={`/${theme}/profil/videos/background.mp4`} />
 			<div className="flex flex-col items-center justify-center w-full">
 				<div className="flex items-center gap-x-10 w-full">

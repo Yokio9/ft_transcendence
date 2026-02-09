@@ -3,7 +3,6 @@ import { useTheme } from "@/src/context/ThemeContext";
 import { useRouter } from "next/navigation";
 import VideoBackground from "@/src/components/VideoBackground";
 import Image from "next/image";
-import Link from "next/link";
 
 export default function Shop () {
 	const { theme, setTheme } = useTheme();
