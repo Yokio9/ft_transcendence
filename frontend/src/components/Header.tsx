@@ -29,5 +29,6 @@ export default function Header() {
 			<Menu />
 		</div>
 
+		</div>
 	)
 }

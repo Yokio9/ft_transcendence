@@ -2,7 +2,6 @@
 import { useEffect, useState, useRef } from "react";
 import { useTheme } from "@/src/context/ThemeContext";
 import { useAudio } from "@/src/context/AudioContext";
-import { useSocket } from "@/src/context/SocketContext";
 import Image from "next/image"
 import VideoBackground from "../../../../components/VideoBackground";
 import BoardOnline from "../components/BoardOnline";
@@ -13,7 +12,6 @@ import { ScoreModal } from "../components/ScoreModal";
 export default function Ligne () {
 	const { theme } = useTheme();
 	const { playSound } = useAudio();
-	const socket = useSocket();
 
 	const leaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -29,14 +27,15 @@ export default function Ligne () {
   useEffect(() => {
 	console.log('Ligne mount');
 
+	const token = localStorage.getItem('jwt_token') || 'fake-token-for-testing';
+	const socket = connectSocket(token);
+
 	if (leaveTimeoutRef.current) {
 	  clearTimeout(leaveTimeoutRef.current);
 	  leaveTimeoutRef.current = null;
 	} else {
 	  socket.emit('game:join-queue');
 	}
-
-	socket.connect();
 
 	socket.on('connect_error', (error: Error) => {
 	  console.error('Connection error:', error.message);
@@ -74,6 +73,7 @@ export default function Ligne () {
 
 	return () => {
 	  console.log('UNMOUNT Ligne');
+	  const socket = getSocket();
 	  socket.off('connect_error');
 	  socket.off('game:matched');
 	  socket.off('game:move');
@@ -82,6 +82,7 @@ export default function Ligne () {
 
 	  leaveTimeoutRef.current = setTimeout(() => {
 		socket.emit('game:leave-queue');
+		disconnectSocket();
 	  }, 200);
 	};
 	// eslint-disable-next-line react-hooks/exhaustive-deps
@@ -89,6 +90,7 @@ export default function Ligne () {
 
   const handleMove = (col: number) => {
 	if (waiting || win) return;
+	const socket = getSocket();
 	socket.emit('game:make-move', { column: col });
   };
 
