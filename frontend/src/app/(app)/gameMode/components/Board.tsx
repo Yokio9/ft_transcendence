@@ -89,12 +89,12 @@ export default function Board ({
 				mode={mode}
 			/>
 			<div
-				className="flex gap-4 bg-sky-950 p-8 border-2 border-sky-800 rounded-4xl shadow-2xl"
+				className="flex gap-4 bg-yellow-600 p-8 border-2  rounded-4xl shadow-2xl"
 				style={{
 					backgroundImage: `url('${themeBg[theme]}')`,
 					backgroundSize: 'cover',
 					backgroundPosition: 'center',
-					boxShadow: '0 30px 80px rgba(0, 0, 0, 0.9), 0 0 60px rgba(15, 118, 168, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -5px 20px rgba(0, 0, 0, 0.6)',
+					boxShadow: '0 30px 80px rgba(0, 0, 0, 0.5), 0 0 60px rgba(250, 204, 21, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -5px 20px rgba(0, 0, 0, 0.4)',
 					transform: 'perspective(1200px) rotateX(2deg) translateZ(20px)'
 				}}
 			>

@@ -133,7 +133,7 @@ export default function Tournois () {
         socket.emit('tournament:leave');
 		disconnectSocket();
       }, 200);
-	
+
 	};
   }, [playSound]);
 
@@ -158,9 +158,9 @@ export default function Tournois () {
         <VideoBackground
           src={`/${theme}/tournois/videos/background.mp4`}
         />
-        <div className="flex flex-col items-center justify-center h-screen gap-4">
+        <div className="flex flex-col items-center gap-4">
           <Image
-            src={`/${theme}/tournois/images/tournois.jpg`}
+            src={`/${theme}/tournois/images/tournois.gif`}
             alt="Tournois"
             width={800}
             height={600}
@@ -178,9 +178,9 @@ export default function Tournois () {
     return (
       <>
         <VideoBackground src={`/${theme}/tournois/videos/background.mp4`} />
-        <div className="flex flex-col items-center justify-center h-screen gap-4">
+        <div className="flex flex-col items-center gap-4">
           <Image
-            src={`/${theme}/tournois/images/tournois.jpg`}
+            src={`/${theme}/tournois/images/tournois.gif`}
             alt="Tournois"
             width={800}
             height={600}

@@ -16,7 +16,7 @@ export default function Shop () {
 	return (
 	<>
 		<div>
-			<VideoBackground src={`/${theme}/tournois/videos/background.mp4`}/>
+			<VideoBackground src={`/${theme}/shop/videos/background.mp4`}/>
 			<div className="flex flex-col items-center gap-y-6 absolute top-50 left-1/2 -translate-x-1/2">
 				<h1 className="text-5xl font-bold text-black mb-1">Choisis ton monde</h1>
 			</div>
