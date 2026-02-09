@@ -64,4 +64,63 @@ export default function SpectatePage() {
 
   }, [gameId, playSound]);
 
+  const handleBack = () => {
+    router.push('/gameMode/spectate');
+  };
+
+  if (error) {
+    return (
+      <>
+        <VideoBackground src={`/${theme}/ligne/videos/background.mp4`} />
+        <div className="flex flex-col items-center justify-center h-[73vh] gap-4">
+          <p className="text-white text-2xl bg-red-600/80 px-6 py-3 rounded-lg">
+            {error}
+          </p>
+          <button
+            onClick={handleBack}
+            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+          >
+            Retour à la liste
+          </button>
+        </div>
+      </>
+    );
+  }
+
+  if (!connected) {
+    return (
+      <>
+        <VideoBackground src={`/${theme}/ligne/videos/background.mp4`} />
+        <div className="flex flex-col items-center justify-center h-[73vh] gap-4">
+          <p className="text-white text-2xl">Connexion à la partie...</p>
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <VideoBackground src={`/${theme}/ligne/videos/background.mp4`} />
+      <div className="flex flex-col items-center justify-center h-[73vh] gap-6">
+        <h1 className="text-2xl font-bold text-white bg-black/50 px-6 py-3 rounded-lg">
+          Mode Spectateur
+        </h1>
+
+        <BoardSpectate
+          board={board}
+          win={win}
+          currentPlayer={currentPlayer}
+          theme={theme}
+        />
+
+        <button
+          onClick={handleBack}
+          className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+        >
+          Retour à la liste
+        </button>
+      </div>
+    </>
+  );
+
 }
