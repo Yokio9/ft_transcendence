@@ -40,7 +40,7 @@ export default function Spectate() {
 	
 
   const handleWatch = (gameId: string) => {
-    router.push(`/gameMode/spectate/${gameId}`);
+    router.push(`/gameMode/spectateur/${gameId}`);
   };
 
   const handleRefresh = () => {

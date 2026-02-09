@@ -65,7 +65,7 @@ export default function SpectatePage() {
   }, [gameId, playSound]);
 
   const handleBack = () => {
-    router.push('/gameMode/spectate');
+    router.push('/gameMode/spectateur');
   };
 
   if (error) {
