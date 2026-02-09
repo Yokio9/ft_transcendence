@@ -26,6 +26,7 @@ export function getSocket(): Socket {
 
     socket = io(url, {
       transports: ['websocket'],
+	  withCredentials: true,
       autoConnect: false,
       auth: (cb) => {
         cb({ token: getAuthToken() });
@@ -34,18 +35,4 @@ export function getSocket(): Socket {
   }
 
   return socket;
-}
-
-export function connectSocket(token?: string): Socket {
-  const sock = getSocket();
-  if (!sock.connected) {
-    sock.connect();
-  }
-  return sock;
-}
-
-export function disconnectSocket(): void {
-  if (socket && socket.connected) {
-    socket.disconnect();
-  }
 }
