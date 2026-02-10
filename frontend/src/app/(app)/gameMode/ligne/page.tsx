@@ -20,7 +20,7 @@ export default function Ligne () {
   	const grid = Array.from({ length: 6 }, () => Array(7).fill(0));
 	const [board, setBoard] = useState(grid);
 	const [playerNumber, setPlayerNumber] = useState(1);
-	const [currentPlayer, setCurrentPlayer] = useState(1); // Le joueur dont c'est le tour
+	const [currentPlayer, setCurrentPlayer] = useState(1);
 	const [win, setWin] = useState(0);
 	const [waiting, setWaiting] = useState(true);
 	const [gameId, setGameId] = useState<string | null>(null);
@@ -48,7 +48,7 @@ export default function Ligne () {
 	socket.on('game:matched', (data: { playerNumber: number; gameId: string }) => {
 	  setPlayerNumber(data.playerNumber);
 	  setGameId(data.gameId);
-	  setCurrentPlayer(1); // Le joueur 1 commence toujours
+	  setCurrentPlayer(1);
 	  setWaiting(false);
 	  playSound('start');
 	  socket.emit('chat:join', data.gameId);
@@ -84,7 +84,6 @@ export default function Ligne () {
 		socket.emit('game:leave');
 	  }, 200);
 	};
-	// eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playSound]);
 
   const handleMove = (col: number) => {
