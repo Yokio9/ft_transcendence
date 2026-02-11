@@ -11,7 +11,7 @@ export default function Header() {
 	if (!pathname.includes('gameMode') && pathname !== '/')
 		playButton = <Link href={'/gameMode'}>Jouer</Link>
 	return (
-		<div className="flex justify-between items-center border-b border-gray-400 text-xl h-20 px-5">
+		<div className="flex justify-between items-center  text-xl h-20 px-5">
 		<Link href={"/"}>
 		<Image
 					src="/shared/icons/logo_2.png"
