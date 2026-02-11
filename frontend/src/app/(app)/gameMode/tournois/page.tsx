@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useTheme } from '@/src/context/ThemeContext';
 import { useAudio } from '@/src/context/AudioContext';
+import { useSocket } from '@/src/context/SocketContext';
 import VideoBackground from '../../../../components/VideoBackground';
 import BoardOnline from '../components/BoardOnline';
 import ChatOnline from '../components/ChatOnline';
@@ -16,12 +17,12 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { connectSocket, disconnectSocket, getSocket } from '../../../../lib/socket';
-
+import { getSocket } from '../../../../lib/socket';
 
 export default function Tournois () {
 	const { theme } = useTheme();
 	const { playSound } = useAudio();
+	const socket = useSocket();
 
     const leaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -39,10 +40,6 @@ export default function Tournois () {
 
 
   useEffect(() => {
-	console.log('Tournois mount');
-
-	const token = localStorage.getItem('jwt_token') || 'fake-token-for-testing';
-	const socket = connectSocket(token);
 
     if (leaveTimeoutRef.current) {
       clearTimeout(leaveTimeoutRef.current);
@@ -50,6 +47,10 @@ export default function Tournois () {
     } else {
       socket.emit('tournament:join');
     }
+
+	if (!socket.connected) {
+		socket.connect();
+	}
 
 	socket.on("tournament:waiting", function (data: { queueLength: number }) {
 	  console.log(`En attente de joueurs... ${data.queueLength}/4)`);
@@ -120,8 +121,6 @@ export default function Tournois () {
     });
 
 	return () => {
-	  console.log('UNMOUNT Tournois'); // DEBUG
-	  const socket = getSocket();
       socket.off('tournament:waiting');
       socket.off('tournament:match');
       socket.off('tournament:move');
@@ -131,7 +130,6 @@ export default function Tournois () {
 
       leaveTimeoutRef.current = setTimeout(() => {
         socket.emit('tournament:leave');
-		disconnectSocket();
       }, 200);
 	
 	};

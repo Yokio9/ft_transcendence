@@ -2,39 +2,41 @@
 import { useEffect, useState, useRef } from "react";
 import { useTheme } from "@/src/context/ThemeContext";
 import { useAudio } from "@/src/context/AudioContext";
+import { useSocket } from '@/src/context/SocketContext';
+import { getSocket } from '../../../../lib/socket';
 import Image from "next/image"
 import VideoBackground from "../../../../components/VideoBackground";
 import BoardOnline from "../components/BoardOnline";
-import { connectSocket, disconnectSocket, getSocket } from "../../../../lib/socket";
 import ChatOnline from "../components/ChatOnline"
 import { ScoreModal } from "../components/ScoreModal";
 
 export default function Ligne () {
 	const { theme } = useTheme();
 	const { playSound } = useAudio();
+	const socket = useSocket();
 
 	const leaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   	const grid = Array.from({ length: 6 }, () => Array(7).fill(0));
 	const [board, setBoard] = useState(grid);
 	const [playerNumber, setPlayerNumber] = useState(1);
-	const [currentPlayer, setCurrentPlayer] = useState(1); // Le joueur dont c'est le tour
+	const [currentPlayer, setCurrentPlayer] = useState(1);
 	const [win, setWin] = useState(0);
 	const [waiting, setWaiting] = useState(true);
 	const [gameId, setGameId] = useState<string | null>(null);
 
 
   useEffect(() => {
-	console.log('Ligne mount');
-
-	const token = localStorage.getItem('jwt_token') || 'fake-token-for-testing';
-	const socket = connectSocket(token);
 
 	if (leaveTimeoutRef.current) {
 	  clearTimeout(leaveTimeoutRef.current);
 	  leaveTimeoutRef.current = null;
 	} else {
 	  socket.emit('game:join-queue');
+	}
+
+	if (!socket.connected) {
+		socket.connect();
 	}
 
 	socket.on('connect_error', (error: Error) => {
@@ -46,7 +48,7 @@ export default function Ligne () {
 	socket.on('game:matched', (data: { playerNumber: number; gameId: string }) => {
 	  setPlayerNumber(data.playerNumber);
 	  setGameId(data.gameId);
-	  setCurrentPlayer(1); // Le joueur 1 commence toujours
+	  setCurrentPlayer(1);
 	  setWaiting(false);
 	  playSound('start');
 	  socket.emit('chat:join', data.gameId);
@@ -72,8 +74,6 @@ export default function Ligne () {
 	});
 
 	return () => {
-	  console.log('UNMOUNT Ligne');
-	  const socket = getSocket();
 	  socket.off('connect_error');
 	  socket.off('game:matched');
 	  socket.off('game:move');
@@ -81,11 +81,9 @@ export default function Ligne () {
 	  socket.off('game:player_left');
 
 	  leaveTimeoutRef.current = setTimeout(() => {
-		socket.emit('game:leave-queue');
-		disconnectSocket();
+		socket.emit('game:leave');
 	  }, 200);
 	};
-	// eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playSound]);
 
   const handleMove = (col: number) => {

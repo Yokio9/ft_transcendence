@@ -1,0 +1,126 @@
+'use client'
+import { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { useTheme } from "@/src/context/ThemeContext";
+import { useAudio } from '@/src/context/AudioContext';
+import { useSocket } from "@/src/context/SocketContext"
+import VideoBackground from "../../../../../components/VideoBackground";
+import BoardSpectate from "../../components/BoardSpectator";
+import { getSocket } from "../../../../../lib/socket";
+
+export default function SpectatePage() {
+  const { theme } = useTheme();
+  const { playSound } = useAudio();
+  const params = useParams();
+  const router = useRouter();
+  const socket = useSocket();
+
+  const gameId = params.gameId as string;
+
+  const grid = Array.from({ length: 6 }, () => Array(7).fill(0));
+  const [board, setBoard] = useState(grid);
+  const [currentPlayer, setCurrentPlayer] = useState(1);
+  const [win, setWin] = useState(0);
+  const [connected, setConnected] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+
+	if (!socket.connected)
+		socket.connect();
+
+	socket.emit('game:spectate', { gameId });
+
+	socket.on('game:spectate-start', (data: { board: number[][]; currentPlayer: number }) => {
+      setBoard(data.board);
+      setCurrentPlayer(data.currentPlayer);
+      setConnected(true);
+    });
+
+	socket.on('game:move', (data: { board: number[][]; currentPlayer: number }) => {
+      setBoard(data.board);
+      setCurrentPlayer(data.currentPlayer);
+    });
+
+	socket.on('game:winner', (data: { winner: number }) => {
+      setWin(data.winner);
+    });
+
+	socket.on('game:spectate-error', (data: { message: string }) => {
+      setError(data.message);
+    });
+
+	socket.on('game:player_left', () => {
+      setError("Un joueur a quitté la partie.");
+    });
+
+	return () => {
+      socket.off('game:spectate-start');
+      socket.off('game:move');
+      socket.off('game:winner');
+      socket.off('game:spectate-error');
+      socket.off('game:player_left');
+    };
+
+  }, [gameId, playSound]);
+
+  const handleBack = () => {
+    router.push('/gameMode/spectateur');
+  };
+
+  if (error) {
+    return (
+      <>
+        <VideoBackground src={`/${theme}/ligne/videos/background.mp4`} />
+        <div className="flex flex-col items-center justify-center h-[73vh] gap-4">
+          <p className="text-white text-2xl bg-red-600/80 px-6 py-3 rounded-lg">
+            {error}
+          </p>
+          <button
+            onClick={handleBack}
+            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+          >
+            Retour à la liste
+          </button>
+        </div>
+      </>
+    );
+  }
+
+  if (!connected) {
+    return (
+      <>
+        <VideoBackground src={`/${theme}/ligne/videos/background.mp4`} />
+        <div className="flex flex-col items-center justify-center h-[73vh] gap-4">
+          <p className="text-white text-2xl">Connexion à la partie...</p>
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <VideoBackground src={`/${theme}/ligne/videos/background.mp4`} />
+      <div className="flex flex-col items-center justify-center h-[73vh] gap-6">
+        <h1 className="text-2xl font-bold text-white bg-black/50 px-6 py-3 rounded-lg">
+          Mode Spectateur
+        </h1>
+
+        <BoardSpectate
+          board={board}
+          win={win}
+          currentPlayer={currentPlayer}
+          theme={theme}
+        />
+
+        <button
+          onClick={handleBack}
+          className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+        >
+          Retour à la liste
+        </button>
+      </div>
+    </>
+  );
+
+}

@@ -7,7 +7,6 @@ import {
   removeGame,
 } from "../utils/onlineGame";
 import { checkWinner } from "../utils/winLogic";
-import { prisma } from "../../lib/prisma";
 import { placePiece } from '../utils/onlineGame';
 
 
@@ -37,6 +36,16 @@ export function setupGameHandlers(io: Server, socket: Socket) {
     });
 
     console.log("Game started:", game.id);
+  });
+
+  socket.on("game:leave", () => {
+    removeFromQueue(socket.id);
+
+    const game = findGameBySocket(socket.id);
+    if (!game) return;
+
+    socket.to(game.id).emit("game:player_left");
+    removeGame(game.id);
   });
 
   socket.on("game:make-move", async ({ column }: { column: number }) => {
