@@ -25,7 +25,7 @@ export default function FriendInfo({
 				height={40}
 				/>
 				<div className="">
-					<div>
+					<div className="font-semibold">
 						{name}
 					</div>
 					<p className="text-gray-500">{`${wins}V ${losses}D`}</p>

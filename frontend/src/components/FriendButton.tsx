@@ -1,10 +1,21 @@
-import { UserMinus, UserPlus } from "lucide-react";
+import { UserCheck, UserMinus, UserPlus, UserX } from "lucide-react";
 
-export default function FriendButton({action}: {action: string}) {
-	const color = action === 'add' ? 'blue' : 'red';
-	const icon = action === 'add'
-		? <UserPlus color="white" size={30} />
-		: <UserMinus color="white" size={30} />;
+export default function FriendButton({action}: { action: "add" | "remove" | "accept" | "reject" }) {
+	let color;
+	let icon;
+	if (action === 'add') {
+		color = 'blue';
+		icon = <UserPlus color="white" size={30} />;
+	} else if (action === 'remove') {
+		color = 'red';
+		icon = <UserMinus color="white" size={30} />;
+	} else if (action === 'accept') {
+		color = 'green';
+		icon = <UserCheck color="white" size={30} />;
+	} else if (action === 'reject') {
+		color = 'gray';
+		icon = <UserX color="white" size={30} />;
+	}
 
 	return (
 		<div>
