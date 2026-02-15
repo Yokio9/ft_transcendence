@@ -23,36 +23,24 @@ export default function Profil () {
 			content: (
 				<div className="overflow-y-auto h-[30vh]
 				[@media(width<=500px)]:w-[50vh]
-				gap-2 flex flex-col">
-					<div className="border
-					border-black rounded-xl
-					py-2 p px-5">
-						ami 1
+				flex flex-col">
+					<div className="border py-2 p px-5">
+						Meteor
 					</div>
-					<div className="border
-					border-black rounded-xl
-					py-2 p px-5">
-						ami 2
+					<div className="border py-2 p px-5">
+						Munchkin
 					</div>
-					<div className="border
-					border-black rounded-xl
-					py-2 p px-5">
-						ami 3
+					<div className="border py-2 p px-5">
+						Stax
 					</div>
-					<div className="border
-					border-black rounded-xl
-					py-2 p px-5">
-						ami 1
+					<div className="border py-2 p px-5">
+						Buzz
 					</div>
-					<div className="border
-					border-black rounded-xl
-					py-2 p px-5">
-						ami 2
+					<div className="border py-2 p px-5">
+						Izu
 					</div>
-					<div className="border
-					border-black rounded-xl
-					py-2 p px-5">
-						ami 3
+					<div className="border py-2 p px-5">
+						DH
 					</div>
 				</div>
 			)
@@ -101,7 +89,7 @@ export default function Profil () {
 			rounded-lg">
 				<TabsHeader
 					className="rounded-none border-b border-blue-gray-50
-					bg-transparent p-0 mb-5"
+					bg-transparent p-0"
 					indicatorProps={{
 						className:
 							"bg-transparent border-b-2 border-gray-900 shadow-none rounded-none",
