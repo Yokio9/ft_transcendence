@@ -12,57 +12,50 @@ import {
 	TabPanel,
 } from "@material-tailwind/react";
 import { Search } from "lucide-react";
-import FriendButton from "@/src/components/FriendButton";
+import FriendInfo from "@/src/components/FriendInfo";
 
 export default function Profil () {
 	const { theme } = useTheme();
-	const [activeTab, setActiveTab] = React.useState("Friends");
+	const [activeTab, setActiveTab] = React.useState("Amis");
 	const data = [
 		{
 			label: "Amis",
-			value: "Friends",
+			value: "Amis",
 			content: (
 				<div className="overflow-y-auto h-[30vh]
 				[@media(width<=500px)]:w-[50vh]
 				flex flex-col">
-					<div className="py-2 p px-5 flex items-center justify-between">
-						<div className="flex items-center gap-3">
-							<Image
-							src={`/${theme}/profil/icons/avatar_1.png`}
-							alt="Profil"
-							width={40}
-							height={40}
-							/>
-							<div className="">
-								<div>
-									Meteor
-								</div>
-								<p className="text-gray-500">30V 12D</p>
-							</div>
-						</div>
-						<FriendButton action="add" />
-					</div>
-					<div className="border py-2 p px-5">
-						Munchkin
-					</div>
-					<div className="border py-2 p px-5">
-						Stax
-					</div>
-					<div className="border py-2 p px-5">
-						Buzz
-					</div>
-					<div className="border py-2 p px-5">
-						Izu
-					</div>
-					<div className="border py-2 p px-5">
-						DH
-					</div>
+					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
+						name="Stax"
+						wins={30}
+						losses={12}
+						link="#" />
+					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
+						name="Buzz"
+						wins={30}
+						losses={12}
+						link="#" />
+					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
+						name="Izu"
+						wins={30}
+						losses={12}
+						link="#" />
+					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
+						name="Meteor"
+						wins={30}
+						losses={12}
+						link="#" />
+					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
+						name="Munchkin"
+						wins={30}
+						losses={12}
+						link="#" />
 				</div>
 			)
 		},
 		{
 			label: "Requêtes",
-			value: "Request",
+			value: "Requêtes",
 			content: (
 				<div className="overflow-y-auto h-[30vh] [@media(width<=500px)]:w-[50vh]">
 					Pas de requêtes d&apos;amitié
@@ -71,7 +64,7 @@ export default function Profil () {
 		},
 		{
 			label: <Search className="h-8" />,
-			value: "Requests",
+			value: "Requêtess",
 			content: (
 				<div className="overflow-y-auto h-[30vh] [@media(width<=500px)]:w-[50vh]">
 					Écrivez le login d&apos;un ami
