@@ -11,9 +11,14 @@ import {
 	Tab,
 	TabPanel,
 } from "@material-tailwind/react";
-import { Search } from "lucide-react";
+import { Search, CircleX } from "lucide-react";
 import FriendInfo from "@/src/components/FriendInfo";
 import FriendRequest from "@/src/components/FriendRequest";
+import {
+	InputGroup,
+	InputGroupAddon,
+	InputGroupInput
+} from "@/components/ui/input-group";
 
 export default function Profil () {
 	const { theme } = useTheme();
@@ -30,27 +35,32 @@ export default function Profil () {
 						name="Stax"
 						wins={30}
 						losses={12}
-						link="#" />
+						link="#"
+						action="remove"/>
 					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
 						name="Buzz"
 						wins={30}
 						losses={12}
-						link="#" />
+						link="#"
+						action="remove"/>
 					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
 						name="Izu"
 						wins={30}
 						losses={12}
-						link="#" />
+						link="#"
+						action="remove"/>
 					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
 						name="Meteor"
 						wins={30}
 						losses={12}
-						link="#" />
+						link="#"
+						action="remove"/>
 					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
 						name="Munchkin"
 						wins={30}
 						losses={12}
-						link="#" />
+						link="#"
+						action="remove"/>
 				</div>
 			)
 		},
@@ -78,8 +88,49 @@ export default function Profil () {
 			label: <Search className="h-8" />,
 			value: "Requestss",
 			content: (
-				<div className="overflow-y-auto h-[30vh] [@media(width<=500px)]:w-[50vh]">
-					Écrivez le login d&apos;un ami
+				<div className="overflow-y-auto h-[30vh] [@media(width<=500px)]:w-[50vh]
+				flex flex-col">
+					<div className="p-2">
+						<InputGroup>
+							<InputGroupInput placeholder="Card number" />
+							<InputGroupAddon>
+								<Search />
+							</InputGroupAddon>
+							<InputGroupAddon align="inline-end">
+								<CircleX />
+							</InputGroupAddon>
+						</InputGroup>
+					</div>
+					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
+						name="Valyn"
+						wins={30}
+						losses={12}
+						link="#"
+						action="add"/>
+					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
+						name="Leaf"
+						wins={30}
+						losses={12}
+						link="#"
+						action="add"/>
+					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
+						name="Jawgemo"
+						wins={30}
+						losses={12}
+						link="#"
+						action="add"/>
+					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
+						name="Trent"
+						wins={30}
+						losses={12}
+						link="#"
+						action="add"/>
+					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
+						name="Babybay"
+						wins={30}
+						losses={12}
+						link="#"
+						action="add"/>
 				</div>
 			)
 		},

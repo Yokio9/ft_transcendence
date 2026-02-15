@@ -30,8 +30,7 @@ export default function FriendButton({action}: { action: "add" | "remove" | "acc
 			active:border-b-2
 			active:translate-y-1
 			active:brightness-95
-			transition-all duration-150`}
-			>
+			transition-all duration-150`}>
 				{icon}
 			</button>
 		</div>

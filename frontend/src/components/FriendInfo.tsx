@@ -7,13 +7,15 @@ export default function FriendInfo({
 	name,
 	wins,
 	losses,
-	link
+	link,
+	action
 }: {
 	avatar: string
 	name: string
 	wins: number
 	losses: number
 	link: string
+	action: "add" | "remove"
 }) {
 	return(
 		<Link href={link} className="border py-2 p px-5 flex items-center justify-between">
@@ -31,7 +33,7 @@ export default function FriendInfo({
 					<p className="text-gray-500">{`${wins}V ${losses}D`}</p>
 				</div>
 			</div>
-			<FriendButton action="remove" />
+			<FriendButton action={action} />
 		</Link>
 	)
 }
