@@ -12,6 +12,7 @@ import {
 	TabPanel,
 } from "@material-tailwind/react";
 import { Search } from "lucide-react";
+import FriendButton from "@/src/components/FriendButton";
 
 export default function Profil () {
 	const { theme } = useTheme();
@@ -24,19 +25,22 @@ export default function Profil () {
 				<div className="overflow-y-auto h-[30vh]
 				[@media(width<=500px)]:w-[50vh]
 				flex flex-col">
-					<div className="py-2 p px-5 flex items-center gap-3">
-						<Image
-						src={`/${theme}/profil/icons/avatar_1.png`}
-						alt="Profil"
-						width={40}
-						height={40}
-						/>
-						<div className="">
-							<div>
-								Meteor
+					<div className="py-2 p px-5 flex items-center justify-between">
+						<div className="flex items-center gap-3">
+							<Image
+							src={`/${theme}/profil/icons/avatar_1.png`}
+							alt="Profil"
+							width={40}
+							height={40}
+							/>
+							<div className="">
+								<div>
+									Meteor
+								</div>
+								<p className="text-gray-500">30V 12D</p>
 							</div>
-							<p className="text-gray-500">30V 12D</p>
 						</div>
+						<FriendButton action="add" />
 					</div>
 					<div className="border py-2 p px-5">
 						Munchkin
