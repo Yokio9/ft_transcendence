@@ -2,6 +2,9 @@ import { UserMinus, UserPlus } from "lucide-react";
 
 export default function FriendButton({action}: {action: string}) {
 	const color = action === 'add' ? 'blue' : 'red';
+	const icon = action === 'add'
+		? <UserPlus color="white" size={30} />
+		: <UserMinus color="white" size={30} />;
 
 	return (
 		<div>
@@ -15,7 +18,7 @@ export default function FriendButton({action}: {action: string}) {
 			active:brightness-95
 			transition-all duration-150`}
 			>
-				<UserPlus color="white" size={30} />
+				{icon}
 			</button>
 		</div>
 	)
