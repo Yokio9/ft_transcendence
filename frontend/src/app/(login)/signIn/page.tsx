@@ -1,8 +1,30 @@
+'use client'
 import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
+import { useAuth } from "@/src/hooks"
 import Input from "@/src/components/Input"
-import { mockLogin } from "./action"
 
 export default function SignIn() {
+    const { login } = useAuth();
+    const router = useRouter();
+    const [error, setError] = useState("");
+
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        setError("");
+        const formData = new FormData(e.currentTarget);
+        const email = formData.get('email') as string;
+        const password = formData.get('password') as string;
+
+        try {
+            await login(email, password);
+            router.push('/gameMode');
+        } catch (err: any) {
+            setError(err.message || "Identifiants invalides");
+        }
+    };
+
 	return (
 		<div className="flex min-h-full flex-col justify-center px-8 md:px-20 py-16 rounded-3xl mx-auto">
 			<div className="w-full">
@@ -10,13 +32,13 @@ export default function SignIn() {
 			</div>
 
 			<div className="mt-10">
-				<form action={mockLogin} className="space-y-6">
+				<form onSubmit={handleSubmit} className="space-y-6">
 					<Input
-						type="text"
-						label="Login"
-						name="login"
-						autoComplete="username"
-						placeholder="xniel"
+                        type="email"
+                        label="Email"
+                        name="email"
+                        autoComplete="email"
+                        placeholder="xniel@email.ch"
 					/>
 					<Input
 						type="password"
@@ -26,6 +48,8 @@ export default function SignIn() {
 						autoComplete="current-password"
 						placeholder="********"
 					/>
+
+					{error && <p className="text-red-500 text-sm">{error}</p>}
 
 					<div>
 						<button
