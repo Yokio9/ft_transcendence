@@ -19,7 +19,7 @@ export function Overview() {
 			label: "En ligne",
 			value: "online",
 			content: (
-				<div className="text-white border rounded-lg overflow-y-auto h-[55vh] [@media(width<=500px)]:w-[50vh]">
+				<div className="text-gray-900 overflow-y-auto h-[55vh] [@media(width<=500px)]:w-[50vh]">
 					<LifetimeScore />
 					<DayScore />
 					<DayScore />
@@ -30,7 +30,7 @@ export function Overview() {
 			label: "Tournois",
 			value: "tournament",
 			content: (
-				<div className="text-white border rounded-lg overflow-y-auto h-[55vh] my-0 [@media(width<=500px)]:w-[50vh]">
+				<div className="text-gray-900 overflow-y-auto h-[55vh] my-0 [@media(width<=500px)]:w-[50vh]">
 					<LifetimeScore />
 					<DayScore />
 				</div>
@@ -38,9 +38,9 @@ export function Overview() {
 		},
 	];
 	return (
-		<Tabs value={activeTab}>
+		<Tabs value={activeTab} className="border border-gray-300 rounded-lg">
 			<TabsHeader
-				className="rounded-none border-b border-blue-gray-50 bg-transparent p-0"
+				className="rounded-none border-b border-gray-300 bg-transparent p-0"
 				indicatorProps={{
 					className:
 						"bg-transparent border-b-2 border-gray-900 shadow-none rounded-none",
@@ -52,7 +52,7 @@ export function Overview() {
 						key={value}
 						value={value}
 						onClick={() => setActiveTab(value)}
-						className={activeTab === value ? "text-gray-900 text-2xl" : " text-2xl"}
+						className={`text-2xl py-3 ${activeTab === value ? "text-gray-900 font-bold" : "text-gray-400"}`}
 						placeholder={undefined}
 					>
 						{label}

@@ -1,4 +1,4 @@
-export default function Circle ({color, size} : {color: string, size?: string}) {
+export default function Circle ({color, size, flat} : {color: string, size?: string, flat?: boolean}) {
 	if (!size) {
 		size = `
 			2xl:h-25 2xl:w-25
@@ -17,10 +17,12 @@ export default function Circle ({color, size} : {color: string, size?: string}) 
 			border-2
 			${size}
 			rounded-full
-			shadow-lg
+			${flat ? '' : 'shadow-lg'}
 			${color}
 		`}
-		style={{
+		style={flat ? {
+			border: '2px solid rgba(0, 0, 0, 0.1)'
+		} : {
 			background: color ? undefined : 'linear-gradient(to bottom, rgb(209, 213, 219), rgb(229, 231, 235))',
 			boxShadow: color
 				? `0 8px 20px rgba(0, 0, 0, 0.5), inset -2px -2px 5px rgba(0, 0, 0, 0.3), inset 2px 2px 5px rgba(255, 255, 255, 0.3)`

@@ -1,8 +1,8 @@
 import MatchScore from "./MatchScore";
 export default function DayScore() {
 	return (
-		<div className="flex justify-between flex-col gap-3 bg-neutral-600 p-3">
-			<div className="flex justify-between flex-wrap gap-5">
+		<div className="flex justify-between flex-col gap-3 p-3 border-t border-gray-300 bg-white/40 backdrop-blur-md">
+			<div className="flex justify-between flex-wrap gap-5 text-gray-700 font-semibold">
 				<p>4 février</p>
 				<p>6 matches</p>
 				<p>4V 2D</p>

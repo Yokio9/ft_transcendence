@@ -143,9 +143,10 @@ export default function Profil () {
 	];
 
 	return (
-		<div className="h-full min-h-[50vh] m-5 w-[80vh] flex flex-col border border-black rounded-4xl p-5 gap-2">
+		<div className="h-full min-h-[50vh] m-5 w-[80vh] flex flex-col border border-white/20 rounded-4xl p-5 md:p-8 gap-2 bg-cover bg-center shadow-[0_4px_30px_rgba(0,0,0,0.3)]"
+			style={{ backgroundImage: "url('/themes/profil/images/background_profil.jpg')" }}>
 			<VideoBackground src={`/${theme}/profil/videos/background.mp4`}/>
-			<div className="border rounded-full border-black overflow-hidden flex justify-center items-center aspect-square w-32 shrink self-center">
+			<div className="border-2 border-gray-200 rounded-full bg-white overflow-hidden flex justify-center items-center aspect-square w-32 shrink self-center shadow-lg">
 				<Image
 				src={`/${theme}/profil/icons/avatar_1.png`}
 				alt="Profil"
@@ -153,19 +154,18 @@ export default function Profil () {
 				height={60}
 				/>
 			</div>
-			<div className="flex justify-between font-semibold">
-				<p>{mockUser.login}</p>
-				<div className="flex gap-2">
-					<p>Status</p>
-					<p className="text-green-600">En ligne</p>
-				</div>
+			<div className="flex justify-between items-start text-gray-900 drop-shadow-[0_0_3px_rgba(255,255,255,0.8)]">
+				<p className="text-2xl font-extrabold">{mockUser.login}</p>
+				<span className="bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow">
+					En ligne
+				</span>
 			</div>
-			<p>Membre depuis {mockUser.signUpDate}</p>
-			<div className="border border-gray-500 my-5" />
-			<Tabs value={activeTab} className="border border-black
+			<p className="text-gray-700 font-semibold drop-shadow-[0_0_3px_rgba(255,255,255,0.8)]">Membre depuis {mockUser.signUpDate}</p>
+			<div className="border border-gray-400 my-5" />
+			<Tabs value={activeTab} className="border border-gray-300 bg-white/60 backdrop-blur-sm
 			rounded-lg">
 				<TabsHeader
-					className="rounded-none border-b border-blue-gray-50
+					className="rounded-none border-b border-gray-300
 					bg-transparent p-0"
 					indicatorProps={{
 						className:
@@ -179,7 +179,7 @@ export default function Profil () {
 							value={value}
 							onClick={() => setActiveTab(value)}
 							className={`text-2xl py-3 ${
-								activeTab !== value ? "text-gray-500" : ""
+								activeTab !== value ? "text-gray-400" : "text-gray-900 font-bold"
 							}`}
 							placeholder={undefined}
 						>
