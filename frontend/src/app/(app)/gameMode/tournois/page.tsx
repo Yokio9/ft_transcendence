@@ -35,6 +35,7 @@ export default function Tournois () {
 	const [waitingForFinal, setWaitingForFinal] = useState(false);
 	const [tournamentFinishedWinner, setTournamentFinishedWinner] = useState<string | null>(null);
 	const [opponentFound, setOpponentFound] = useState(false);
+	const [startingFinal, setStartingFinal] = useState(false);
 	const [count, setCount] = useState(5);
 
 	const [gameId, setGameId] = useState<string | null>(null);
@@ -111,7 +112,8 @@ export default function Tournois () {
       setWin(0);
       setWaitingForFinal(false);
       setWaiting(false);
-    playSound('start');
+      setCount(5);
+      setStartingFinal(true);
     });
 
     socket.on('tournament:finished', function (data: { tournamentId: string; winnerUserId: string }) {
@@ -136,6 +138,7 @@ export default function Tournois () {
       }, 200);
 
 	};
+		// eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playSound]);
 
 	const handleMove = (col: number) => {
@@ -153,12 +156,13 @@ export default function Tournois () {
 	}
 
   useEffect(() => {
-    if (!opponentFound) return;
+    if (!opponentFound && !startingFinal) return;
     const id = setInterval(() => {
       setCount(c => {
-        if (c <= 1) {
+        if (c <= 0) {
           clearInterval(id);
           setOpponentFound(false);
+          setStartingFinal(false);
           playSound('start');
           return 0;
         }
@@ -166,10 +170,10 @@ export default function Tournois () {
       });
     }, 1000);
     return () => clearInterval(id);
-  }, [opponentFound, playSound]);
+  }, [opponentFound, startingFinal, playSound]);
 
   // 1. Attente de tournoi
-  if (waiting) {
+  if (waiting || opponentFound) {
     return (
       <>
         <VideoBackground
@@ -183,39 +187,26 @@ export default function Tournois () {
             height={600}
             style={{ width: "auto", height: "auto" }}
           />
-          <p className="text-black text-2xl">
-            En attente d&apos;adversaires... (4 joueurs)
-          </p>
-        </div>
-      </>
-    );
-  }
-  if (opponentFound) {
-    return (
-      <>
-        <VideoBackground
-          src={`/${theme}/tournois/videos/background.mp4`}
-        />
-        <div className="flex flex-col items-center gap-4">
-          <Image
-            src={`/${theme}/tournois/images/tournois.gif`}
-            alt="Tournois"
-            width={800}
-            height={600}
-            style={{ width: "auto", height: "auto" }}
-          />
-          <p className="text-black text-2xl">
-            Nous vous avons trouvé un adversaire
-          </p>
-          <p className="text-black text-2xl">
-            {`La partie commencera dans ${count}`}
-          </p>
+					{waiting ? (
+          	<p className="text-black text-2xl">
+            	En attente d&apos;adversaires... (4 joueurs)
+						</p>
+					) : (
+						<>
+							<p className="text-black text-2xl">
+								Nous vous avons trouvé un adversaire
+							</p>
+							<p className="text-black text-2xl">
+								La partie commencera dans {count}
+							</p>
+						</>
+					)}
         </div>
       </>
     );
   }
   // 2. Attente de final pour le gagnant
-  if (waitingForFinal) {
+  if (waitingForFinal || startingFinal) {
     return (
       <>
         <VideoBackground src={`/${theme}/tournois/videos/background.mp4`} />
@@ -227,12 +218,26 @@ export default function Tournois () {
             height={600}
             style={{ width: "auto", height: "auto" }}
           />
-          <p className="text-black text-2xl font-semibold">
-            Vous avez gagné votre demi-finale !
-          </p>
-          <p className="text-black text-xl">
-            En attente de l&apos;autre partie pour jouer la finale...
-          </p>
+					{waitingForFinal ? (
+          	<>
+							<p className="text-black text-2xl font-semibold">
+								Vous avez gagné votre demi-finale !
+							</p>
+							<p className="text-black text-xl">
+								En attente de votre adversaire pour jouer la finale...
+							</p>
+						</>
+					) : (
+						<>
+							<p className="text-black text-2xl">
+								Votre adversaire a terminé sa demi-finale
+							</p>
+							<p className="text-black text-2xl">
+								La Finale commencera dans {count}
+							</p>
+						</>
+					)}
+
         </div>
       </>
     );
