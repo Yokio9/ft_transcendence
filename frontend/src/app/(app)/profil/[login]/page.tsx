@@ -125,7 +125,8 @@ export default function Profil () {
 				src={user.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
 				alt="Profil"
 				width={100}
-				height={60}
+				height={100}
+				style={{ height: "auto" }}
 				/>
 			</div>
 			<div className="flex justify-between font-semibold">
