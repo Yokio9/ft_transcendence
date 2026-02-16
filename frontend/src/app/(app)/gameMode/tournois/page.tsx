@@ -24,9 +24,9 @@ export default function Tournois () {
 	const { playSound } = useAudio();
 	const socket = useSocket();
 
-    const leaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const leaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  	const createBoard = Array.from({ length: 6 }, () => Array(7).fill(0));
+	const createBoard = Array.from({ length: 6 }, () => Array(7).fill(0));
 	const [board, setBoard] = useState(createBoard);
 	const [playerNumber, setPlayerNumber] = useState(1);
 	const [currentPlayer, setCurrentPlayer] = useState(1);
@@ -34,6 +34,8 @@ export default function Tournois () {
 	const [waiting, setWaiting] = useState(true);
 	const [waitingForFinal, setWaitingForFinal] = useState(false);
 	const [tournamentFinishedWinner, setTournamentFinishedWinner] = useState<string | null>(null);
+	const [opponentFound, setOpponentFound] = useState(false);
+	const [count, setCount] = useState(5);
 
 	const [gameId, setGameId] = useState<string | null>(null);
 	const [matchId, setMatchId] = useState<string | null>(null);
@@ -71,7 +73,8 @@ export default function Tournois () {
       setBoard(createBoard);
       setWin(0);
       setWaiting(false);
-    playSound('start');
+      setCount(5);
+      setOpponentFound(true);
     });
 
 	socket.on('tournament:move', function (data: { board: number[][]; currentPlayer: number }) {
@@ -149,6 +152,22 @@ export default function Tournois () {
 		socket.emit('tournament:join');
 	}
 
+  useEffect(() => {
+    if (!opponentFound) return;
+    const id = setInterval(() => {
+      setCount(c => {
+        if (c <= 1) {
+          clearInterval(id);
+          setOpponentFound(false);
+          playSound('start');
+          return 0;
+        }
+        return c - 1;
+      });
+    }, 1000);
+    return () => clearInterval(id);
+  }, [opponentFound, playSound]);
+
   // 1. Attente de tournoi
   if (waiting) {
     return (
@@ -166,6 +185,30 @@ export default function Tournois () {
           />
           <p className="text-black text-2xl">
             En attente d&apos;adversaires... (4 joueurs)
+          </p>
+        </div>
+      </>
+    );
+  }
+  if (opponentFound) {
+    return (
+      <>
+        <VideoBackground
+          src={`/${theme}/tournois/videos/background.mp4`}
+        />
+        <div className="flex flex-col items-center gap-4">
+          <Image
+            src={`/${theme}/tournois/images/tournois.gif`}
+            alt="Tournois"
+            width={800}
+            height={600}
+            style={{ width: "auto", height: "auto" }}
+          />
+          <p className="text-black text-2xl">
+            Nous vous avons trouvé un adversaire
+          </p>
+          <p className="text-black text-2xl">
+            {`La partie commencera dans ${count}`}
           </p>
         </div>
       </>
@@ -243,4 +286,4 @@ export default function Tournois () {
 	  </>
 	);
 
-  }
+}
