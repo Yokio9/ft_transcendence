@@ -87,7 +87,7 @@ export default function Profil () {
 		},
 		{
 			label: <Search className="h-8" />,
-			value: "Requestss",
+			value: "Search",
 			content: (
 				<div className="overflow-y-auto h-[30vh] [@media(width<=500px)]:w-[50vh]
 				flex flex-col">

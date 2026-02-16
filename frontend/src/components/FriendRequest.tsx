@@ -31,8 +31,10 @@ export default function FriendRequest({
 					<p className="text-gray-500">{`${wins}V ${losses}D`}</p>
 				</div>
 			</div>
-			<FriendButton action="accept" />
-			<FriendButton action="reject" />
+			<div className="flex w-4/12 justify-between">
+				<FriendButton action="accept" />
+				<FriendButton action="reject" />
+			</div>
 		</Link>
 	)
 }
