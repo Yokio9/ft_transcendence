@@ -90,10 +90,19 @@ export const oauth42Start = (req: Request, res: Response) => {
   return res.redirect(url);
 };
 
+const usedCodes = new Set<string>();
+
 export const oauth42Callback = async (req: Request, res: Response) => {
   try {
     const code = req.query.code as string;
     if (!code) return res.status(400).json({ error: 'Missing code' });
+
+    if (usedCodes.has(code)) {
+      const frontendBase = env.FRONTEND_URL.replace(/\/+$/, '');
+      return res.redirect(`${frontendBase}/profil/oauth`);
+    }
+    usedCodes.add(code);
+    setTimeout(() => usedCodes.delete(code), 5 * 60 * 1000);
 
     const tokenRes = await fetch('https://api.intra.42.fr/oauth/token', {
       method: 'POST',
@@ -129,11 +138,15 @@ export const oauth42Callback = async (req: Request, res: Response) => {
       create: { email, username, avatarUrl }
     });
 
+    console.log('[OAuth42] User authenticated:', user.id);
+
     const token = signToken(user.id);
-    const redirectUrl = `${env.FRONTEND_URL}/profil/oauth?token=${encodeURIComponent(token)}`;
+    const frontendBase = env.FRONTEND_URL.replace(/\/+$/, '');
+    const redirectUrl = `${frontendBase}/profil/oauth?token=${encodeURIComponent(token)}`;
 
     return res.redirect(redirectUrl);
   } catch (err) {
+    console.error('[OAuth42] Error:', err);
     return res.status(500).json({ error: 'OAuth failed' });
   }
 };
