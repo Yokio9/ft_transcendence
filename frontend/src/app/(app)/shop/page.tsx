@@ -1,15 +1,18 @@
 'use client'
 import { useTheme } from "@/src/context/ThemeContext";
+import { useAudio } from "@/src/context/AudioContext";
 import { useRouter } from "next/navigation";
 import VideoBackground from "@/src/components/VideoBackground";
 
 export default function Shop () {
 	const { theme, setTheme } = useTheme();
+	const { playMusic } = useAudio();
 	const router = useRouter();
 
 	const handleThemeClick = (themeName: string) => {
 		setTheme(themeName as any);
-		router.push('/');
+		playMusic('home', themeName);
+		router.push('/gameMode');
 	};
 
 	const themes = [

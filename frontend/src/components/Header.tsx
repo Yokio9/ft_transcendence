@@ -12,7 +12,7 @@ export default function Header() {
 		playButton = <Link href={'/gameMode'}>Jouer</Link>
 	return (
 		<div className="flex justify-between items-center  text-xl h-20 px-5">
-		<Link href={"/"}>
+		<Link href={"/gameMode"}>
 		<Image
 					src="/shared/icons/logo_2.png"
 					alt="logo"
