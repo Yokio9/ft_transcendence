@@ -81,7 +81,8 @@ model Tournament {
   id          String           @id @default(uuid())
   name        String
   status      TournamentStatus @default(REGISTRATION)
-  maxPlayers  Int              @default(8)
+  winnerId    String?
+  maxPlayers  Int              @default(4)
   createdById String
   createdAt   DateTime         @default(now())
 
