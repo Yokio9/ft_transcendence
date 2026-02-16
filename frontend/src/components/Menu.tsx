@@ -11,7 +11,7 @@ import {
 	LogOutIcon,
 	SettingsIcon,
 	UserIcon,
-	ShoppingCart,
+	Globe,
 	Gamepad2,
 	Trophy
 } from "lucide-react"
@@ -51,9 +51,9 @@ export default function Menu() {
 					</Link>
 				</DropdownMenuItem>
 				<DropdownMenuItem asChild>
-					<Link href="/shop">
-						<ShoppingCart />
-						Boutique
+					<Link href="/worlds">
+						<Globe />
+						Worlds
 					</Link>
 				</DropdownMenuItem>
 				<DropdownMenuItem asChild>

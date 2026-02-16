@@ -14,7 +14,7 @@ export default function Input({
 	return (
 		<div>
 			<div className="flex items-center justify-between">
-				<label htmlFor={props.id} className={`block text-sm/6 font-bold ${isDark ? "text-gray-100" : "text-gray-800"}`}>
+				<label htmlFor={props.id} className={`block text-base font-extrabold ${isDark ? "text-gray-100" : "text-gray-900 drop-shadow-[0_0_3px_rgba(255,255,255,0.8)]"}`}>
 					{label}
 				</label>
 				{passwordForgotten && (

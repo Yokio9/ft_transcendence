@@ -36,7 +36,7 @@ export default function SignIn() {
 					<div>
 						<button
 							type="submit"
-							className="flex w-full justify-center rounded-md bg-indigo-500 px-3 py-1.5 text-sm/6 font-semibold text-white hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 hover:cursor-pointer transition-colors duration-200"
+							className="flex w-full justify-center border-2 border-gray-200 bg-white rounded-xl text-xl py-4 px-10 shadow-lg cursor-pointer outline-yellow-200 hover:outline-2 transition-all duration-200"
 						>
 							Se connecter
 						</button>
@@ -54,9 +54,8 @@ export default function SignIn() {
 					</div>
 
 					<a
-						type="button"
 						href="http://localhost:3001/auth/42"
-						className="my-5 mx-auto flex justify-center rounded-md bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-500 hover:cursor-pointer transition-colors duration-200"
+						className="mt-5 flex w-full justify-center border-2 border-gray-200 bg-white rounded-xl text-xl py-4 px-10 shadow-lg cursor-pointer outline-yellow-200 hover:outline-2 transition-all duration-200"
 					>
 						Se connecter via l&#39;Intra 42
 					</a>
