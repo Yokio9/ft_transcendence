@@ -30,27 +30,27 @@ export default function Menu() {
         router.push("/");
     };
 
-	if (!user) return null;
+	//if (!user) return null;
 
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
 				<Button variant="ghost" size="icon" className="rounded-full hover:cursor-pointer">
 					<Avatar>
-						<AvatarImage src={user.avatarUrl || `/${theme}/profil/icons/avatar_1.png`} alt="shadcn" />
+						<AvatarImage src={user?.avatarUrl || `/${theme}/profil/icons/avatar_1.png`} alt="shadcn" />
 						<AvatarFallback>Menu</AvatarFallback>
 					</Avatar>
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent>
 				<DropdownMenuItem asChild>
-					<Link href={`/profil/${user.username}`}>
+					<Link href={user ? `/profil/${user.username}` : "#"}>
 						<UserIcon />
 						Profil
 					</Link>
 				</DropdownMenuItem>
 				<DropdownMenuItem asChild>
-					<Link href={`/profil/${user.username}/history`}>
+					<Link href={user ? `/profil/${user.username}/history` : "#"}>
 						<Gamepad2 />
 						Historique
 					</Link>
