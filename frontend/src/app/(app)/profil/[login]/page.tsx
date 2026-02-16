@@ -23,6 +23,7 @@ import {
 export default function Profil () {
 	const { theme } = useTheme();
 	const [activeTab, setActiveTab] = React.useState("Friends");
+	const [searchValue, setSearchValue] = React.useState("");
 	const data = [
 		{
 			label: "Amis",
@@ -92,12 +93,17 @@ export default function Profil () {
 				flex flex-col">
 					<div className="p-2">
 						<InputGroup>
-							<InputGroupInput placeholder="Card number" />
+							<InputGroupInput
+								onChange={(e) => {setSearchValue(e.target.value)}}
+								value={searchValue}
+								placeholder="Écrivez un login" />
 							<InputGroupAddon>
 								<Search />
 							</InputGroupAddon>
 							<InputGroupAddon align="inline-end">
-								<CircleX />
+								<CircleX
+									className="hover:cursor-pointer"
+									onClick={() => {setSearchValue("")}} />
 							</InputGroupAddon>
 						</InputGroup>
 					</div>
