@@ -12,7 +12,7 @@ import DayScore from "./DayScore";
 // Ceci est hardcodé et fait office d'exemple
 // Il faudra faire afficher l'historique des match dans un loop comme .map ou autre
 // Il faudra également envoyer les vraies valeures à LifetimeScore et DayScore
-export function Overview() {
+export function Overview({ userId }: { userId: string }) {
 	const [activeTab, setActiveTab] = React.useState("online");
 	const data = [
 		{
@@ -20,7 +20,7 @@ export function Overview() {
 			value: "online",
 			content: (
 				<div className="text-white border rounded-lg overflow-y-auto h-[55vh] [@media(width<=500px)]:w-[50vh]">
-					<LifetimeScore />
+					<LifetimeScore userId={userId} />
 					<DayScore />
 					<DayScore />
 				</div>
@@ -31,7 +31,7 @@ export function Overview() {
 			value: "tournament",
 			content: (
 				<div className="text-white border rounded-lg overflow-y-auto h-[55vh] my-0 [@media(width<=500px)]:w-[50vh]">
-					<LifetimeScore />
+					<LifetimeScore userId={userId}/>
 					<DayScore />
 				</div>
 			)
