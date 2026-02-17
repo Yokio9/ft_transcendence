@@ -41,7 +41,7 @@ export const getUserStats = async (req: Request, res: Response) => {
       losses,
       total: totalGames,
       winrate: winrate.toFixed(2),
-	  winStreak: user?.winStreak ?? 0
+	  winstreak: user?.winStreak ?? 0
     });
   } catch (err) {
     console.log('error getting stats', err);
