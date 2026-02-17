@@ -54,7 +54,7 @@ export default function SignIn() {
 					</div>
 
 					<a
-						href="http://localhost:3001/auth/42"
+						href="/auth/42"
 						className="mt-5 flex w-full justify-center border-2 border-gray-200 bg-white rounded-xl text-xl py-4 px-10 shadow-lg cursor-pointer outline-yellow-200 hover:outline-2 transition-all duration-200"
 					>
 						Se connecter via l&#39;Intra 42
