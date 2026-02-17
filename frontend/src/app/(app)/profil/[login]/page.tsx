@@ -12,13 +12,21 @@ import {
 	Tab,
 	TabPanel,
 } from "@material-tailwind/react";
-import { Search } from "lucide-react";
+import { Search, CircleX } from "lucide-react";
+import FriendInfo from "@/src/components/FriendInfo";
+import FriendRequest from "@/src/components/FriendRequest";
+import {
+	InputGroup,
+	InputGroupAddon,
+	InputGroupInput
+} from "@/components/ui/input-group";
 
 export default function Profil () {
 	const { theme } = useTheme();
 	const { user, loading } = useAuth();
 	const { getFriends, getPending, sendRequest, accept, reject } = useFriends();
 	const [activeTab, setActiveTab] = React.useState("Friends");
+	const [searchValue, setSearchValue] = React.useState("");
     const [friends, setFriends] = useState<any[]>([]);
     const [pending, setPending] = useState<any[]>([]);
     const [searchLogin, setSearchLogin] = useState("");
@@ -58,6 +66,40 @@ export default function Profil () {
 			label: "Amis",
 			value: "Friends",
 			content: (
+				<div className="overflow-y-auto h-[30vh]
+				[@media(width<=500px)]:w-[50vh]
+				flex flex-col">
+					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
+						name="Stax"
+						wins={30}
+						losses={12}
+						link="#"
+						action="remove"/>
+					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
+						name="Buzz"
+						wins={30}
+						losses={12}
+						link="#"
+						action="remove"/>
+					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
+						name="Izu"
+						wins={30}
+						losses={12}
+						link="#"
+						action="remove"/>
+					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
+						name="Meteor"
+						wins={30}
+						losses={12}
+						link="#"
+						action="remove"/>
+					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
+						name="Munchkin"
+						wins={30}
+						losses={12}
+						link="#"
+						action="remove"/>
+				</div>
                 <div className="overflow-y-auto h-[30vh]">
                     {friends.length === 0 ? (
                         <p>Aucun ami pour le moment</p>
@@ -73,8 +115,22 @@ export default function Profil () {
 		},
 		{
 			label: "Requêtes",
-			value: "Request",
+			value: "Requests",
 			content: (
+				<div className="overflow-y-auto h-[30vh]
+				[@media(width<=500px)]:w-[50vh]
+				flex flex-col">
+					<FriendRequest avatar={`/${theme}/profil/icons/avatar_1.png`}
+						name="Crashies"
+						wins={30}
+						losses={12}
+						link="#" />
+					<FriendRequest avatar={`/${theme}/profil/icons/avatar_1.png`}
+						name="Boaster"
+						wins={30}
+						losses={12}
+						link="#" />
+				</div>
                 <div className="overflow-y-auto h-[30vh]">
                     {pending.length === 0 ? (
                         <p>Pas de requêtes d&apos;amitié</p>
@@ -94,22 +150,57 @@ export default function Profil () {
 		},
 		{
 			label: <Search className="h-8" />,
-			value: "Requests",
+			value: "Search",
 			content: (
-                <div className="overflow-y-auto h-[30vh]">
-                    <div className="flex gap-2">
-                        <input
-                            type="text"
-                            value={searchLogin}
-                            onChange={(e) => setSearchLogin(e.target.value)}
-                            placeholder="Login d'un ami"
-                            className="border rounded px-2 py-1 flex-1"
-                        />
-                        <button onClick={handleSendRequest} className="bg-blue-500 text-white px-3 py-1 rounded">
-                            Ajouter
-                        </button>
-                    </div>
-                </div>
+				<div className="overflow-y-auto h-[30vh] [@media(width<=500px)]:w-[50vh]
+				flex flex-col">
+					<div className="p-2">
+						<InputGroup>
+							<InputGroupInput
+								onChange={(e) => {setSearchValue(e.target.value)}}
+								value={searchValue}
+								placeholder="Écrivez un login" />
+							<InputGroupAddon>
+								<Search />
+							</InputGroupAddon>
+							<InputGroupAddon align="inline-end">
+								<CircleX
+									className="hover:cursor-pointer"
+									onClick={() => {setSearchValue("")}} />
+							</InputGroupAddon>
+						</InputGroup>
+					</div>
+					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
+						name="Valyn"
+						wins={30}
+						losses={12}
+						link="#"
+						action="add"/>
+					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
+						name="Leaf"
+						wins={30}
+						losses={12}
+						link="#"
+						action="add"/>
+					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
+						name="Jawgemo"
+						wins={30}
+						losses={12}
+						link="#"
+						action="add"/>
+					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
+						name="Trent"
+						wins={30}
+						losses={12}
+						link="#"
+						action="add"/>
+					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
+						name="Babybay"
+						wins={30}
+						losses={12}
+						link="#"
+						action="add"/>
+				</div>
 			)
 		},
 	];
@@ -120,7 +211,7 @@ export default function Profil () {
 	return (
 		<div className="h-full min-h-[50vh] m-5 w-[80vh] flex flex-col border border-black rounded-4xl p-5 gap-2">
 			<VideoBackground src={`/${theme}/profil/videos/background.mp4`}/>
-			<div className="border rounded-full border-black overflow-hidden flex justify-center items-start aspect-square w-32 shrink self-center">
+			<div className="border rounded-full border-black overflow-hidden flex justify-center items-center aspect-square w-32 shrink self-center">
 				<Image
 				src={user.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
 				alt="Profil"
@@ -138,9 +229,11 @@ export default function Profil () {
 			</div>
 			<p>Membre depuis {new Date(user.createdAt).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</p>
 			<div className="border border-gray-500 my-5" />
-			<Tabs value={activeTab}>
+			<Tabs value={activeTab} className="border border-black
+			rounded-lg">
 				<TabsHeader
-					className="rounded-none border-b border-blue-gray-50 bg-transparent p-0 mb-5"
+					className="rounded-none border-b border-blue-gray-50
+					bg-transparent p-0"
 					indicatorProps={{
 						className:
 							"bg-transparent border-b-2 border-gray-900 shadow-none rounded-none",
@@ -152,7 +245,9 @@ export default function Profil () {
 							key={value}
 							value={value}
 							onClick={() => setActiveTab(value)}
-							className={activeTab === value ? "text-gray-900 text-2xl" : " text-2xl"}
+							className={`text-2xl py-3 ${
+								activeTab !== value ? "text-gray-500" : ""
+							}`}
 							placeholder={undefined}
 						>
 							{label}
@@ -171,6 +266,3 @@ export default function Profil () {
 		</div>
 	)
 }
-
-
-// amis | Demande d'amitié | Ajouter des amis

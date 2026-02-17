@@ -44,7 +44,7 @@ export default function Settings() {
 	return (
 		<div className="flex flex-col bg-gray-900 m-5 w-[80vh] border border-black rounded-4xl p-5 md:p-12 gap-2">
 			<VideoBackground src={`/${theme}/profil/videos/background.mp4`} />
-			<div className="border rounded-full bg-white overflow-hidden flex justify-center items-start aspect-square w-32 shrink self-center">
+			<div className="border rounded-full bg-white overflow-hidden flex justify-center items-center aspect-square w-32 shrink self-center">
 				<Image
 				src={user.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
 				alt="Profil"
