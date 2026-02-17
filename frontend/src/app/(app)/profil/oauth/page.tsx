@@ -1,8 +1,8 @@
 'use client'
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
-export default function OAuthCallback() {
+function OAuthCallbackContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
 
@@ -11,7 +11,6 @@ export default function OAuthCallback() {
         
         if (token) {
             localStorage.setItem('token', token);
-            
             router.push('/profil/user');
         } else {
             console.error('No token received from OAuth');
@@ -23,5 +22,13 @@ export default function OAuthCallback() {
         <div className="flex min-h-screen items-center justify-center">
             <p>Connexion en cours...</p>
         </div>
+    );
+}
+
+export default function OAuthCallback() {
+    return (
+        <Suspense fallback={<p>Chargement...</p>}>
+            <OAuthCallbackContent />
+        </Suspense>
     );
 }

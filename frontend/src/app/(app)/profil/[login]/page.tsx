@@ -1,9 +1,10 @@
 'use client'
 import { useTheme } from "@/src/context/ThemeContext";
+import { useAuth } from "@/src/hooks";
+import { useFriends } from "@/src/hooks";
 import Image from "next/image"
 import VideoBackground from "@/src/components/VideoBackground";
-import { mockUser } from "@/mockData/mockUser";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
 	Tabs,
 	TabsHeader,
@@ -11,7 +12,7 @@ import {
 	Tab,
 	TabPanel,
 } from "@material-tailwind/react";
-import { Search, CircleX } from "lucide-react";
+import { Search, CircleX, UserPlus } from "lucide-react";
 import FriendInfo from "@/src/components/FriendInfo";
 import FriendRequest from "@/src/components/FriendRequest";
 import {
@@ -22,46 +23,64 @@ import {
 
 export default function Profil () {
 	const { theme } = useTheme();
+	const { user, loading } = useAuth();
+	const { getFriends, getPending, sendRequest, accept, reject } = useFriends();
+
 	const [activeTab, setActiveTab] = React.useState("Friends");
 	const [searchValue, setSearchValue] = React.useState("");
+    const [friends, setFriends] = useState<any[]>([]);
+    const [pending, setPending] = useState<any[]>([]);
+
+    useEffect(() => {
+        if (user) {
+            getFriends().then(setFriends).catch(console.error);
+            getPending().then(setPending).catch(console.error);
+        }
+    }, [user]);
+
+    const handleSendRequest = async () => {
+        if (!searchValue.trim()) return;
+        try {
+            await sendRequest(searchValue.trim());
+            setSearchValue("");
+            alert("Demande envoyée !");
+        } catch (err: any) {
+            alert(err.message || "Erreur");
+        }
+    };
+
+    const handleAccept = async (id: string) => {
+        await accept(id);
+        getFriends().then(setFriends);
+        getPending().then(setPending);
+    };
+
+    const handleReject = async (id: string) => {
+        await reject(id);
+        getPending().then(setPending);
+    };
+
 	const data = [
 		{
 			label: "Amis",
 			value: "Friends",
 			content: (
-				<div className="overflow-y-auto h-[30vh]
-				[@media(width<=500px)]:w-[50vh]
-				flex flex-col">
-					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
-						name="Stax"
-						wins={30}
-						losses={12}
-						link="#"
-						action="remove"/>
-					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
-						name="Buzz"
-						wins={30}
-						losses={12}
-						link="#"
-						action="remove"/>
-					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
-						name="Izu"
-						wins={30}
-						losses={12}
-						link="#"
-						action="remove"/>
-					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
-						name="Meteor"
-						wins={30}
-						losses={12}
-						link="#"
-						action="remove"/>
-					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
-						name="Munchkin"
-						wins={30}
-						losses={12}
-						link="#"
-						action="remove"/>
+				<div className="overflow-y-auto h-[30vh] [@media(width<=500px)]:w-[50vh] flex flex-col">
+					{friends.length === 0 ? (
+						<p>Aucun ami pour le moment</p>
+					) : (
+						friends.map((friend) => (
+							<FriendInfo
+								key={friend.id}
+								avatar={friend.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
+								name={friend.username}
+								wins={friend.wins ?? 0}
+								losses={friend.losses ?? 0}
+								link={"#"}
+								action="remove"
+							/>
+						))
+					)}
 				</div>
 			)
 		},
@@ -69,19 +88,23 @@ export default function Profil () {
 			label: "Requêtes",
 			value: "Requests",
 			content: (
-				<div className="overflow-y-auto h-[30vh]
-				[@media(width<=500px)]:w-[50vh]
-				flex flex-col">
-					<FriendRequest avatar={`/${theme}/profil/icons/avatar_1.png`}
-						name="Crashies"
-						wins={30}
-						losses={12}
-						link="#" />
-					<FriendRequest avatar={`/${theme}/profil/icons/avatar_1.png`}
-						name="Boaster"
-						wins={30}
-						losses={12}
-						link="#" />
+				<div className="overflow-y-auto h-[30vh] [@media(width<=500px)]:w-[50vh] flex flex-col">
+					{pending.length === 0 ? (
+						<p>Pas de requêtes d&apos;amitié</p>
+					) : (
+						pending.map((req) => (
+							<FriendRequest
+								key={req.id}
+								avatar={req.user?.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
+								name={req.user?.username || req.userId}
+								wins={req.user?.wins ?? 0}
+								losses={req.user?.losses ?? 0}
+								link={"#"}
+								onAccept={() => handleAccept(req.id)}
+								onReject={() => handleReject(req.id)}
+							/>
+						))
+					)}
 				</div>
 			)
 		},
@@ -101,46 +124,19 @@ export default function Profil () {
 								<Search />
 							</InputGroupAddon>
 							<InputGroupAddon align="inline-end">
-								<CircleX
+								<UserPlus
 									className="hover:cursor-pointer"
-									onClick={() => {setSearchValue("")}} />
+									onClick={handleSendRequest} />
 							</InputGroupAddon>
 						</InputGroup>
 					</div>
-					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
-						name="Valyn"
-						wins={30}
-						losses={12}
-						link="#"
-						action="add"/>
-					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
-						name="Leaf"
-						wins={30}
-						losses={12}
-						link="#"
-						action="add"/>
-					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
-						name="Jawgemo"
-						wins={30}
-						losses={12}
-						link="#"
-						action="add"/>
-					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
-						name="Trent"
-						wins={30}
-						losses={12}
-						link="#"
-						action="add"/>
-					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
-						name="Babybay"
-						wins={30}
-						losses={12}
-						link="#"
-						action="add"/>
 				</div>
 			)
 		},
 	];
+
+	if (loading) return <p>Chargement...</p>;
+    if (!user) return <p>Non connecté</p>;
 
 	return (
 		<div className="h-full min-h-[50vh] m-5 w-[80vh] flex flex-col border border-white/20 rounded-4xl p-5 md:p-8 gap-2 bg-cover bg-center shadow-[0_4px_30px_rgba(0,0,0,0.3)]"
@@ -148,21 +144,23 @@ export default function Profil () {
 			<VideoBackground src={`/${theme}/profil/videos/background.mp4`}/>
 			<div className="border-2 border-gray-200 rounded-full bg-white overflow-hidden flex justify-center items-center aspect-square w-32 shrink self-center shadow-lg">
 				<Image
-				src={`/${theme}/profil/icons/avatar_1.png`}
+				src={user.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
 				alt="Profil"
 				width={100}
-				height={60}
+				height={100}
+				style={{ height: "auto" }}
 				/>
 			</div>
-			<div className="flex justify-between items-start text-gray-900 drop-shadow-[0_0_3px_rgba(255,255,255,0.8)]">
-				<p className="text-2xl font-extrabold">{mockUser.login}</p>
-				<span className="bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow">
-					En ligne
-				</span>
+			<div className="flex justify-between font-semibold">
+				<p>{user.username}</p>
+				<div className="flex gap-2">
+					<p>Status</p>
+					<p className="text-green-600">En ligne</p>
+				</div>
 			</div>
-			<p className="text-gray-700 font-semibold drop-shadow-[0_0_3px_rgba(255,255,255,0.8)]">Membre depuis {mockUser.signUpDate}</p>
-			<div className="border border-gray-400 my-5" />
-			<Tabs value={activeTab} className="border border-gray-300 bg-white/60 backdrop-blur-sm
+			<p>Membre depuis {new Date(user.createdAt).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</p>
+			<div className="border border-gray-500 my-5" />
+			<Tabs value={activeTab} className="border border-black
 			rounded-lg">
 				<TabsHeader
 					className="rounded-none border-b border-gray-300

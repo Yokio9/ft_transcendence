@@ -13,7 +13,7 @@ type GameInfo = {
 
 export default function Spectate() {
   const { theme } = useTheme();
-	const { playSound } = useAudio();
+  const { playSound } = useAudio();
   const socket = useSocket();
   const router = useRouter();
 
