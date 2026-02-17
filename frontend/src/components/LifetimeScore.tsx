@@ -24,27 +24,27 @@ export default function LifetimeScore({ userId }: Props) {
   if (!stats) return <div>Chargement...</div>;
 
 	return (
-		<div className="flex justify-between gap-x-10 p-3 bg-neutral-500 flex-wrap">
+		<div className="flex justify-between gap-x-10 p-3 flex-wrap bg-white/60 backdrop-blur-md rounded-lg">
 		<div>
-			<p className="text-gray-300">Victoires</p>
-			<p>{stats.wins}V</p>
+			<p className="text-gray-500 text-sm font-semibold">Victoires</p>
+			<p className="font-bold text-gray-900">{stats.wins}V</p>
 		</div>
 		<div>
-			<p className="text-gray-300">Défaites</p>
-			<p>{stats.losses}D</p>
+			<p className="text-gray-500 text-sm font-semibold">Défaites</p>
+			<p className="font-bold text-gray-900">{stats.losses}D</p>
 		</div>
 		<div>
-			<p className="text-gray-300">Taux de victoire</p>
-			<p>{stats.winrate}%</p>
+			<p className="text-gray-500 text-sm font-semibold">Taux de victoire</p>
+			<p className="font-bold text-gray-900">{stats.winrate}%</p>
 		</div>
 		<div className="flex gap-x-10">
 			<div>
-			<p className="text-gray-300">Parties jouées</p>
-			<p>{stats.total}</p>
+			<p className="text-gray-500 text-sm font-semibold">Parties jouées</p>
+			<p className="font-bold text-gray-900">{stats.total}</p>
 			</div>
 			<div>
-			<p className="text-gray-300">Série</p>
-			<p>-</p> {/* TODO: winStreak*/}
+			<p className="text-gray-500 text-sm font-semibold">Série</p>
+			<p className="font-bold text-gray-900">-</p> {/* TODO: winStreak*/}
 			</div>
 		</div>
 		</div>

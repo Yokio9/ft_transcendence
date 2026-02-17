@@ -139,9 +139,10 @@ export default function Profil () {
     if (!user) return <p>Non connecté</p>;
 
 	return (
-		<div className="h-full min-h-[50vh] m-5 w-[80vh] flex flex-col border border-black rounded-4xl p-5 gap-2">
+		<div className="h-full min-h-[50vh] m-5 w-[80vh] flex flex-col border border-white/20 rounded-4xl p-5 md:p-8 gap-2 bg-cover bg-center shadow-[0_4px_30px_rgba(0,0,0,0.3)]"
+			style={{ backgroundImage: "url('/themes/profil/images/background_profil.jpg')" }}>
 			<VideoBackground src={`/${theme}/profil/videos/background.mp4`}/>
-			<div className="border rounded-full border-black overflow-hidden flex justify-center items-center aspect-square w-32 shrink self-center">
+			<div className="border-2 border-gray-200 rounded-full bg-white overflow-hidden flex justify-center items-center aspect-square w-32 shrink self-center shadow-lg">
 				<Image
 				src={user.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
 				alt="Profil"
@@ -162,8 +163,8 @@ export default function Profil () {
 			<Tabs value={activeTab} className="border border-black
 			rounded-lg">
 				<TabsHeader
-					className="rounded-none border-b border-blue-gray-50
-					bg-transparent p-0 mb-5"
+					className="rounded-none border-b border-gray-300
+					bg-transparent p-0"
 					indicatorProps={{
 						className:
 							"bg-transparent border-b-2 border-gray-900 shadow-none rounded-none",
@@ -176,7 +177,7 @@ export default function Profil () {
 							value={value}
 							onClick={() => setActiveTab(value)}
 							className={`text-2xl py-3 ${
-								activeTab !== value ? "text-gray-500" : ""
+								activeTab !== value ? "text-gray-400" : "text-gray-900 font-bold"
 							}`}
 							placeholder={undefined}
 						>

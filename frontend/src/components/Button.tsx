@@ -9,10 +9,12 @@ export default function Button({text, link} : {text:string, link:string}) {
 		text-3xl
 		py-6
 		px-10
+		w-72
+		text-center
 		shadow-lg
 		text-shadow
 		cursor-pointer
-		outline-indigo-400 hover:outline-2
+		outline-yellow-200 hover:outline-2
 		">
 			{text}
 		</Link>

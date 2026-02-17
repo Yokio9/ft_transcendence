@@ -13,7 +13,7 @@ export function getSocket(): Socket {
   if (!socket) {
     const url =
       process.env.NEXT_PUBLIC_SOCKET_URL ??
-      window.location.origin;
+      (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000');
 
     socket = io(url, {
       transports: ['websocket'],
