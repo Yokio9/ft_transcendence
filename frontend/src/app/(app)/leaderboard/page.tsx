@@ -8,11 +8,11 @@ export default function Leaderboard () {
 	const { theme } = useTheme();
 
 	return (
-		<div className="h-full min-h-[55vh] w-[80vh] flex flex-col border border-black rounded-4xl overflow-hidden">
+		<div className="h-full min-h-[55vh] w-[80vh] [@media(width<=500px)]:w-[55vh]
+		flex flex-col border border-black rounded-4xl overflow-hidden">
 			<VideoBackground src={`/${theme}/profil/videos/background.mp4`}/>
-				<div className="overflow-y-auto h-[55vh] [@media(width<=500px)]:w-[50vh]
-				flex flex-col">
-					<div className="flex text-center items-center w-full text-gray-600 py-2 text-lg">
+				<div className="overflow-y-auto h-[55vh] flex flex-col">
+					<div className="flex text-center items-center w-full text-gray-600 py-2 text-lg px-3">
 						<div className="flex-1">
 							Rank
 						</div>
