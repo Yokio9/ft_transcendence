@@ -22,7 +22,12 @@ export default function SignUp() {
             await register(email, username, password);
             router.push('/gameMode');
         } catch (err: any) {
-            setError(err.message || "Erreur lors de l'inscription");
+            const msg = err.message === "User already exists"
+                ? "Un compte avec cet email ou ce login existe déjà"
+                : err.message === "Registration failed"
+                ? "Erreur lors de l'inscription"
+                : err.message || "Erreur lors de l'inscription";
+            setError(msg);
         }
     };
 
@@ -63,7 +68,11 @@ export default function SignUp() {
 						variant="light"
 					/>
 
-					{error && <p className="text-red-500 text-sm">{error}</p>}
+					{error && (
+						<div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-xl text-center font-semibold">
+							{error}
+						</div>
+					)}
 
 					<div>
 						<button

@@ -21,7 +21,10 @@ export default function SignIn() {
             await login(email, password);
             router.push('/gameMode');
         } catch (err: any) {
-            setError(err.message || "Identifiants invalides");
+            const msg = err.message === "Invalid credentials"
+                ? "Email ou mot de passe incorrect"
+                : err.message || "Erreur de connexion";
+            setError(msg);
         }
     };
 
@@ -37,10 +40,10 @@ export default function SignIn() {
 
 			<div className="mt-10">
 				<form onSubmit={handleSubmit} className="space-y-6">
-					<Input
-						type="text"
-						label="Login"
-						name="login"
+				<Input
+					type="email"
+					label="Email"
+					name="email"
 						autoComplete="username"
 						placeholder="xniel"
 						variant="light"
@@ -55,7 +58,11 @@ export default function SignIn() {
 						variant="light"
 					/>
 
-					{error && <p className="text-red-500 text-sm">{error}</p>}
+					{error && (
+						<div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-xl text-center font-semibold">
+							{error}
+						</div>
+					)}
 
 					<div>
 						<button

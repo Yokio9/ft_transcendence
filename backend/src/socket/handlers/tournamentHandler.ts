@@ -15,15 +15,20 @@ export function setupTournamentHandlers(io: Server, socket: Socket) {
 
   socket.on('tournament:join', async () => {
     const userId = socket.data.userId || socket.id;
+    console.log(`[tournament] Player joined queue: ${userId} (socket: ${socket.id}), queue size: ${queue.length + 1}`);
     addToQueue({ userId, socketId: socket.id, socket });
     if (queue.length < 4) {
       socket.emit('tournament:waiting', { queueLength: queue.length });
       return;
     }
-    const tournament = await createTournament(queue.splice(0, 4));
-    if (!tournament) return;
-  
-    notifyDemiFinals(io, tournament);
+    console.log(`[tournament] 4 players! Creating tournament...`);
+    try {
+      const tournament = await createTournament(queue.splice(0, 4));
+      if (!tournament) return;
+      notifyDemiFinals(io, tournament);
+    } catch (err) {
+      console.error('[tournament] Error creating tournament:', err);
+    }
   });
 
   socket.on('tournament:make-move', ({ tournamentId, matchId, column }: { tournamentId: string; matchId: string; column: number }) => {

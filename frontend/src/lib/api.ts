@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://localhost/api';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
 
 const handleResponse = async (r: Response) => {
   const data = await r.json();

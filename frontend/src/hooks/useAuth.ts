@@ -20,10 +20,11 @@ export function useAuth() {
 
   const login = async (email: string, password: string) => {
     const res = await api.post('/auth/login', { email, password });
-    if (res.token) {
-      localStorage.setItem('token', res.token);
-      setUser(res.user);
+    if (res.error) {
+      throw new Error(res.error);
     }
+    localStorage.setItem('token', res.token);
+    setUser(res.user);
     return res;
   };
 
@@ -34,10 +35,11 @@ export function useAuth() {
 
   const register = async (email: string, username: string, password: string) => {
     const res = await api.post('/auth/register', { email, username, password });
-    if (res.token) {
-      localStorage.setItem('token', res.token);
-      setUser(res.user);
+    if (res.error) {
+      throw new Error(res.error);
     }
+    localStorage.setItem('token', res.token);
+    setUser(res.user);
     return res;
   };
 
