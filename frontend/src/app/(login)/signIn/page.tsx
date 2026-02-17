@@ -21,10 +21,7 @@ export default function SignIn() {
             await login(email, password);
             router.push('/gameMode');
         } catch (err: any) {
-            const msg = err.message === "Invalid credentials"
-                ? "Email ou mot de passe incorrect"
-                : err.message || "Erreur de connexion";
-            setError(msg);
+            setError(err.message || "Erreur de connexion");
         }
     };
 

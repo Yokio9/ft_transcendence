@@ -31,7 +31,7 @@ export const register = async (req: Request, res: Response) => {
     });
 
     if (existingUser) {
-      return res.status(400).json({ error: 'User already exists' });
+      return res.status(400).json({ error: 'Un compte avec cet email ou ce nom d\'utilisateur existe déjà' });
     }
 
     const hashedPassword = await hashPassword(password);
@@ -47,7 +47,7 @@ export const register = async (req: Request, res: Response) => {
       token,
     });
   } catch (error) {
-    res.status(500).json({ error: 'Registration failed' });
+    res.status(500).json({ error: 'Erreur lors de l\'inscription' });
   }
 };
 
@@ -58,13 +58,13 @@ export const login = async (req: Request, res: Response) => {
     const user = await prisma.user.findUnique({ where: { email } });
 
     if (!user || !user.password) {
-      return res.status(401).json({ error: 'Invalid credentials' });
+      return res.status(401).json({ error: 'Email ou mot de passe incorrect' });
     }
 
     const valid = await verifyPassword(password, user.password);
 
     if (!valid) {
-      return res.status(401).json({ error: 'Invalid credentials' });
+      return res.status(401).json({ error: 'Email ou mot de passe incorrect' });
     }
 
     const token = signToken(user.id);
@@ -74,7 +74,7 @@ export const login = async (req: Request, res: Response) => {
       token,
     });
   } catch (error) {
-    res.status(500).json({ error: 'Login failed' });
+    res.status(500).json({ error: 'Erreur de connexion' });
   }
 };
 
