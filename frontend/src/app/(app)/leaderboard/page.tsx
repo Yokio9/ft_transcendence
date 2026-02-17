@@ -12,7 +12,7 @@ export default function Leaderboard () {
 			<VideoBackground src={`/${theme}/profil/videos/background.mp4`}/>
 				<div className="overflow-y-auto h-[55vh] [@media(width<=500px)]:w-[50vh]
 				flex flex-col">
-					<div className="flex text-center items-center justify-around w-full text-gray-600 py-2 text-lg">
+					<div className="flex text-center items-center w-full text-gray-600 py-2 text-lg">
 						<div className="flex-1">
 							Rank
 						</div>
@@ -22,8 +22,11 @@ export default function Leaderboard () {
 						<div className="flex-1">
 							Name
 						</div>
-						<div className="flex-1">Games Won</div>
-						<div className="flex-1">Winrate</div>
+						<div className="flex-1">Victoires</div>
+						<div className="flex-1 max-w-full">
+						<div>Taux de</div>
+						<div>victoire</div>
+						</div>
 					</div>
 					<Leader avatar={`/${theme}/profil/icons/avatar_1.png`}
 						rank={1}
