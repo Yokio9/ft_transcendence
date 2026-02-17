@@ -4,8 +4,8 @@ type Stats = {
   wins: number;
   losses: number;
   total: number;
-  winrate: string;	// back renvoit winrate.toFixe(2)
-  //streak: number;		// pas fait dans le back
+  winrate: string;
+  winstreak: number;
 };
 
 type Props = {
@@ -44,7 +44,7 @@ export default function LifetimeScore({ userId }: Props) {
 			</div>
 			<div>
 			<p className="text-gray-500 text-sm font-semibold">Série</p>
-			<p className="font-bold text-gray-900">-</p> {/* TODO: winStreak*/}
+			<p className="font-bold text-gray-900">{stats.winstreak}</p>
 			</div>
 		</div>
 		</div>
