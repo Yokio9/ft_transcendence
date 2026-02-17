@@ -21,7 +21,7 @@ export default function History () {
 				<p>{user.email}</p>
 			</div>
 			<div className="">
-				<Overview />
+				<Overview userId={user.username} />
 			</div>
 		</div>
 	)

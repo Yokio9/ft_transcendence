@@ -24,6 +24,7 @@ export default function Ligne () {
 	const [win, setWin] = useState(0);
 	const [waiting, setWaiting] = useState(true);
 	const [gameId, setGameId] = useState<string | null>(null);
+	const [opponentId, setOpponentId] = useState<string | null>(null);
 
 
   useEffect(() => {
@@ -45,13 +46,16 @@ export default function Ligne () {
 	  window.location.href = '/gameMode';
 	});
 
-	socket.on('game:matched', (data: { playerNumber: number; gameId: string }) => {
+	socket.on('game:matched', (data: { playerNumber: number; gameId: string; player1Id: string; player2Id: string }) => {
 	  setPlayerNumber(data.playerNumber);
 	  setGameId(data.gameId);
 	  setCurrentPlayer(1);
 	  setWaiting(false);
 	  playSound('start');
 	  socket.emit('chat:join', data.gameId);
+
+	  const opponent = data.playerNumber === 1 ? data.player2Id : data.player1Id;
+  	  setOpponentId(opponent);
 	});
 
 	socket.on('game:move', (data: { board: number[][]; currentPlayer: number }) => {
@@ -128,7 +132,7 @@ export default function Ligne () {
 					gameId={gameId}
 					playerNumber={playerNumber}
 					/>
-					<ScoreModal />
+					<ScoreModal opponentId={opponentId}/>
 				</div>
 			</div>
 		</>
