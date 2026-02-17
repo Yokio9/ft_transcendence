@@ -1,4 +1,5 @@
 import { Server, Socket } from 'socket.io';
+import { prisma } from '../../lib/prisma';
 
 export const setupChatHandlers = (_io: Server, socket: Socket) => {
   socket.on('chat:join', (gameId: string) => {
@@ -6,10 +7,17 @@ export const setupChatHandlers = (_io: Server, socket: Socket) => {
     socket.join(`chat:${gameId}`);
   });
 
-  socket.on('chat:message', ({ gameId, message }: { gameId: string; message: string }) => {
+  socket.on('chat:message', async ({ gameId, message }: { gameId: string; message: string }) => {
     if (!gameId || !message) return;
+    let username = socket.data.username;
+    if (!username) {
+      const user = await prisma.user.findUnique({ where: { id: socket.data.userId }, select: { username: true } });
+      username = user?.username || socket.data.userId;
+      socket.data.username = username;
+    }
     socket.to(`chat:${gameId}`).emit('chat:message', {
       from: socket.data.userId,
+	  username,
       message
     });
   });
