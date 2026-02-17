@@ -9,10 +9,11 @@ export default function Leaderboard () {
 
 	return (
 		<div className="h-full min-h-[55vh] w-[80vh] [@media(width<=500px)]:w-[55vh]
-		flex flex-col border border-black rounded-4xl overflow-hidden">
+		flex flex-col border border-white/20 rounded-4xl overflow-hidden bg-cover bg-center shadow-[0_4px_30px_rgba(0,0,0,0.3)]"
+			style={{ backgroundImage: "url('/themes/profil/images/background_profil.jpg')" }}>
 			<VideoBackground src={`/${theme}/profil/videos/background.mp4`}/>
-				<div className="overflow-y-auto h-[55vh] flex flex-col">
-					<div className="flex text-center items-center w-full text-gray-600 py-2 text-lg px-3">
+				<div className="overflow-y-auto h-[55vh] flex flex-col gap-1 p-2">
+					<div className="flex text-center items-center w-full text-gray-700 font-bold py-2 text-lg px-3 drop-shadow-[0_0_3px_rgba(255,255,255,0.8)]">
 						<div className="flex-1">
 							Rank
 						</div>
