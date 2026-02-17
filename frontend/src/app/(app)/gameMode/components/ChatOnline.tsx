@@ -1,11 +1,13 @@
 'use client'
 
 import { useState, useRef, useEffect } from "react";
+import { useAuth } from "@/src/hooks";
 import { getSocket } from "../../../../lib/socket";
 
 type ChatMessage = {
 	id: string;
 	sender: string;
+	username?: string;
 	message: string;
 };
 
@@ -15,6 +17,8 @@ type ChatOnlineProps = {
 };
 
 export default function ChatOnline({ gameId, playerNumber }: ChatOnlineProps) {
+	const { user } = useAuth(); 
+
 	const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
 	const [isTyping, setIsTyping] = useState(false);
 	const [active, setActive] = useState(false);
@@ -33,8 +37,9 @@ export default function ChatOnline({ gameId, playerNumber }: ChatOnlineProps) {
 		if (!inputText.trim() || !gameId) return;
 
 		const newMessage: ChatMessage = {
-			id: `${playerNumber}-${Date.now()}`,
-			sender: playerNumber.toString(), // juste l'ID
+			id: `${user.id}-${Date.now()}`,
+			sender: user.id,
+			username: user.username,
 			message: inputText,
 		};
 
@@ -73,11 +78,11 @@ export default function ChatOnline({ gameId, playerNumber }: ChatOnlineProps) {
 
 		socket.emit('chat:join', gameId);
 
-		const handleIncoming = (data: { from: string; message: string }) => {
+		const handleIncoming = (data: { from: string; username?: string, message: string }) => {
 			setActive(true);
 			setChatMessages((prev) => [
 				...prev,
-				{ id: `${data.from}-${Date.now()}`, sender: data.from, message: data.message },
+				{ id: `${data.from}-${Date.now()}`, sender: data.from, username: data.username, message: data.message },
 			]);
 		};
 
@@ -107,7 +112,7 @@ export default function ChatOnline({ gameId, playerNumber }: ChatOnlineProps) {
 			<div className={`${messagesStyle} flex flex-1`} ref={messagesRef}>
 				{chatMessages.map((msg) => (
 					<div key={msg.id} className="break-all whitespace-pre-wrap flex px-2">
-						<div className="text-yellow-800">{`Joueur ${msg.sender}`}</div>
+						<div className="text-yellow-800">{msg.username}</div>
 						{`: ${msg.message}`}
 					</div>
 				))}

@@ -1,8 +1,30 @@
+'use client'
 import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
+import { useAuth } from "@/src/hooks"
 import Input from "@/src/components/Input"
-import { mockLogin } from "./action"
 
 export default function SignIn() {
+    const { login } = useAuth();
+    const router = useRouter();
+    const [error, setError] = useState("");
+
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        setError("");
+        const formData = new FormData(e.currentTarget);
+        const email = formData.get('email') as string;
+        const password = formData.get('password') as string;
+
+        try {
+            await login(email, password);
+            router.push('/gameMode');
+        } catch (err: any) {
+            setError(err.message || "Identifiants invalides");
+        }
+    };
+
 	return (
 		<div className="flex min-h-full flex-col justify-center px-8 md:px-20 py-12 rounded-2xl mx-auto
 			bg-cover bg-center border border-white/20 shadow-[0_4px_30px_rgba(0,0,0,0.3)]"
@@ -14,7 +36,7 @@ export default function SignIn() {
 			</div>
 
 			<div className="mt-10">
-				<form action={mockLogin} className="space-y-6">
+				<form onSubmit={handleSubmit} className="space-y-6">
 					<Input
 						type="text"
 						label="Login"
@@ -32,6 +54,8 @@ export default function SignIn() {
 						placeholder="********"
 						variant="light"
 					/>
+
+					{error && <p className="text-red-500 text-sm">{error}</p>}
 
 					<div>
 						<button
@@ -54,7 +78,8 @@ export default function SignIn() {
 					</div>
 
 					<a
-						href="http://localhost:3001/auth/42"
+						type="button"
+						href="http://localhost:8443/auth/42"
 						className="mt-5 flex w-full justify-center border-2 border-gray-200 bg-white rounded-xl text-xl py-4 px-10 shadow-lg cursor-pointer outline-yellow-200 hover:outline-2 transition-all duration-200"
 					>
 						Se connecter via l&#39;Intra 42

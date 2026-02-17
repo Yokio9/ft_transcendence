@@ -1,6 +1,7 @@
 import { Server, Socket } from 'socket.io';
 import { checkWinner } from './winLogic';
 import { createBoard, placePiece } from './onlineGame';
+import { prisma } from '../../lib/prisma';
 
 export interface Player {
   userId: string;
@@ -40,13 +41,52 @@ export function removeFromQueue(socketId: string): void {
   if (i !== -1) queue.splice(i, 1);
 }
 
-export function createTournament(players: Player[]): Tournament | null {
+export async function createTournament(players: Player[]): Promise<Tournament | null> {
   if (players.length < 4) return null;
 
   const id = 'tournament_' + Date.now();
 
+  await prisma.tournament.create({
+    data: {
+      id: id,
+      name: id,
+      status: 'IN_PROGRESS',
+      //winnerId: 0,
+      maxPlayers: 4,
+      createdById: players[0].userId
+    }
+  });
+
   const demi1: Match = createMatch(id + '_demi1', players[0], players[1]);
   const demi2: Match = createMatch(id + '_demi2', players[2], players[3]);
+
+  await prisma.tournamentMatch.create({
+    data: {
+      id: demi1.id,
+      tournamentId: id,
+      round: 1,
+      player1Id: demi1.p1.userId,
+      player2Id: demi1.p2.userId
+    }
+  });
+  await prisma.tournamentMatch.create({
+    data: {
+      id: demi2.id,
+      tournamentId: id,
+      round: 1,
+      player1Id: demi2.p1.userId,
+      player2Id: demi2.p2.userId
+    }
+  });
+
+  for (const player of players) {
+    await prisma.tournamentParticipant.create({
+      data: {
+        tournamentId: id,
+        userId: player.userId
+      }
+    });
+  }
 
   const tournament: Tournament = {
     id,
@@ -205,6 +245,12 @@ export function notifyTournamentFinished(
       winnerUserId,
     });
   });
+
+  prisma.tournament.update({
+    where: { id: tournament.id },
+    data: { status: 'COMPLETED', winnerId: winnerUserId }
+  });
+  
   const i = tournaments.findIndex((t) => t.id === tournament.id);
   if (i !== -1) tournaments.splice(i, 1);
 }
@@ -214,13 +260,13 @@ function switchTurn(match: Match): void {
     match.currentPlayer.userId === match.p1.userId ? match.p2 : match.p1;
 }
 
-export function makeMoveForTournament(
+export async function makeMoveForTournament(
   io: Server,
   tournamentId: string,
   matchId: string,
   userId: string,
   column: number
-): void {
+): Promise<void> {
   const tournament = findTournament(tournamentId);
   if (!tournament) return;
 
@@ -242,6 +288,12 @@ export function makeMoveForTournament(
 
     const isDemi = matchId === tournament.demi1.id || matchId === tournament.demi2.id;
     if (isDemi) {
+
+      prisma.tournamentMatch.update({
+        where: { id: match.id },
+        data: { winnerId: match.winner.userId }
+      });
+
       notifyDemiFinalEnd(io, match, winnerNum);
     } else {
       notifyMatchWinner(io, match, winnerNum);

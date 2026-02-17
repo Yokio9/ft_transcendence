@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog"
 import LifetimeScore from "@/src/components/LifetimeScore"
 
-export function ScoreModal() {
+export function ScoreModal({ opponentId }: { opponentId: string | null }) {
 	return (
 		<div>
 			<Dialog>
@@ -29,7 +29,7 @@ export function ScoreModal() {
 						</DialogDescription>
 					</DialogHeader>
 					<div className="text-white border rounded-lg overflow-y-auto max-h-130">
-						<LifetimeScore />
+						<LifetimeScore userId={opponentId ?? ""} />
 					</div>
 				</DialogContent>
 			</Dialog>
