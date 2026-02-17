@@ -45,7 +45,7 @@ export default function Menu() {
 					</Link>
 				</DropdownMenuItem>
 				<DropdownMenuItem asChild>
-					<Link href="#">
+					<Link href="/leaderboard">
 						<Trophy />
 						Classement
 					</Link>
