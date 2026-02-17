@@ -12,7 +12,7 @@ import {
 	Tab,
 	TabPanel,
 } from "@material-tailwind/react";
-import { Search, CircleX } from "lucide-react";
+import { Search, CircleX, UserPlus } from "lucide-react";
 import FriendInfo from "@/src/components/FriendInfo";
 import FriendRequest from "@/src/components/FriendRequest";
 import {
@@ -25,12 +25,11 @@ export default function Profil () {
 	const { theme } = useTheme();
 	const { user, loading } = useAuth();
 	const { getFriends, getPending, sendRequest, accept, reject } = useFriends();
+
 	const [activeTab, setActiveTab] = React.useState("Friends");
 	const [searchValue, setSearchValue] = React.useState("");
     const [friends, setFriends] = useState<any[]>([]);
     const [pending, setPending] = useState<any[]>([]);
-    const [searchLogin, setSearchLogin] = useState("");
-
 
     useEffect(() => {
         if (user) {
@@ -40,10 +39,10 @@ export default function Profil () {
     }, [user]);
 
     const handleSendRequest = async () => {
-        if (!searchLogin.trim()) return;
+        if (!searchValue.trim()) return;
         try {
-            await sendRequest(searchLogin.trim());
-            setSearchLogin("");
+            await sendRequest(searchValue.trim());
+            setSearchValue("");
             alert("Demande envoyée !");
         } catch (err: any) {
             alert(err.message || "Erreur");
@@ -66,86 +65,47 @@ export default function Profil () {
 			label: "Amis",
 			value: "Friends",
 			content: (
-				<div className="overflow-y-auto h-[30vh]
-				[@media(width<=500px)]:w-[50vh]
-				flex flex-col">
-					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
-						name="Stax"
-						wins={30}
-						losses={12}
-						link="#"
-						action="remove"/>
-					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
-						name="Buzz"
-						wins={30}
-						losses={12}
-						link="#"
-						action="remove"/>
-					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
-						name="Izu"
-						wins={30}
-						losses={12}
-						link="#"
-						action="remove"/>
-					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
-						name="Meteor"
-						wins={30}
-						losses={12}
-						link="#"
-						action="remove"/>
-					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
-						name="Munchkin"
-						wins={30}
-						losses={12}
-						link="#"
-						action="remove"/>
+				<div className="overflow-y-auto h-[30vh] [@media(width<=500px)]:w-[50vh] flex flex-col">
+					{friends.length === 0 ? (
+						<p>Aucun ami pour le moment</p>
+					) : (
+						friends.map((friend) => (
+							<FriendInfo
+								key={friend.id}
+								avatar={friend.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
+								name={friend.username}
+								wins={friend.wins ?? 0}
+								losses={friend.losses ?? 0}
+								link={"#"}
+								action="remove"
+							/>
+						))
+					)}
 				</div>
-                <div className="overflow-y-auto h-[30vh]">
-                    {friends.length === 0 ? (
-                        <p>Aucun ami pour le moment</p>
-                    ) : (
-                        friends.map((friend) => (
-                            <div key={friend.id} className="flex items-center gap-2 p-2">
-                                <span>{friend.username}</span>
-                            </div>
-                        ))
-                    )}
-                </div>
 			)
 		},
 		{
 			label: "Requêtes",
 			value: "Requests",
 			content: (
-				<div className="overflow-y-auto h-[30vh]
-				[@media(width<=500px)]:w-[50vh]
-				flex flex-col">
-					<FriendRequest avatar={`/${theme}/profil/icons/avatar_1.png`}
-						name="Crashies"
-						wins={30}
-						losses={12}
-						link="#" />
-					<FriendRequest avatar={`/${theme}/profil/icons/avatar_1.png`}
-						name="Boaster"
-						wins={30}
-						losses={12}
-						link="#" />
+				<div className="overflow-y-auto h-[30vh] [@media(width<=500px)]:w-[50vh] flex flex-col">
+					{pending.length === 0 ? (
+						<p>Pas de requêtes d&apos;amitié</p>
+					) : (
+						pending.map((req) => (
+							<FriendRequest
+								key={req.id}
+								avatar={req.user?.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
+								name={req.user?.username || req.userId}
+								wins={req.user?.wins ?? 0}
+								losses={req.user?.losses ?? 0}
+								link={"#"}
+								onAccept={() => handleAccept(req.id)}
+								onReject={() => handleReject(req.id)}
+							/>
+						))
+					)}
 				</div>
-                <div className="overflow-y-auto h-[30vh]">
-                    {pending.length === 0 ? (
-                        <p>Pas de requêtes d&apos;amitié</p>
-                    ) : (
-                        pending.map((req) => (
-                            <div key={req.id} className="flex items-center justify-between p-2">
-                                <span>{req.user?.username || req.userId}</span>
-                                <div className="flex gap-2">
-                                    <button onClick={() => handleAccept(req.id)} className="text-green-600">Accepter</button>
-                                    <button onClick={() => handleReject(req.id)} className="text-red-600">Refuser</button>
-                                </div>
-                            </div>
-                        ))
-                    )}
-                </div>
 			)
 		},
 		{
@@ -164,42 +124,12 @@ export default function Profil () {
 								<Search />
 							</InputGroupAddon>
 							<InputGroupAddon align="inline-end">
-								<CircleX
+								<UserPlus
 									className="hover:cursor-pointer"
-									onClick={() => {setSearchValue("")}} />
+									onClick={handleSendRequest} />
 							</InputGroupAddon>
 						</InputGroup>
 					</div>
-					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
-						name="Valyn"
-						wins={30}
-						losses={12}
-						link="#"
-						action="add"/>
-					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
-						name="Leaf"
-						wins={30}
-						losses={12}
-						link="#"
-						action="add"/>
-					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
-						name="Jawgemo"
-						wins={30}
-						losses={12}
-						link="#"
-						action="add"/>
-					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
-						name="Trent"
-						wins={30}
-						losses={12}
-						link="#"
-						action="add"/>
-					<FriendInfo avatar={`/${theme}/profil/icons/avatar_1.png`}
-						name="Babybay"
-						wins={30}
-						losses={12}
-						link="#"
-						action="add"/>
 				</div>
 			)
 		},
@@ -233,7 +163,7 @@ export default function Profil () {
 			rounded-lg">
 				<TabsHeader
 					className="rounded-none border-b border-blue-gray-50
-					bg-transparent p-0"
+					bg-transparent p-0 mb-5"
 					indicatorProps={{
 						className:
 							"bg-transparent border-b-2 border-gray-900 shadow-none rounded-none",
