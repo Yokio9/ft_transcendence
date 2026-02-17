@@ -1,7 +1,9 @@
-// src/app/(login)/layout.tsx
+import VideoBackground from "@/src/components/VideoBackground";
+
 export default function LoginLayout({ children }: { children: React.ReactNode }) {
 	return (
-		<div className="min-h-screen bg-gray-900 flex items-center justify-center">
+		<div className="min-h-screen flex items-center justify-center">
+			<VideoBackground src="/themes/home/videos/background.mp4" />
 			{children}
 		</div>
 	)

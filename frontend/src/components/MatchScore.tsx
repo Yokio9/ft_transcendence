@@ -24,31 +24,35 @@ export default function MatchScore({
 	return (
 		<div className="flex border rounded-lg overflow-x-hidden border-transparent">
 			<div className={`w-2 ${resultColor}`}></div>
-			<div className="flex flex-1 justify-between max-h-15 p-3 bg-neutral-700">
+			<div className="flex flex-1 justify-between items-center p-3 bg-white/60 backdrop-blur-md">
 				<Image
 						src={`/${theme}/profil/icons/${playerAvatar}`}
 						alt="Profil"
-						width={20}
-						height={20}
+						width={32}
+						height={32}
+						className="rounded-full object-cover w-8 h-8 shrink-0"
 				/>
 				<p className="self-center">{playerName}</p>
 				<Circle color={playerColor}
 					size="h-10 w-10
 					[@media(width<=500px)]:h-5
-					[@media(width<=500px)]:w-5">
+					[@media(width<=500px)]:w-5"
+					flat>
 				</Circle>
-				<p className="self-center">VS</p>
+				<p className="self-center font-bold text-gray-700">VS</p>
 				<Circle color={opponentColor}
 					size="h-10 w-10
 					[@media(width<=500px)]:h-5
-					[@media(width<=500px)]:w-5">
+					[@media(width<=500px)]:w-5"
+					flat>
 				</Circle>
 				<p className="self-center">{opponentName}</p>
 				<Image
 						src={`/${theme}/profil/icons/${opponentAvatar}`}
 						alt="Profil"
-						width={20}
-						height={20}
+						width={32}
+						height={32}
+						className="rounded-full object-cover w-8 h-8 shrink-0"
 				/>
 			</div>
 		</div>
