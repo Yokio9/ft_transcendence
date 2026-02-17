@@ -24,6 +24,7 @@ model User {
   oauthProvider String?
   oauthId       String?   @unique
   oauthLogin    String?
+  winStreak     Int       @default(0)
 
   sentRequests     Friendship[] @relation("UserFriends")
   receivedRequests Friendship[] @relation("FriendOf")

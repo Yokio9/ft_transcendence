@@ -4,6 +4,11 @@ import { prisma } from '../lib/prisma';
 export const getUserStats = async (req: Request, res: Response) => {
   try {
     const userId = req.params.userId;
+
+	const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { winStreak: true }
+    });
     
     const games = await prisma.game.findMany({
       where: {
@@ -35,7 +40,8 @@ export const getUserStats = async (req: Request, res: Response) => {
       wins,
       losses,
       total: totalGames,
-      winrate: winrate.toFixed(2)
+      winrate: winrate.toFixed(2),
+	  winStreak: user?.winStreak ?? 0
     });
   } catch (err) {
     console.log('error getting stats', err);
