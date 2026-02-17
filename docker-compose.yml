@@ -27,6 +27,14 @@ services:
     depends_on:
       - backend
 
+  adminer:
+    image: adminer
+    restart: unless-stopped
+    ports:
+      - "8888:8080"
+    depends_on:
+      - postgres
+
   nginx:
     build: ./nginx
     restart: unless-stopped
