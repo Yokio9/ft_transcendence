@@ -14,12 +14,12 @@ export default function SignIn() {
         e.preventDefault();
         setError("");
         const formData = new FormData(e.currentTarget);
-        const login = formData.get('login') as string;
+        const username = formData.get('username') as string;
         const email = formData.get('email') as string;
         const password = formData.get('password') as string;
 
         try {
-            await register(email, login, password);
+            await register(email, username, password);
             router.push('/gameMode');
         } catch (err: any) {
             setError(err.message || "Erreur lors de l'inscription");
@@ -37,7 +37,7 @@ export default function SignIn() {
 					<Input
 						type="text"
 						label="Login"
-						name="login"
+						name="username"
 						autoComplete="username"
 						placeholder="xniel"
 					/>
@@ -80,7 +80,7 @@ export default function SignIn() {
 
 					<a
 						type="button"
-						href="https://localhost/auth/42"
+						href="https://localhost:8443/auth/42"
 						className="my-5 mx-auto flex justify-center rounded-md bg-emerald-700 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-900 hover:cursor-pointer"
 					>
 						S&#39;inscrire via l&#39;intra 42
