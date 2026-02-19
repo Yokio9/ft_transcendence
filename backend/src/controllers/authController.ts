@@ -3,6 +3,7 @@ import { prisma } from '../lib/prisma';
 import { hashPassword, verifyPassword } from '../utils/hash';
 import { signToken } from '../utils/jwt';
 import { env } from '../config/env';
+import { AuthRequest } from '../middleware/auth';
 
 interface OAuth42TokenResponse {
   access_token?: string;
@@ -22,6 +23,12 @@ interface OAuth42UserResponse {
   };
 }
 
+const markUserPresence = async (userId: string, isOnline: boolean) =>
+  prisma.user.update({
+    where: { id: userId },
+    data: { isOnline, lastSeenAt: new Date() },
+  });
+
 export const register = async (req: Request, res: Response) => {
   try {
     const { email, username, password } = req.body;
@@ -37,7 +44,7 @@ export const register = async (req: Request, res: Response) => {
     const hashedPassword = await hashPassword(password);
 
     const user = await prisma.user.create({
-      data: { email, username, password: hashedPassword },
+      data: { email, username, password: hashedPassword, isOnline: true, lastSeenAt: new Date() },
     });
 
     const token = signToken(user.id);
@@ -67,6 +74,7 @@ export const login = async (req: Request, res: Response) => {
       return res.status(401).json({ error: 'Email ou mot de passe incorrect' });
     }
 
+    await markUserPresence(user.id, true);
     const token = signToken(user.id);
 
     res.json({
@@ -75,6 +83,15 @@ export const login = async (req: Request, res: Response) => {
     });
   } catch (error) {
     res.status(500).json({ error: 'Erreur de connexion' });
+  }
+};
+
+export const logout = async (req: AuthRequest, res: Response) => {
+  try {
+    await markUserPresence(req.user!.userId, false);
+    return res.json({ message: 'Logged out' });
+  } catch (error) {
+    return res.status(500).json({ error: 'Logout failed' });
   }
 };
 
@@ -134,8 +151,8 @@ export const oauth42Callback = async (req: Request, res: Response) => {
 
     const user = await prisma.user.upsert({
       where: { email },
-      update: { username, avatarUrl },
-      create: { email, username, avatarUrl }
+      update: { username, avatarUrl, isOnline: true, lastSeenAt: new Date() },
+      create: { email, username, avatarUrl, isOnline: true, lastSeenAt: new Date() }
     });
 
     console.log('[OAuth42] User authenticated:', user.id);
