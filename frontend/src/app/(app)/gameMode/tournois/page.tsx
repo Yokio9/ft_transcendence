@@ -257,8 +257,9 @@ export default function Tournois () {
             </DialogHeader>
             <p>Que voulez-vous faire maintenant ?</p>
             <DialogFooter>
-              <Button onClick={handleTournamentReplay} type="button">
-                Rejouer
+              {/*<Button onClick={handleTournamentReplay} type="button">}*/}
+			  <Button asChild>
+                <Link href="/gameMode/tournois">Rejouer</Link>
               </Button>
               <Button asChild>
                 <Link href="/gameMode">Changer de mode de jeu</Link>
