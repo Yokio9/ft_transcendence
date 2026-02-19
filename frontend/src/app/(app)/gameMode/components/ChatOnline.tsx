@@ -17,7 +17,7 @@ type ChatOnlineProps = {
 };
 
 export default function ChatOnline({ gameId, playerNumber }: ChatOnlineProps) {
-	const { user } = useAuth(); 
+	const { user } = useAuth();
 
 	const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
 	const [isTyping, setIsTyping] = useState(false);
@@ -111,10 +111,10 @@ export default function ChatOnline({ gameId, playerNumber }: ChatOnlineProps) {
 		<div className={chatStyle}>
 			<div className={`${messagesStyle} flex flex-1`} ref={messagesRef}>
 				{chatMessages.map((msg) => (
-					<div key={msg.id} className="break-all whitespace-pre-wrap flex px-2">
-						<div className="text-yellow-800">{msg.username}</div>
-						{`: ${msg.message}`}
-					</div>
+					<p key={msg.id} className="break-all px-2">
+						<span className="text-yellow-800">{msg.username}</span>
+						{` : ${msg.message}`}
+					</p>
 				))}
 				{isTyping && <div className="text-gray-600 italic px-2">Votre adversaire écrit...</div>}
 			</div>
