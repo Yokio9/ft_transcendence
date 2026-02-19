@@ -74,6 +74,11 @@ export function setupGameHandlers(io: Server, socket: Socket) {
     let rowPlaced = placePiece(game.board, column, playerNumber);
     if (rowPlaced === -1) return;
 
+	await prisma.game.update({
+		where: { id: game.id },
+		data: { boardState: game.board }
+	});
+
     const isWinner = checkWinner(game.board, column, rowPlaced, playerNumber);
 
     if (isWinner) {
@@ -111,11 +116,16 @@ export function setupGameHandlers(io: Server, socket: Socket) {
   });
 
 
-  socket.on("disconnect", () => {
+  socket.on("disconnect", async () => {
     removeFromQueue(socket.id);
 
     const game = findGameBySocket(socket.id);
     if (!game) return;
+
+	await prisma.game.update({
+		where: { id: game.id },
+		data: { status: 'FINISHED', finishedAt: new Date() }
+	});
 
     socket.to(game.id).emit("game:player_left");
     removeGame(game.id);
