@@ -1,14 +1,22 @@
 'use client'
+import { useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { usePathname } from "next/navigation";
 import { useTheme } from "@/src/context/ThemeContext";
+import { useAudio } from "@/src/context/AudioContext";
 import AudioControls from "./AudioControls"
 import Menu from "@/src/components/Menu"
 
 export default function Header() {
 	const pathname = usePathname();
 	const { theme } = useTheme();
+	const { playMusic } = useAudio();
+
+	useEffect(() => {
+		playMusic('home', theme);
+	}, [playMusic, theme]);
+
 	let playButton;
 	if (!pathname.includes('gameMode') && pathname !== '/')
 		playButton = <Link href={'/gameMode'}>Jouer</Link>
