@@ -78,7 +78,7 @@ export default function SpectatePage() {
           </p>
           <button
             onClick={handleBack}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+            className="border-2 border-gray-200 bg-white rounded-xl text-lg py-3 px-8 whitespace-nowrap text-center shadow-lg cursor-pointer outline-yellow-200 hover:outline-2"
           >
             Retour à la liste
           </button>
@@ -115,7 +115,7 @@ export default function SpectatePage() {
 
         <button
           onClick={handleBack}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+          className="border-2 border-gray-200 bg-white rounded-xl text-lg py-3 px-8 whitespace-nowrap text-center shadow-lg cursor-pointer outline-yellow-200 hover:outline-2"
         >
           Retour à la liste
         </button>
