@@ -139,61 +139,59 @@ export default function Profil () {
     if (!user) return <p>Non connecté</p>;
 
 	return (
-		<div className="h-full min-h-[50vh] m-5 w-[80vh] flex flex-col border border-white/20 rounded-4xl p-5 md:p-8 gap-2 bg-cover bg-center shadow-[0_4px_30px_rgba(0,0,0,0.3)]"
-			style={{ backgroundImage: "url('/themes/profil/images/background_profil.jpg')" }}>
+		<>
 			<VideoBackground src={`/${theme}/profil/videos/background.mp4`}/>
-			<div className="border-2 border-gray-200 rounded-full bg-white overflow-hidden flex justify-center items-center aspect-square w-32 shrink self-center shadow-lg">
-				<Image
-				src={user.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
-				alt="Profil"
-				width={100}
-				height={100}
-				style={{ height: "auto" }}
-				/>
-			</div>
-			<div className="flex justify-between font-semibold">
-				<p>{user.username}</p>
-				<div className="flex gap-2">
-					<p>Status</p>
-					<p className="text-green-600">En ligne</p>
+			<div className="h-full min-h-[50vh] m-5 w-full max-w-lg flex flex-col border border-white/20 rounded-3xl p-5 md:p-8 gap-2 backdrop-blur-md bg-black/40 shadow-[0_4px_30px_rgba(0,0,0,0.3)]">
+				<div className="relative border-2 border-white/30 rounded-full bg-white overflow-hidden aspect-square w-32 shrink-0 self-center shadow-lg">
+					<Image
+						src={user.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
+						alt="Profil"
+						fill
+						className="object-cover"
+					/>
 				</div>
+				<div className="flex justify-between font-semibold text-white">
+					<p>{user.username}</p>
+					<div className="flex gap-2">
+						<p>Status</p>
+						<p className="text-green-400">En ligne</p>
+					</div>
+				</div>
+				<p className="text-white/70">Membre depuis {new Date(user.createdAt).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</p>
+				<div className="border border-white/20 my-5" />
+				<Tabs value={activeTab} className="border border-white/20 rounded-lg">
+					<TabsHeader
+						className="rounded-none border-b border-white/20
+						bg-transparent p-0"
+						indicatorProps={{
+							className:
+								"bg-transparent border-b-2 border-white shadow-none rounded-none",
+						}}
+						placeholder={undefined}
+					>
+						{data.map(({ label, value }) => (
+							<Tab
+								key={value}
+								value={value}
+								onClick={() => setActiveTab(value)}
+								className={`text-2xl py-3 ${
+									activeTab !== value ? "text-white/40" : "text-white font-bold"
+								}`}
+								placeholder={undefined}
+							>
+								{label}
+							</Tab>
+						))}
+					</TabsHeader>
+					<TabsBody>
+						{data.map(({ value, content }) => (
+							<TabPanel key={value} value={value}>
+								{content}
+							</TabPanel>
+						))}
+					</TabsBody>
+				</Tabs>
 			</div>
-			<p>Membre depuis {new Date(user.createdAt).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</p>
-			<div className="border border-gray-500 my-5" />
-			<Tabs value={activeTab} className="border border-black
-			rounded-lg">
-				<TabsHeader
-					className="rounded-none border-b border-gray-300
-					bg-transparent p-0"
-					indicatorProps={{
-						className:
-							"bg-transparent border-b-2 border-gray-900 shadow-none rounded-none",
-					}}
-					placeholder={undefined}
-				>
-					{data.map(({ label, value }) => (
-						<Tab
-							key={value}
-							value={value}
-							onClick={() => setActiveTab(value)}
-							className={`text-2xl py-3 ${
-								activeTab !== value ? "text-gray-400" : "text-gray-900 font-bold"
-							}`}
-							placeholder={undefined}
-						>
-							{label}
-						</Tab>
-					))}
-				</TabsHeader>
-				<TabsBody
-				>
-					{data.map(({ value, content }) => (
-						<TabPanel key={value} value={value}>
-							{content}
-						</TabPanel>
-					))}
-				</TabsBody>
-			</Tabs>
-		</div>
+		</>
 	)
 }
