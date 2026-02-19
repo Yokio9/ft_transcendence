@@ -185,7 +185,7 @@ export default function Tournois () {
             alt="Tournois"
             width={800}
             height={600}
-            style={{ width: "auto", height: "auto" }}
+            className="w-[60vw] md:w-[40vw] lg:w-[30vw] h-auto"
           />
 					{waiting ? (
           	<p className="text-black text-2xl">
@@ -216,7 +216,7 @@ export default function Tournois () {
             alt="Tournois"
             width={800}
             height={600}
-            style={{ width: "auto", height: "auto" }}
+            className="w-[60vw] md:w-[40vw] lg:w-[30vw] h-auto"
           />
 					{waitingForFinal ? (
           	<>
