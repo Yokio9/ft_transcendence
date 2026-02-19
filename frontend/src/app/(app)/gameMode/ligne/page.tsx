@@ -105,13 +105,16 @@ export default function Ligne () {
 				<Image
 					src={`/${theme}/ligne/images/ligne.gif`}
 					alt="ligne"
-					width={400}
-					height={400}
+					width={800}
+					height={600}
+					className="w-[60vw] md:w-[40vw] lg:w-[30vw] h-auto"
 				/>
 
-				<p className="text-black text-2xl">
-					En attente d&apos;un adversaire...
-				</p>
+				<div className="backdrop-blur-md bg-white/10 border border-white/20 rounded-2xl px-8 py-5 text-center shadow-lg">
+					<p className="text-black text-2xl drop-shadow-md">
+						En attente d&apos;un adversaire...
+					</p>
+				</div>
 		  	</div>
 		</>
 	)}

@@ -1,7 +1,9 @@
 'use client'
+import { useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { useTheme } from "@/src/context/ThemeContext";
+import { useAudio } from "@/src/context/AudioContext";
 import AudioControls from "./AudioControls"
 import Menu from "@/src/components/Menu"
 
