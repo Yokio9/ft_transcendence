@@ -17,9 +17,6 @@ export default function Header() {
 		playMusic('home', theme);
 	}, [playMusic, theme]);
 
-	let playButton;
-	if (!pathname.includes('gameMode') && pathname !== '/')
-		playButton = <Link href={'/gameMode'}>Jouer</Link>
 	const isDark = theme === 'themes_2';
 	return (
 		<div className={`relative flex justify-between items-center text-xl h-20 px-5 ${isDark ? "text-white" : ""}`}>
@@ -40,8 +37,6 @@ export default function Header() {
 					priority
 				/>
 			</Link>
-
-			<div className="relative z-10">{playButton}</div>
 
 			<div className="relative z-10 flex items-center gap-4">
 				<AudioControls />

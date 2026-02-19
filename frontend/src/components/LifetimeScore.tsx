@@ -17,8 +17,15 @@ export default function LifetimeScore({ userId }: Props) {
 
   useEffect(() => {
     fetch(`/api/stats/${userId}`, { credentials: "include" })
-      .then(res => res.json())
-      .then(data => setStats(data));
+      .then(res => {
+        const text = res.text();
+        return text.then(t => {
+          try { return JSON.parse(t); }
+          catch { throw new Error("Le serveur a renvoyé une réponse invalide."); }
+        });
+      })
+      .then(data => setStats(data))
+      .catch(() => {});
   }, [userId]);
 
   if (!stats) return <div>Chargement...</div>;
