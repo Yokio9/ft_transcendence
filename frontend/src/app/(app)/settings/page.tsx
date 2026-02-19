@@ -37,15 +37,27 @@ export default function Settings() {
 		}
 	};
 
+	const isDark = theme !== 'themes';
+	const inputVariant = isDark ? "dark" : "light";
+
+	const cardClass = isDark
+		? "backdrop-blur-md bg-black/40 border border-white/20"
+		: "bg-cover bg-center border border-white/20";
+
 	const buttonStyle = hasChanges
-		? "bg-indigo-600 text-white shadow-lg cursor-pointer hover:bg-indigo-500"
-		: "bg-white/10 text-white/40 cursor-not-allowed";
+		? (isDark
+			? "bg-indigo-600 text-white shadow-lg cursor-pointer hover:bg-indigo-500"
+			: "border-2 border-gray-200 bg-white shadow-lg cursor-pointer outline-yellow-200 hover:outline-2")
+		: (isDark
+			? "bg-white/10 text-white/40 cursor-not-allowed"
+			: "border-2 border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed");
 
 	return (
 		<>
 			<VideoBackground src={`/${theme}/profil/videos/background.mp4`} />
-			<div className="flex flex-col m-5 w-full max-w-lg border border-white/20 rounded-3xl p-6 md:p-10 gap-2 backdrop-blur-md bg-black/40 shadow-[0_4px_30px_rgba(0,0,0,0.3)]">
-				<div className="relative border-2 border-white/30 rounded-full bg-white overflow-hidden aspect-square w-32 shrink-0 self-center shadow-lg">
+			<div className={`flex flex-col m-5 w-full max-w-lg rounded-3xl p-6 md:p-10 gap-2 shadow-[0_4px_30px_rgba(0,0,0,0.3)] ${cardClass}`}
+				style={!isDark ? { backgroundImage: "url('/themes/profil/images/background_profil.jpg')" } : undefined}>
+				<div className={`relative border-2 rounded-full bg-white overflow-hidden aspect-square w-32 shrink-0 self-center shadow-lg ${isDark ? "border-white/30" : "border-gray-200"}`}>
 					<Image
 						src={user.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
 						alt="Profil"
@@ -53,8 +65,12 @@ export default function Settings() {
 						className="object-cover"
 					/>
 				</div>
-				<div className="w-full pt-3">
-					<p className="text-center font-bold tracking-tight text-indigo-400 hover:text-indigo-300 cursor-pointer transition-colors">
+				<div className="w-full pt-3 flex justify-center">
+					<p className={`font-bold tracking-tight cursor-pointer transition-all ${
+						isDark
+							? "text-indigo-400 hover:text-indigo-300"
+							: "text-indigo-700 backdrop-blur-md bg-white/40 border border-white/40 rounded-xl px-5 py-2 shadow-sm hover:bg-white/60"
+					}`}>
 						Modifier mon avatar
 					</p>
 				</div>
@@ -65,6 +81,7 @@ export default function Settings() {
 							label="Login"
 							name="username"
 							value={username}
+							variant={inputVariant}
 							onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
 						/>
 						<Input
@@ -72,6 +89,7 @@ export default function Settings() {
 							label="Adresse email"
 							name="email"
 							value={user.email}
+							variant={inputVariant}
 							disabled
 						/>
 						{/* Database ne prends pas encore en charge les changements de pass, pas besoin pour OAuth, a voir prochaine reunion
@@ -89,7 +107,7 @@ export default function Settings() {
 						/>
 						*/}
 
-						{message && <p className="text-sm text-indigo-400">{message}</p>}
+						{message && <p className={`text-sm font-bold ${isDark ? "text-indigo-400" : "text-indigo-600"}`}>{message}</p>}
 
 						<div>
 							<button
@@ -101,9 +119,15 @@ export default function Settings() {
 							</button>
 						</div>
 					</form>
-					<p className="mt-5 text-red-500 font-bold cursor-pointer hover:text-red-400 transition-colors text-right">
-						Supprimer mon compte
-					</p>
+					<div className="mt-5 flex justify-end">
+						<p className={`font-bold cursor-pointer transition-all ${
+							isDark
+								? "text-red-500 hover:text-red-400"
+								: "text-red-600 backdrop-blur-md bg-white/40 border border-white/40 rounded-xl px-5 py-2 shadow-sm hover:bg-red-50/60"
+						}`}>
+							Supprimer mon compte
+						</p>
+					</div>
 				</div>
 			</div>
 		</>

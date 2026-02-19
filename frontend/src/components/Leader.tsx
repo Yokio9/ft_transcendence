@@ -7,7 +7,8 @@ export default function Leader({
 	name,
 	gamesWon,
 	winrate,
-	link
+	link,
+	variant = "light"
 }: {
 	rank: number
 	avatar: string
@@ -15,10 +16,15 @@ export default function Leader({
 	gamesWon: number
 	winrate: number
 	link: string
+	variant?: "dark" | "light"
 }) {
+	const isDark = variant === "dark";
 	return(
-		<Link href={link} className="py-1 px-3 rounded-xl
-		flex items-center justify-between w-full bg-white/50 backdrop-blur-sm hover:bg-white/70 transition-colors text-gray-900">
+		<Link href={link} className={`py-1 px-3 rounded-xl flex items-center justify-between w-full backdrop-blur-sm transition-colors ${
+			isDark
+				? "bg-white/10 hover:bg-white/20 text-white"
+				: "bg-white/50 hover:bg-white/70 text-gray-900"
+		}`}>
 			<div className="flex-1 text-center font-bold">
 				{rank}
 			</div>
