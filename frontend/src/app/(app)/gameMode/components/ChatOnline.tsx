@@ -113,7 +113,7 @@ export default function ChatOnline({ gameId, playerNumber }: ChatOnlineProps) {
 				{chatMessages.map((msg) => (
 					<p key={msg.id} className="break-all px-2">
 						<span className="text-yellow-800">{msg.username}</span>
-						{` : ${msg.message}`}
+						<span>{` : ${msg.message}`}</span>
 					</p>
 				))}
 				{isTyping && <div className="text-gray-600 italic px-2">Votre adversaire écrit...</div>}
