@@ -71,7 +71,7 @@ export default function ChatOnline({ gameId, playerNumber }: ChatOnlineProps) {
 	useEffect(() => {
 		const container = messagesRef.current;
 		if (container) container.scrollTop = container.scrollHeight;
-	}, [chatMessages]);
+	}, [chatMessages, isTyping]);
 
 	useEffect(() => {
 		if (!socket || !gameId) return;
