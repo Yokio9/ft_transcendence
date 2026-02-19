@@ -14,24 +14,31 @@ export default function Header() {
 		playButton = <Link href={'/gameMode'}>Jouer</Link>
 	const isDark = theme === 'themes_2';
 	return (
-		<div className={`flex justify-between items-center text-xl h-20 px-5 ${isDark ? "bg-white/20 backdrop-blur-sm text-white" : ""}`}>
-		<Link href={"/gameMode"}>
-		<Image
+		<div className={`relative flex justify-between items-center text-xl h-20 px-5 ${isDark ? "text-white" : ""}`}>
+			{isDark && (
+				<>
+					<div className="absolute left-0 top-0 h-full w-1/3 backdrop-blur-md bg-white/15 rounded-br-2xl"
+						style={{ maskImage: "linear-gradient(to right, black 60%, transparent 100%)", WebkitMaskImage: "linear-gradient(to right, black 60%, transparent 100%)" }} />
+					<div className="absolute right-0 top-0 h-full w-1/3 backdrop-blur-md bg-white/15 rounded-bl-2xl"
+						style={{ maskImage: "linear-gradient(to left, black 60%, transparent 100%)", WebkitMaskImage: "linear-gradient(to left, black 60%, transparent 100%)" }} />
+				</>
+			)}
+			<Link href={"/gameMode"} className="relative z-10">
+				<Image
 					src="/shared/icons/logo_2.png"
 					alt="logo"
 					width={80}
 					height={80}
 					priority
-			/>
-		</Link>
+				/>
+			</Link>
 
-			{playButton}
+			<div className="relative z-10">{playButton}</div>
 
-		<div className="flex items-center gap-4">
-			<AudioControls />
-			<Menu />
-		</div>
-
+			<div className="relative z-10 flex items-center gap-4">
+				<AudioControls />
+				<Menu />
+			</div>
 		</div>
 	)
 }
