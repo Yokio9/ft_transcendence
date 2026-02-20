@@ -16,6 +16,7 @@ export interface Match {
   board: number[][];
   currentPlayer: Player;
   winner?: Player;
+  finished?: boolean;
 }
 
 export interface Tournament {
@@ -26,6 +27,7 @@ export interface Tournament {
   final?: Match;
   state: 'DEMI' | 'FINAL' | 'DONE';
   finalStarted?: boolean;
+  finished?: boolean;
 }
 
 export const queue: Player[] = [];
@@ -74,14 +76,13 @@ export async function createTournament(players: Player[]): Promise<Tournament | 
   const demi1: Match = createMatch(demi1Match.id, players[0], players[1]);
   const demi2: Match = createMatch(demi2Match.id, players[2], players[3]);
 
-  for (const player of players) {
-    await prisma.tournamentParticipant.create({
-      data: {
-        tournamentId: created.id,
-        userId: player.userId
-      }
-    });
-  }
+  await prisma.tournamentParticipant.createMany({
+    data: players.map(player => ({
+      tournamentId: created.id,
+      userId: player.userId
+    })),
+    skipDuplicates: true,
+  });
 
   const tournament: Tournament = {
     id: created.id,
@@ -90,6 +91,7 @@ export async function createTournament(players: Player[]): Promise<Tournament | 
     demi2,
     state: 'DEMI',
     finalStarted: false,
+    finished: false,
   };
 
   tournaments.push(tournament);
@@ -103,6 +105,7 @@ function createMatch(matchId: string, p1: Player, p2: Player): Match {
     p2,
     board: createBoard(),
     currentPlayer: p1,
+    finished: false,
   };
 }
 
@@ -125,7 +128,12 @@ function isNotHisTurn(match: Match, userId: string): boolean {
   return match.currentPlayer.userId !== userId;
 }
 
-export async function setMatchWinner(tournamentId: string, matchId: string, winner: Player): Promise<void> {
+export async function setMatchWinner(
+  io: Server,
+  tournamentId: string,
+  matchId: string,
+  winner: Player
+): Promise<void> {
   const tournament = findTournament(tournamentId);
   if (!tournament) return;
 
@@ -137,12 +145,13 @@ export async function setMatchWinner(tournamentId: string, matchId: string, winn
     return;
   }
 
-  await tryStartFinal(tournament);
+  await tryStartFinal(tournament, io);
 }
 
-async function tryStartFinal(tournament: Tournament): Promise<void> {
+async function tryStartFinal(tournament: Tournament, io: Server): Promise<void> {
   if (tournament.state !== 'DEMI') return;
   if (!tournament.demi1.winner || !tournament.demi2.winner) return;
+  if (tournament.final) return;
 
   const finalMatch = await prisma.tournamentMatch.create({
     data: {
@@ -155,6 +164,8 @@ async function tryStartFinal(tournament: Tournament): Promise<void> {
 
   tournament.final = createMatch(finalMatch.id, tournament.demi1.winner, tournament.demi2.winner);
   tournament.state = 'FINAL';
+
+  notifyFinal(io, tournament);
 }
 
 export function sendBoardToMatch(
@@ -210,20 +221,12 @@ export function notifyFinal(io: Server, tournament: Tournament): void {
   tournament.finalStarted = true;
 }
 
-function notifyMatchWinner(
-  io: Server,
-  match: Match,
-  winnerNumber: 1 | 2
-): void {
+function notifyMatchWinner(io: Server, match: Match, winnerNumber: 1 | 2): void {
   io.to(match.p1.socketId).emit('game:winner', { winner: winnerNumber });
   io.to(match.p2.socketId).emit('game:winner', { winner: winnerNumber });
 }
 
-function notifyDemiFinalEnd(
-  io: Server,
-  match: Match,
-  winnerNumber: 1 | 2
-): void {
+function notifyDemiFinalEnd(io: Server, match: Match, winnerNumber: 1 | 2): void {
   const winnerSocketId = winnerNumber === 1 ? match.p1.socketId : match.p2.socketId;
   const loserSocketId = winnerNumber === 1 ? match.p2.socketId : match.p1.socketId;
   io.to(winnerSocketId).emit('game:winner', { winner: winnerNumber, waitingFinal: true });
@@ -234,7 +237,10 @@ export async function notifyTournamentFinished(
   io: Server,
   tournament: Tournament,
   winnerUserId: string
-){
+): Promise<void> {
+  if (tournament.finished) return;
+  tournament.finished = true;
+
   tournament.players.forEach((p) => {
     io.to(p.socketId).emit('tournament:finished', {
       tournamentId: tournament.id,
@@ -246,7 +252,7 @@ export async function notifyTournamentFinished(
     where: { id: tournament.id },
     data: { status: 'COMPLETED', winnerId: winnerUserId }
   });
-  
+
   const i = tournaments.findIndex((t) => t.id === tournament.id);
   if (i !== -1) tournaments.splice(i, 1);
 }
@@ -269,6 +275,8 @@ export async function makeMoveForTournament(
   const match = getMatch(tournament, matchId);
   if (!match) return;
 
+  if (match.finished) return;
+
   if (isNotHisTurn(match, userId)) return;
 
   const playerNumber = getPlayerNumberInMatch(match, userId) as 1 | 2;
@@ -278,28 +286,25 @@ export async function makeMoveForTournament(
   const won = checkWinner(match.board, column, row, playerNumber);
 
   if (won) {
+    match.finished = true;
     match.winner = match.currentPlayer;
     const winnerNum = getPlayerNumberInMatch(match, match.winner.userId) as 1 | 2;
+
     sendBoardToMatch(io, match, winnerNum);
 
     const isDemi = matchId === tournament.demi1.id || matchId === tournament.demi2.id;
     if (isDemi) {
-
       await prisma.tournamentMatch.update({
         where: { id: match.id },
         data: { winnerId: match.winner.userId }
       });
-
       notifyDemiFinalEnd(io, match, winnerNum);
     } else {
       notifyMatchWinner(io, match, winnerNum);
     }
 
-    await setMatchWinner(tournamentId, matchId, match.winner);
+    await setMatchWinner(io, tournamentId, matchId, match.winner);
 
-    if (tournament.state === 'FINAL' && tournament.final && !tournament.finalStarted) {
-      notifyFinal(io, tournament);
-    }
     if (tournament.state === 'DONE' && tournament.final?.winner) {
       await notifyTournamentFinished(io, tournament, tournament.final.winner.userId);
     }
@@ -311,41 +316,41 @@ export async function makeMoveForTournament(
   sendBoardToMatch(io, match, nextNum);
 }
 
-
-export async function handlePlayerLeft(io: Server, socketId: string) {
-  // Trouver le tournoi et match du joueur disconnected
-  let isDemi: boolean;
-  isDemi = false;
-
+export async function handlePlayerLeft(io: Server, socketId: string): Promise<void> {
   for (const tournament of tournaments) {
+
+    if (tournament.finished) break;
+
     let match: Match | undefined;
     let winner: Player | undefined;
+    let isDemi = false;
 
-    if (tournament.demi1.p1.socketId === socketId) {
+    if (tournament.demi1.p1.socketId === socketId && !tournament.demi1.finished) {
       winner = tournament.demi1.p2;
       match = tournament.demi1;
-	  isDemi = true;
-    } else if (tournament.demi1.p2.socketId === socketId) {
+      isDemi = true;
+    } else if (tournament.demi1.p2.socketId === socketId && !tournament.demi1.finished) {
       winner = tournament.demi1.p1;
       match = tournament.demi1;
-	  isDemi = true;
-    } else if (tournament.demi2.p1.socketId === socketId) {
+      isDemi = true;
+    } else if (tournament.demi2.p1.socketId === socketId && !tournament.demi2.finished) {
       winner = tournament.demi2.p2;
       match = tournament.demi2;
-	  isDemi = true;
-    } else if (tournament.demi2.p2.socketId === socketId) {
+      isDemi = true;
+    } else if (tournament.demi2.p2.socketId === socketId && !tournament.demi2.finished) {
       winner = tournament.demi2.p1;
       match = tournament.demi2;
-	  isDemi = true;
-    } else if (tournament.final && tournament.final.p1.socketId === socketId) {
+      isDemi = true;
+    } else if (tournament.final && tournament.final.p1.socketId === socketId && !tournament.final.finished) {
       winner = tournament.final.p2;
       match = tournament.final;
-    } else if (tournament.final && tournament.final.p2.socketId === socketId) {
+    } else if (tournament.final && tournament.final.p2.socketId === socketId && !tournament.final.finished) {
       winner = tournament.final.p1;
       match = tournament.final;
     }
 
     if (match && winner) {
+      match.finished = true;
       match.winner = winner;
       const winnerNum = getPlayerNumberInMatch(match, winner.userId) as 1 | 2;
 
@@ -354,17 +359,17 @@ export async function handlePlayerLeft(io: Server, socketId: string) {
           where: { id: match.id },
           data: { winnerId: winner.userId }
         });
+
+        io.to(winner.socketId).emit('game:winner', {
+          winner: winnerNum,
+          waitingFinal: true,
+        });
+      } else {
+        io.to(winner.socketId).emit('game:winner', { winner: winnerNum });
       }
 
-      io.to(winner.socketId).emit('game:winner', { 
-        winner: winnerNum, 
-        waitingFinal: isDemi ? true : undefined
-      });
+      await setMatchWinner(io, tournament.id, match.id, winner);
 
-      await setMatchWinner(tournament.id, match.id, winner);
-      if (tournament.state === 'FINAL' && tournament.final && !tournament.finalStarted) {
-        notifyFinal(io, tournament);
-      }
       if (tournament.state === 'DONE' && tournament.final?.winner) {
         await notifyTournamentFinished(io, tournament, tournament.final.winner.userId);
       }
