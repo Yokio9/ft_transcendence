@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useTheme } from '@/src/context/ThemeContext';
@@ -18,74 +18,88 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { getSocket } from '../../../../lib/socket';
+import { useAuth } from "@/src/hooks";
 
-export default function Tournois () {
-	const { theme } = useTheme();
-	const { playSound } = useAudio();
-	const socket = useSocket();
+const EMPTY_BOARD = () => Array.from({ length: 6 }, () => Array(7).fill(0));
 
-	const leaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+export default function Tournois() {
+  const { theme } = useTheme();
+  const { playSound } = useAudio();
+  const socket = useSocket();
+  const { user } = useAuth();
 
-	const createBoard = Array.from({ length: 6 }, () => Array(7).fill(0));
-	const [board, setBoard] = useState(createBoard);
-	const [playerNumber, setPlayerNumber] = useState(1);
-	const [currentPlayer, setCurrentPlayer] = useState(1);
-	const [win, setWin] = useState(0);
-	const [waiting, setWaiting] = useState(true);
-	const [waitingForFinal, setWaitingForFinal] = useState(false);
-	const [tournamentFinishedWinner, setTournamentFinishedWinner] = useState<string | null>(null);
-	const [opponentFound, setOpponentFound] = useState(false);
-	const [startingFinal, setStartingFinal] = useState(false);
-	const [count, setCount] = useState(5);
+  // Ref pour éviter d'émettre tournament:leave au démontage si on vient de rejouer
+  const isReplayingRef = useRef(false);
+  const playerNumberRef = useRef(1);
 
-	const [gameId, setGameId] = useState<string | null>(null);
-	const [matchId, setMatchId] = useState<string | null>(null);
+  const [board, setBoard] = useState<number[][]>(EMPTY_BOARD());
+  const [playerNumber, setPlayerNumber] = useState(1);
+  const [currentPlayer, setCurrentPlayer] = useState(1);
+  const [win, setWin] = useState(0);
+  const [waiting, setWaiting] = useState(true);
+  const [waitingForFinal, setWaitingForFinal] = useState(false);
+  const [tournamentFinishedWinner, setTournamentFinishedWinner] = useState<string | null>(null);
+  const [opponentFound, setOpponentFound] = useState(false);
+  const [startingFinal, setStartingFinal] = useState(false);
+  const [count, setCount] = useState(5);
+  const [gameId, setGameId] = useState<string | null>(null);
+  const [matchId, setMatchId] = useState<string | null>(null);
+
+  // Garder des refs sur les valeurs critiques
+  const waitingRef = useRef(true);
+  const winRef = useRef(0);
+  const gameIdRef = useRef<string | null>(null);
+  const matchIdRef = useRef<string | null>(null);
+
+  const updateWaiting = (val: boolean) => { waitingRef.current = val; setWaiting(val); };
+  const updateWin = (val: number) => { winRef.current = val; setWin(val); };
+  const updateGameId = (val: string | null) => { gameIdRef.current = val; setGameId(val); };
+  const updateMatchId = (val: string | null) => { matchIdRef.current = val; setMatchId(val); };
 
 
   useEffect(() => {
-
-    if (leaveTimeoutRef.current) {
-      clearTimeout(leaveTimeoutRef.current);
-      leaveTimeoutRef.current = null;
-    } else {
-      socket.emit('tournament:join');
+    if (!socket.connected) {
+      socket.connect();
     }
 
-	if (!socket.connected) {
-		socket.connect();
-	}
+    // Rejoindre le tournoi au premier montage
+    isReplayingRef.current = false;
+    socket.emit('tournament:join');
 
-	socket.on("tournament:waiting", function (data: { queueLength: number }) {
-	  console.log(`En attente de joueurs... ${data.queueLength}/4)`);
-	  setWaiting(true);
-	});
+    function onWaiting(data: { queueLength: number }) {
+      console.log(`En attente de joueurs... ${data.queueLength}/4`);
+      updateWaiting(true);
+    }
 
-    socket.on('tournament:match', function (data: {
+    function onMatch(data: {
       tournamentId: string;
       matchId: string;
       opponent: string;
       playerNumber: number;
       currentPlayer: number;
     }) {
-      setGameId(data.tournamentId);
-      setMatchId(data.matchId);
+      updateGameId(data.tournamentId);
+      updateMatchId(data.matchId);
       setPlayerNumber(data.playerNumber);
+      playerNumberRef.current = data.playerNumber;
       setCurrentPlayer(data.currentPlayer);
-      setBoard(createBoard);
-      setWin(0);
-      setWaiting(false);
+      setBoard(EMPTY_BOARD());
+      updateWin(0);
+      updateWaiting(false);
+      setWaitingForFinal(false);
+      setTournamentFinishedWinner(null);
       setCount(5);
       setOpponentFound(true);
-    });
+    }
 
-	socket.on('tournament:move', function (data: { board: number[][]; currentPlayer: number }) {
+    function onMove(data: { board: number[][]; currentPlayer: number }) {
       setBoard(data.board);
       setCurrentPlayer(data.currentPlayer);
-    });
+    }
 
-    socket.on('game:winner', function (data: { winner: number; waitingFinal?: boolean; eliminated?: boolean }) {
-      setWin(data.winner);
-      if (data.winner === playerNumber) {
+    function onWinner(data: { winner: number; waitingFinal?: boolean; eliminated?: boolean }) {
+      updateWin(data.winner);
+      if (data.winner === playerNumberRef.current) {
         playSound('win');
       } else {
         playSound('lose');
@@ -95,71 +109,66 @@ export default function Tournois () {
       } else {
         setWaitingForFinal(false);
       }
-    });
+    }
 
-    socket.on('tournament:final', function (data: {
+    function onFinal(data: {
       tournamentId: string;
       matchId: string;
       opponent: string;
       playerNumber: number;
       currentPlayer: number;
     }) {
-      setGameId(data.tournamentId);
-      setMatchId(data.matchId);
+      updateGameId(data.tournamentId);
+      updateMatchId(data.matchId);
       setPlayerNumber(data.playerNumber);
+      playerNumberRef.current = data.playerNumber;
       setCurrentPlayer(data.currentPlayer);
-      setBoard(createBoard);
-      setWin(0);
+      setBoard(EMPTY_BOARD());
+      updateWin(0);
       setWaitingForFinal(false);
-      setWaiting(false);
+      updateWaiting(false);
       setCount(5);
       setStartingFinal(true);
-    });
+    }
 
-    socket.on('tournament:finished', function (data: { tournamentId: string; winnerUserId: string }) {
+    function onFinished(data: { tournamentId: string; winnerUserId: string }) {
       setWaitingForFinal(false);
-      setGameId(null);
-      setMatchId(null);
-      setBoard(createBoard);
-      setWin(0);
+      updateGameId(null);
+      updateMatchId(null);
+      setBoard(EMPTY_BOARD());
+      updateWin(0);
       setTournamentFinishedWinner(data.winnerUserId);
-    });
+    }
 
-	return () => {
-      socket.off('tournament:waiting');
-      socket.off('tournament:match');
-      socket.off('tournament:move');
-      socket.off('tournament:final');
-      socket.off('tournament:finished');
-      socket.off('game:winner');
+    socket.on('tournament:waiting', onWaiting);
+    socket.on('tournament:match', onMatch);
+    socket.on('tournament:move', onMove);
+    socket.on('game:winner', onWinner);
+    socket.on('tournament:final', onFinal);
+    socket.on('tournament:finished', onFinished);
 
-      leaveTimeoutRef.current = setTimeout(() => {
+    return () => {
+      socket.off('tournament:waiting', onWaiting);
+      socket.off('tournament:match', onMatch);
+      socket.off('tournament:move', onMove);
+      socket.off('game:winner', onWinner);
+      socket.off('tournament:final', onFinal);
+      socket.off('tournament:finished', onFinished);
+
+      // leave que si c'est pas un replay
+      if (!isReplayingRef.current) {
         socket.emit('tournament:leave');
-      }, 200);
+      }
+    };
+  }, []);
 
-	};
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playSound]);
-
-	const handleMove = (col: number) => {
-		if (waiting || win || !gameId || !matchId) return;
-
-		const socket = getSocket();
-		socket.emit('tournament:make-move', { tournamentId: gameId, matchId: matchId, column: col });
-	};
-
-	function handleTournamentReplay() {
-		setTournamentFinishedWinner(null);
-		setWaiting(true);
-		const socket = getSocket();
-		socket.emit('tournament:join');
-	}
-
+  // Countdown 
   useEffect(() => {
     if (!opponentFound && !startingFinal) return;
+    setCount(5);
     const id = setInterval(() => {
       setCount(c => {
-        if (c <= 0) {
+        if (c <= 1) {
           clearInterval(id);
           setOpponentFound(false);
           setStartingFinal(false);
@@ -172,41 +181,40 @@ export default function Tournois () {
     return () => clearInterval(id);
   }, [opponentFound, startingFinal, playSound]);
 
-  // 1. Attente de tournoi
-  if (waiting || opponentFound) {
-    return (
-      <>
-        <VideoBackground
-          src={`/${theme}/tournois/videos/background.mp4`}
-        />
-        <div className="flex flex-col items-center gap-4">
-          <Image
-            src={`/${theme}/tournois/images/tournois.gif`}
-            alt="Tournois"
-            width={800}
-            height={600}
-            style={{ width: "auto", height: "auto" }}
-          />
-					{waiting ? (
-          	<p className="text-black text-2xl">
-            	En attente d&apos;adversaires... (4 joueurs)
-						</p>
-					) : (
-						<>
-							<p className="text-black text-2xl">
-								Nous vous avons trouvé un adversaire
-							</p>
-							<p className="text-black text-2xl">
-								La partie commencera dans {count}
-							</p>
-						</>
-					)}
-        </div>
-      </>
-    );
+  const handleMove = useCallback((col: number) => {
+    // Utiliser les refs pour avoir les valeurs actuelles sans recréer le callback
+    if (waitingRef.current || winRef.current || !gameIdRef.current || !matchIdRef.current) return;
+    const s = getSocket();
+    s.emit('tournament:make-move', {
+      tournamentId: gameIdRef.current,
+      matchId: matchIdRef.current,
+      column: col,
+    });
+  }, []);
+
+  function handleTournamentReplay() {
+    isReplayingRef.current = true;
+
+    // Reset tous les états /!\
+    setTournamentFinishedWinner(null);
+    updateWaiting(true);
+    updateWin(0);
+    setBoard(EMPTY_BOARD());
+    setPlayerNumber(1);
+    playerNumberRef.current = 1;
+    setCurrentPlayer(1);
+    setOpponentFound(false);
+    setStartingFinal(false);
+    setWaitingForFinal(false);
+    updateGameId(null);
+    updateMatchId(null);
+
+    socket.emit('tournament:join');
   }
-  // 2. Attente de final pour le gagnant
-  if (waitingForFinal || startingFinal) {
+
+
+  // 1. Attente de tournoi ou countdown adversaire trouvé
+  if (waiting || opponentFound) {
     return (
       <>
         <VideoBackground src={`/${theme}/tournois/videos/background.mp4`} />
@@ -216,39 +224,62 @@ export default function Tournois () {
             alt="Tournois"
             width={800}
             height={600}
-            style={{ width: "auto", height: "auto" }}
+            style={{ width: 'auto', height: 'auto' }}
           />
-					{waitingForFinal ? (
-          	<>
-							<p className="text-black text-2xl font-semibold">
-								Vous avez gagné votre demi-finale !
-							</p>
-							<p className="text-black text-xl">
-								En attente de votre adversaire pour jouer la finale...
-							</p>
-						</>
-					) : (
-						<>
-							<p className="text-black text-2xl">
-								Votre adversaire a terminé sa demi-finale
-							</p>
-							<p className="text-black text-2xl">
-								La Finale commencera dans {count}
-							</p>
-						</>
-					)}
-
+          {waiting ? (
+            <p className="text-black text-2xl">
+              En attente d&apos;adversaires... (4 joueurs)
+            </p>
+          ) : (
+            <>
+              <p className="text-black text-2xl">Nous vous avons trouvé un adversaire</p>
+              <p className="text-black text-2xl">La partie commencera dans {count}</p>
+            </>
+          )}
         </div>
       </>
     );
   }
-  // 3. Message final
+
+  // 2. Attente de la finale (gagnant demi) ou countdown finale
+  if (startingFinal || waitingForFinal) {
+    return (
+      <>
+        <VideoBackground src={`/${theme}/tournois/videos/background.mp4`} />
+        <div className="flex flex-col items-center gap-4">
+          <Image
+            src={`/${theme}/tournois/images/tournois.gif`}
+            alt="Tournois"
+            width={800}
+            height={600}
+            style={{ width: 'auto', height: 'auto' }}
+          />
+          {waitingForFinal ? (
+            <>
+              <p className="text-black text-2xl font-semibold">Vous avez gagné votre demi-finale !</p>
+              <p className="text-black text-xl">En attente de votre adversaire pour jouer la finale...</p>
+            </>
+          ) : (
+            <>
+              <p className="text-black text-2xl">Votre adversaire a terminé sa demi-finale</p>
+              <p className="text-black text-2xl">La Finale commencera dans {count}</p>
+            </>
+          )}
+        </div>
+      </>
+    );
+  }
+
+  // 3. Tournoi terminé
   if (tournamentFinishedWinner) {
     return (
       <>
         <VideoBackground src={`/${theme}/tournois/videos/background.mp4`} />
-        <Dialog open={true} onOpenChange={function () {}}>
-          <DialogContent className="sm:max-w-md" onPointerDownOutside={function (e) { e.preventDefault(); }}>
+        <Dialog open={true} onOpenChange={() => {}}>
+          <DialogContent
+            className="sm:max-w-md"
+            onPointerDownOutside={(e) => e.preventDefault()}
+          >
             <DialogHeader>
               <DialogTitle>Tournoi terminé !</DialogTitle>
               <DialogDescription>
@@ -257,9 +288,8 @@ export default function Tournois () {
             </DialogHeader>
             <p>Que voulez-vous faire maintenant ?</p>
             <DialogFooter>
-              {/*<Button onClick={handleTournamentReplay} type="button">}*/}
-			  <Button asChild>
-                <Link href="/gameMode/tournois">Rejouer</Link>
+              <Button onClick={handleTournamentReplay} type="button">
+                Rejouer
               </Button>
               <Button asChild>
                 <Link href="/gameMode">Changer de mode de jeu</Link>
@@ -270,26 +300,26 @@ export default function Tournois () {
       </>
     );
   }
-  	// Match
-	return (
-	  <>
-		<VideoBackground src={`/${theme}/tournois/videos/background.mp4`}/>
-		<div className="flex flex-wrap items-center content-center gap-10 mx-10 justify-center h-[80vh]">
-			<BoardOnline
-				board={board}
-				win={win}
-				playerNumber={playerNumber}
-				currentPlayer={currentPlayer}
-				theme={theme}
-				onMove={handleMove}
-				showReplayModal={!waitingForFinal}
-			/>
-			<ChatOnline
-				gameId={gameId}
-				playerNumber={playerNumber}
-			/>
-		</div>
-	  </>
-	);
 
+  // 4. Match
+  return (
+    <>
+      <VideoBackground src={`/${theme}/tournois/videos/background.mp4`} />
+      <div className="flex flex-wrap items-center content-center gap-10 mx-10 justify-center h-[80vh]">
+        <BoardOnline
+          board={board}
+          win={win}
+          playerNumber={playerNumber}
+          currentPlayer={currentPlayer}
+          theme={theme}
+          onMove={handleMove}
+          showReplayModal={false}
+        />
+        <ChatOnline
+          gameId={gameId}
+          playerNumber={playerNumber}
+        />
+      </div>
+    </>
+  );
 }
