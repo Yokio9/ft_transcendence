@@ -11,7 +11,7 @@ function OAuthCallbackContent() {
         
         if (token) {
             localStorage.setItem('token', token);
-            router.push('/profil/user');
+            window.location.href = '/gameMode';
         } else {
             console.error('No token received from OAuth');
             router.push('/profil');

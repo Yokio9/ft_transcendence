@@ -32,8 +32,10 @@ export default function Settings() {
 			const token = localStorage.getItem("token");
 			await api.patch("/users/me", { username }, token!);
 			setMessage("Modifications enregistrées !");
+			setTimeout(() => setMessage(""), 3000);
 		} catch (err: any) {
-			setMessage(err.message || "Erreur");
+			setMessage(err.message || "Erreur lors de la sauvegarde");
+			setTimeout(() => setMessage(""), 5000);
 		}
 	};
 
@@ -107,7 +109,17 @@ export default function Settings() {
 						/>
 						*/}
 
-						{message && <p className={`text-sm font-bold ${isDark ? "text-indigo-400" : "text-indigo-600"}`}>{message}</p>}
+						{message && (
+						<div className={`px-4 py-3 rounded-xl text-center font-semibold transition-all duration-300 ${
+							message.includes("Erreur")
+								? "bg-red-100 border border-red-400 text-red-700"
+								: isDark
+									? "bg-indigo-500/20 border border-indigo-400/40 text-indigo-300"
+									: "bg-green-100 border border-green-400 text-green-700"
+						}`}>
+							{message.includes("Erreur") ? "⚠ " : "✓ "}{message}
+						</div>
+					)}
 
 						<div>
 							<button

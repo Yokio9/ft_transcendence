@@ -7,8 +7,8 @@ export default function App() {
 	const { theme } = useTheme();
 	return (
 		<>
-			<VideoBackground src={`/${theme}/profil/videos/background.mp4`}/>
-			<div className="flex flex-col min-h-full items-center justify-center gap-y-5 -mt-[5cm]">
+			<VideoBackground src={`/${theme}/home/videos/background.mp4`}/>
+			<div className="flex flex-col min-h-full items-center justify-center gap-y-5 -mt-[2cm]">
 				<div className="flex flex-wrap justify-center gap-5">
 					<Button link="/gameMode/local" text="Joue en local"/>
 					<Button link="/gameMode/ligne" text="Joue en ligne"/>
