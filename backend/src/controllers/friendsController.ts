@@ -14,8 +14,8 @@ export const getFriends = async (req: AuthRequest, res: Response) => {
         ]
       },
       include: {
-        user: { select: { id: true, username: true, avatarUrl: true } },
-        friend: { select: { id: true, username: true, avatarUrl: true } }
+        user: { select: { id: true, username: true, avatarUrl: true, isOnline: true, lastSeenAt: true } },
+        friend: { select: { id: true, username: true, avatarUrl: true, isOnline: true, lastSeenAt: true } }
       }
     });
 
