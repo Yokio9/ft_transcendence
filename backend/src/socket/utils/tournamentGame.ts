@@ -241,10 +241,16 @@ export async function notifyTournamentFinished(
   if (tournament.finished) return;
   tournament.finished = true;
 
+  const winnerUser = await prisma.user.findUnique({
+    where: { id: winnerUserId },
+    select: { username: true },
+  });
+  const winnerUsername = winnerUser?.username ?? winnerUserId;
+
   tournament.players.forEach((p) => {
     io.to(p.socketId).emit('tournament:finished', {
       tournamentId: tournament.id,
-      winnerUserId,
+      winnerUserId: winnerUsername,
     });
   });
 
