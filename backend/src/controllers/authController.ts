@@ -50,7 +50,7 @@ export const register = async (req: Request, res: Response) => {
     const token = signToken(user.id);
 
     res.status(201).json({
-      user: { id: user.id, email: user.email, username: user.username },
+      user: { id: user.id, email: user.email, username: user.username, avatarUrl: user.avatarUrl },
       token,
     });
   } catch (error) {
@@ -78,7 +78,7 @@ export const login = async (req: Request, res: Response) => {
     const token = signToken(user.id);
 
     res.json({
-      user: { id: user.id, email: user.email, username: user.username },
+      user: { id: user.id, email: user.email, username: user.username, avatarUrl: user.avatarUrl },
       token,
     });
   } catch (error) {
