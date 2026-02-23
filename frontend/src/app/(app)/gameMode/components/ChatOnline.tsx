@@ -129,10 +129,11 @@ export default function ChatOnline({ gameId, playerNumber }: ChatOnlineProps) {
 				</div>
 
 				<div className="flex bg-black/50 px-2 pb-1 gap-5 border border-gray-600 rounded">
-					<input
-						placeholder="Envoyez un message"
-						value={inputText}
-						onChange={(e) => setInputText(e.target.value)}
+				<input
+					placeholder="Envoyez un message"
+					value={inputText}
+					maxLength={500}
+					onChange={(e) => setInputText(e.target.value)}
 						onKeyDown={handleKeyDown}
 						onFocus={handleFocus}
 						onBlur={handleBlur}

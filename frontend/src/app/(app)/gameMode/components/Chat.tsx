@@ -49,6 +49,7 @@ function ChatInput({ chatMessages, setChatMessages, onActivate }: ChatInputProps
 				placeholder="Envoyez un message"
 				onChange={saveInputText}
 				value={inputText}
+				maxLength={500}
 				onKeyDown={handleKeyDown}
 				className="flex-1 bg-transparent text-white placeholder-white/70 outline-none"
 				onFocus={onActivate}
