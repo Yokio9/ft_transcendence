@@ -131,13 +131,13 @@ export default function Tournois() {
       setStartingFinal(true);
     }
 
-    function onFinished(data: { tournamentId: string; winnerUserId: string }) {
+    function onFinished(data: { tournamentId: string; winnerUsername: string }) {
       setWaitingForFinal(false);
       updateGameId(null);
       updateMatchId(null);
       setBoard(EMPTY_BOARD());
       updateWin(0);
-      setTournamentFinishedWinner(data.winnerUserId);
+      setTournamentFinishedWinner(data.winnerUsername);
     }
 
     socket.on('tournament:waiting', onWaiting);
