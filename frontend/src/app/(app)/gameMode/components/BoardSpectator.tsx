@@ -7,6 +7,8 @@ type BoardSpectateProps = {
   win: number;
   currentPlayer: number;
   theme: string;
+  p1Username: string;
+  p2Username: string;
 };
 
 const themeBg = {
@@ -20,7 +22,12 @@ export default function BoardSpectate({
   win,
   currentPlayer,
   theme = "themes",
+  p1Username,
+  p2Username,
 }: BoardSpectateProps) {
+
+  const currentUsername = currentPlayer === 1 ? p1Username : p2Username;
+  const winnerUsername = win === 1 ? p1Username : p2Username;
 
   const getColumnColors = (colIndex: number): string[] => {
     const colors: string[] = [];
@@ -42,8 +49,8 @@ export default function BoardSpectate({
       <div className="mb-6 text-center">
         <p className="text-2xl font-bold text-white bg-black/50 px-6 py-3 rounded-lg">
           {win
-            ? `Joueur ${win} a gagné ! 🎉`
-            : `Tour du joueur ${currentPlayer} ${currentPlayer === 1 ? "(Rouge)" : "(Jaune)"}`}
+            ? `Joueur ${winnerUsername} a gagné ! 🎉`
+            : `Tour du joueur ${currentUsername} ${currentPlayer === 1 ? "(Rouge)" : "(Jaune)"}`}
         </p>
       </div>
 
