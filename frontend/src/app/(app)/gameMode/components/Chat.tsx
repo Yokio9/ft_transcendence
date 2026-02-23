@@ -117,8 +117,8 @@ export default function Chat () {
 		}
 	}, [chatMessages]);
 
-	const chatStyle = `flex flex-col h-44
-		[@media(width>=1088px)]:h-8/12 w-96`;
+	const chatStyle = `flex flex-col h-52 max-h-52
+		[@media(width>=1088px)]:max-h-[50vh] [@media(width>=1088px)]:h-[50vh] w-[28rem]`;
 
 	return (
 		<div className={`${chatStyle} relative overflow-hidden rounded-lg ${active ? 'border border-gray-600' : ''}`}>
@@ -131,8 +131,8 @@ export default function Chat () {
 				playsInline
 			/>
 			<div className={`absolute inset-0 bg-black/40 transition-opacity ${active ? 'opacity-100' : 'opacity-0'}`} />
-			<div className="relative flex flex-col h-full">
-				<div className={`flex-1 overflow-y-auto transition-opacity ${active ? 'opacity-100' : 'opacity-0'}`} ref={messagesRef}>
+			<div className="relative flex flex-col h-full min-h-0">
+				<div className={`flex-1 min-h-0 overflow-y-auto transition-opacity ${active ? 'opacity-100' : 'opacity-0'}`} ref={messagesRef}>
 					<ChatMessages chatMessages={chatMessages} />
 				</div>
 				<ChatInput
