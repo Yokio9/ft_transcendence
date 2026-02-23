@@ -1,9 +1,10 @@
 'use client'
-import Link from "next/link"
+import { useRouter } from "next/navigation"
 
 export default function TermsOfService() {
+	const router = useRouter();
 	return (
-		<div className="flex min-h-full flex-col justify-center px-8 md:px-20 py-12 rounded-2xl mx-auto max-w-2xl
+		<div className="flex flex-col px-8 md:px-20 py-12 rounded-2xl mx-auto max-w-2xl
 			backdrop-blur-md bg-white/30 border border-white/20 shadow-[0_4px_30px_rgba(0,0,0,0.3)] overflow-y-auto max-h-[85vh]">
 
 			<h1 className="text-2xl font-bold text-gray-800 mb-6 text-center">Conditions d&apos;utilisation</h1>
@@ -12,7 +13,7 @@ export default function TermsOfService() {
 				<section>
 					<h2 className="font-bold text-gray-800 mb-1">1. Présentation du service</h2>
 					<p>
-						ft_Transcendence est une application web de jeu de Puissance 4 multijoueur
+						Connect4 (projet Transcendence) est une application web de jeu de Puissance 4 multijoueur
 						développée dans le cadre du cursus de l&apos;école 42. L&apos;application permet
 						de jouer en local, en ligne, contre une IA, en tournoi et en mode spectateur.
 					</p>
@@ -77,9 +78,9 @@ export default function TermsOfService() {
 			</div>
 
 			<div className="mt-8 text-center">
-				<Link href="/signIn" className="text-sm font-semibold text-indigo-600 hover:text-indigo-500">
-					← Retour à la connexion
-				</Link>
+				<button onClick={() => router.back()} className="text-sm font-semibold text-indigo-600 hover:text-indigo-500 cursor-pointer">
+					← Retour
+				</button>
 			</div>
 		</div>
 	)

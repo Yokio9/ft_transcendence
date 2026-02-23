@@ -1,9 +1,10 @@
 'use client'
-import Link from "next/link"
+import { useRouter } from "next/navigation"
 
 export default function PrivacyPolicy() {
+	const router = useRouter();
 	return (
-		<div className="flex min-h-full flex-col justify-center px-8 md:px-20 py-12 rounded-2xl mx-auto max-w-2xl
+		<div className="flex flex-col px-8 md:px-20 py-12 rounded-2xl mx-auto max-w-2xl
 			backdrop-blur-md bg-white/30 border border-white/20 shadow-[0_4px_30px_rgba(0,0,0,0.3)] overflow-y-auto max-h-[85vh]">
 
 			<h1 className="text-2xl font-bold text-gray-800 mb-6 text-center">Politique de confidentialité</h1>
@@ -12,7 +13,7 @@ export default function PrivacyPolicy() {
 				<section>
 					<h2 className="font-bold text-gray-800 mb-1">1. Introduction</h2>
 					<p>
-						Cette politique de confidentialité décrit comment ft_Transcendence collecte,
+						Cette politique de confidentialité décrit comment Connect4 (projet Transcendence) collecte,
 						utilise et protège vos données personnelles lorsque vous utilisez notre application.
 						Ce projet a été réalisé dans le cadre du cursus de l&apos;école 42.
 					</p>
@@ -25,7 +26,7 @@ export default function PrivacyPolicy() {
 						<li><strong>Inscription classique :</strong> adresse email, nom d&apos;utilisateur et mot de passe (stocké de manière chiffrée).</li>
 						<li><strong>Connexion via OAuth 42 :</strong> email, login 42 et photo de profil fournis par l&apos;API de l&apos;Intra 42.</li>
 						<li><strong>Données de jeu :</strong> historique des parties, scores, statistiques et classement.</li>
-						<li><strong>Messages de chat :</strong> messages échangés en jeu entre les joueurs.</li>
+						<li><strong>Messages de chat :</strong> messages échangés en jeu entre les joueurs (non stockés, uniquement pendant la partie).</li>
 					</ul>
 				</section>
 
@@ -37,7 +38,6 @@ export default function PrivacyPolicy() {
 						<li>Afficher votre profil, avatar et statistiques de jeu.</li>
 						<li>Gérer le système d&apos;amis et les interactions entre joueurs.</li>
 						<li>Alimenter le classement et l&apos;historique des parties.</li>
-						<li>Permettre le matchmaking et les tournois.</li>
 					</ul>
 				</section>
 
@@ -46,8 +46,9 @@ export default function PrivacyPolicy() {
 					<p>
 						Les données sont stockées dans une base de données PostgreSQL locale, accessible
 						uniquement depuis l&apos;environnement Docker du projet. Les mots de passe sont
-						hachés et salés. Les sessions utilisent des tokens JWT. Les communications
-						sont chiffrées via HTTPS.
+						chiffrés de manière sécurisée (hachage bcrypt). Les sessions sont gérées
+						par des jetons d&apos;authentification (JWT) qui évitent de retransmettre
+						vos identifiants. Toutes les communications sont chiffrées via HTTPS (SSL/TLS).
 					</p>
 				</section>
 
@@ -80,9 +81,9 @@ export default function PrivacyPolicy() {
 			</div>
 
 			<div className="mt-8 text-center">
-				<Link href="/signIn" className="text-sm font-semibold text-indigo-600 hover:text-indigo-500">
-					← Retour à la connexion
-				</Link>
+				<button onClick={() => router.back()} className="text-sm font-semibold text-indigo-600 hover:text-indigo-500 cursor-pointer">
+					← Retour
+				</button>
 			</div>
 		</div>
 	)
