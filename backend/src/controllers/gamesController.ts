@@ -104,17 +104,26 @@ export const cancelMatchmaking = async (req: AuthRequest, res: Response) => {
 export const endGame = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const { winnerId } = req.body;
+    const requesterId = req.user!.userId;
+    const winnerId = typeof req.body.winnerId === 'string' ? req.body.winnerId : null;
 
     const game = await prisma.game.findUnique({ where: { id } });
     if (!game) return res.status(404).json({ error: 'Game not found' });
     if (game.status !== 'PLAYING') return res.status(400).json({ error: 'Game not active' });
+    if (requesterId !== game.player1Id && requesterId !== game.player2Id) {
+      return res.status(403).json({ error: 'Not allowed to end this game' });
+    }
+
+    const validWinners = [game.player1Id, game.player2Id].filter(Boolean);
+    if (winnerId && !validWinners.includes(winnerId)) {
+      return res.status(400).json({ error: 'Invalid winnerId for this game' });
+    }
 
     const updated = await prisma.game.update({
       where: { id },
       data: {
         status: 'FINISHED',
-        winnerId: winnerId || null,
+        winnerId,
         finishedAt: new Date()
       }
     });
