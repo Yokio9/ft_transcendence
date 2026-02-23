@@ -40,10 +40,6 @@ export default function Settings() {
         }
     };
 
-	const buttonStyle = hasChanges
-			? "border-2 border-gray-200 bg-white shadow-lg cursor-pointer outline-yellow-200 hover:outline-2"
-			: "border-2 border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed";
-
 	const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
 		const file = e.target.files?.[0];
 		if (!file) return;
@@ -64,18 +60,33 @@ export default function Settings() {
 		window.dispatchEvent(new Event('avatar-updated'));
 	};
 
+	const isDark = theme !== 'themes';
+	const inputVariant = isDark ? "dark" : "light";
+
+	const cardClass = isDark
+		? "backdrop-blur-md bg-black/40 border border-white/20"
+		: "bg-cover bg-center border border-white/20";
+
+	const buttonStyle = hasChanges
+		? (isDark
+			? "bg-indigo-600 text-white shadow-lg cursor-pointer hover:bg-indigo-500"
+			: "border-2 border-gray-200 bg-white shadow-lg cursor-pointer outline-yellow-200 hover:outline-2")
+		: (isDark
+			? "bg-white/10 text-white/40 cursor-not-allowed"
+			: "border-2 border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed");
+
 	return (
-		<div className="flex flex-col m-5 w-[80vh] border border-white/20 rounded-4xl p-5 md:p-12 gap-2 bg-cover bg-center shadow-[0_4px_30px_rgba(0,0,0,0.3)]"
-			style={{ backgroundImage: "url('/themes/profil/images/background_profil.jpg')" }}>
-			<VideoBackground src={`/${theme}/profil/videos/background.mp4`} />
+		<>
+		<VideoBackground src={`/${theme}/profil/videos/background.mp4`} />
+		<div className={`flex flex-col m-5 w-full max-w-lg rounded-3xl p-6 md:p-10 gap-2 shadow-[0_4px_30px_rgba(0,0,0,0.3)] ${cardClass}`}
+			style={!isDark ? { backgroundImage: "url('/themes/profil/images/background_profil.jpg')" } : undefined}>
 				<div
-					className="border-2 border-gray-200 rounded-full bg-white overflow-hidden flex justify-center items-center aspect-square w-32 shrink self-center shadow-lg cursor-pointer relative group"
+					className={`relative border-2 rounded-full bg-white overflow-hidden aspect-square w-32 shrink-0 self-center shadow-lg group ${isDark ? "border-white/30" : "border-gray-200"}`}
 					onClick={() => fileInputRef.current?.click()}>
 					<img
 						src={avatarPreview || user.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
 						alt="Profil"
-						width={100}
-						style={{ height: "auto", width: "100%" }}
+						className="absolute inset-0 w-full h-full object-cover object-center"
 					/>
 					<div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-full">
 						<span className="text-white text-xs font-bold text-center">Changer photo</span>
@@ -105,21 +116,39 @@ export default function Settings() {
 						disabled
 					/>
 
-					{message && <p className="text-sm text-indigo-400">{message}</p>}
+					{message && (
+						<div className={`px-4 py-3 rounded-xl text-center font-semibold transition-all duration-300 ${
+							message.includes("Erreur")
+								? "bg-red-100 border border-red-400 text-red-700"
+								: isDark
+									? "bg-indigo-500/20 border border-indigo-400/40 text-indigo-300"
+									: "bg-green-100 border border-green-400 text-green-700"
+						}`}>
+							{message.includes("Erreur") ? "⚠ " : "✓ "}{message}
+						</div>
+					)}
 
-					<div>
-						<button
-						type="submit"
-						disabled={!hasChanges}
-						className={`
-						flex w-full justify-center rounded-xl px-10 py-4 text-xl font-bold transition-all duration-200
-						${buttonStyle}`}>
-							Enregistrer les modifications
-						</button>
+						<div>
+							<button
+								type="submit"
+								disabled={!hasChanges}
+								className={`flex w-full justify-center rounded-xl px-10 py-4 text-lg font-bold transition-all duration-200 ${buttonStyle}`}
+							>
+								Enregistrer les modifications
+							</button>
+						</div>
+					</form>
+					<div className="mt-5 flex justify-end">
+						<p className={`font-bold cursor-pointer transition-all ${
+							isDark
+								? "text-red-500 hover:text-red-400"
+								: "text-red-600 backdrop-blur-md bg-white/40 border border-white/40 rounded-xl px-5 py-2 shadow-sm hover:bg-red-50/60"
+						}`}>
+							Supprimer mon compte
+						</p>
 					</div>
-				</form>
-				<p className="mt-5 text-red-600 font-bold cursor-pointer hover:text-red-500 transition-colors text-right">Supprimer mon compte</p>
+				</div>
 			</div>
-		</div>
+		</>
 	)
 }
