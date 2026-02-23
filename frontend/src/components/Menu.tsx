@@ -31,8 +31,6 @@ export default function Menu() {
         router.push("/");
     };
 
-	if (!user) return null;
-
 	useEffect(() => {
 		window.addEventListener('avatar-updated', refreshUser);
 		return () => window.removeEventListener('avatar-updated', refreshUser);
