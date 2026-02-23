@@ -12,7 +12,7 @@ import {
 	Tab,
 	TabPanel,
 } from "@material-tailwind/react";
-import { Search, CircleX, UserPlus } from "lucide-react";
+import { Search, CircleX } from "lucide-react";
 import FriendInfo from "@/src/components/FriendInfo";
 import FriendRequest from "@/src/components/FriendRequest";
 import {
@@ -124,7 +124,7 @@ export default function Profil () {
 								<Search />
 							</InputGroupAddon>
 							<InputGroupAddon align="inline-end">
-								<UserPlus
+								<CircleX
 									className="hover:cursor-pointer"
 									onClick={handleSendRequest} />
 							</InputGroupAddon>
