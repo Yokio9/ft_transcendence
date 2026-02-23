@@ -15,6 +15,7 @@ import {
 	Gamepad2,
 	Trophy
 } from "lucide-react"
+import { useEffect } from "react";
 import { useTheme } from "@/src/context/ThemeContext";
 import { useAuth } from "@/src/hooks";
 import { useRouter } from "next/navigation";
@@ -22,7 +23,7 @@ import Link from "next/link";
 
 export default function Menu() {
 	const { theme } = useTheme();
-	const { user, logout } = useAuth();
+	const { user, logout, refreshUser } = useAuth();
 	const router = useRouter();
 
     const handleLogout = () => {
@@ -30,7 +31,12 @@ export default function Menu() {
         router.push("/");
     };
 
-	//if (!user) return null;
+	if (!user) return null;
+
+	useEffect(() => {
+		window.addEventListener('avatar-updated', refreshUser);
+		return () => window.removeEventListener('avatar-updated', refreshUser);
+	}, []);
 
 	return (
 		<DropdownMenu>
