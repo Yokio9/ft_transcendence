@@ -11,10 +11,12 @@ import VideoBackground from "@/src/components/VideoBackground";
 export default function Settings() {
 
 	const { theme } = useTheme();
-	const { user, loading } = useAuth();
+	const { user, loading, logout } = useAuth();
 	const router = useRouter();
 	const [username, setUsername] = useState("");
 	const [message, setMessage] = useState("");
+	const [showDeleteModal, setShowDeleteModal] = useState(false);
+	const [deleting, setDeleting] = useState(false);
 
 	useEffect(() => {
 		if (!loading && !user) router.push("/");
@@ -36,6 +38,22 @@ export default function Settings() {
 		} catch (err: any) {
 			setMessage(err.message || "Erreur lors de la sauvegarde");
 			setTimeout(() => setMessage(""), 5000);
+		}
+	};
+
+	const handleDeleteAccount = async () => {
+		setDeleting(true);
+		try {
+			const token = localStorage.getItem("token");
+			await api.delete("/users/me", token!);
+			logout();
+			router.push("/");
+		} catch {
+			setMessage("Erreur lors de la suppression du compte");
+			setTimeout(() => setMessage(""), 5000);
+			setShowDeleteModal(false);
+		} finally {
+			setDeleting(false);
 		}
 	};
 
@@ -131,17 +149,58 @@ export default function Settings() {
 							</button>
 						</div>
 					</form>
-					<div className="mt-5 flex justify-end">
-						<p className={`font-bold cursor-pointer transition-all ${
+				<div className="mt-5 flex justify-end">
+					<button
+						type="button"
+						onClick={() => setShowDeleteModal(true)}
+						className={`font-bold cursor-pointer transition-all ${
 							isDark
 								? "text-red-500 hover:text-red-400"
 								: "text-red-600 backdrop-blur-md bg-white/40 border border-white/40 rounded-xl px-5 py-2 shadow-sm hover:bg-red-50/60"
-						}`}>
-							Supprimer mon compte
-						</p>
-					</div>
+						}`}
+					>
+						Supprimer mon compte
+					</button>
+				</div>
 				</div>
 			</div>
+			{showDeleteModal && (
+				<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+					<div className={`rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl ${
+						isDark
+							? "bg-gray-900 border border-white/20 text-white"
+							: "bg-white border border-gray-200 text-gray-900"
+					}`}>
+						<h2 className="text-xl font-bold mb-3">Supprimer mon compte</h2>
+						<p className={`mb-6 ${isDark ? "text-gray-300" : "text-gray-600"}`}>
+							Cette action est irréversible. Toutes vos données seront supprimées définitivement.
+							Êtes-vous sûr de vouloir continuer ?
+						</p>
+						<div className="flex gap-3 justify-end">
+							<button
+								type="button"
+								onClick={() => setShowDeleteModal(false)}
+								disabled={deleting}
+								className={`px-5 py-2.5 rounded-xl font-semibold transition-all ${
+									isDark
+										? "bg-white/10 hover:bg-white/20 text-white"
+										: "bg-gray-100 hover:bg-gray-200 text-gray-700"
+								}`}
+							>
+								Annuler
+							</button>
+							<button
+								type="button"
+								onClick={handleDeleteAccount}
+								disabled={deleting}
+								className="px-5 py-2.5 rounded-xl font-semibold bg-red-600 text-white hover:bg-red-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+							>
+								{deleting ? "Suppression..." : "Supprimer"}
+							</button>
+						</div>
+					</div>
+				</div>
+			)}
 		</>
 	)
 }
