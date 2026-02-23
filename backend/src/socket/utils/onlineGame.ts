@@ -5,6 +5,7 @@ export interface Player {
   userId: string;
   socketId: string;
   socket: Socket;
+  username: string;
 }
 
 export interface Game {
