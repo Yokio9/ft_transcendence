@@ -66,6 +66,10 @@ export function placePiece(board: number[][], column: number, playerNumber: numb
   return -1;
 }
 
+export function isBoardFull(board: number[][]): boolean {
+  return board[0].every(cell => cell !== 0);
+}
+
 export function findGame(gameId: string): Game | undefined {
   return games.find(g => g.id === gameId);
 }
