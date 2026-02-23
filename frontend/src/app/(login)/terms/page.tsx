@@ -14,8 +14,9 @@ export default function TermsOfService() {
 					<h2 className="font-bold text-gray-800 mb-1">1. Présentation du service</h2>
 					<p>
 						Connect4 (projet Transcendence) est une application web de jeu de Puissance 4 multijoueur
-						développée dans le cadre du cursus de l&apos;école 42. L&apos;application permet
-						de jouer en local, en ligne, contre une IA, en tournoi et en mode spectateur.
+						développée dans le cadre du cursus de l&apos;école 42. 						L&apos;application permet
+						de jouer en local, en ligne, contre une IA, en tournoi
+						et visualiser une partie en ligne avec le mode spectateur.
 					</p>
 				</section>
 
