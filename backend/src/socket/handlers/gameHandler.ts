@@ -5,6 +5,7 @@ import {
   tryCreateGame,
   findGameBySocket,
   removeGame,
+  isBoardFull,
 } from "../utils/onlineGame";
 import { prisma } from '../../lib/prisma';
 import { checkWinner } from "../utils/winLogic";
@@ -15,12 +16,12 @@ export function setupGameHandlers(io: Server, socket: Socket) {
 
   socket.on("game:join-queue", async () => {
 
-	const user = await prisma.user.findUnique({
-		where: { id: socket.data.userId },
-		select: { username: true }
-	})
+    const user = await prisma.user.findUnique({
+      where: { id: socket.data.userId },
+      select: { username: true }
+    })
 
-	if (!user) return;
+	  if (!user) return;
 
     addToQueue({
       userId: socket.data.userId,
@@ -83,10 +84,10 @@ export function setupGameHandlers(io: Server, socket: Socket) {
     let rowPlaced = placePiece(game.board, column, playerNumber);
     if (rowPlaced === -1) return;
 
-	await prisma.game.update({
-		where: { id: game.id },
-		data: { boardState: game.board }
-	});
+    await prisma.game.update({
+      where: { id: game.id },
+      data: { boardState: game.board }
+    });
 
     const isWinner = checkWinner(game.board, column, rowPlaced, playerNumber);
 
@@ -106,7 +107,23 @@ export function setupGameHandlers(io: Server, socket: Socket) {
           winnerId: winnerId,
           status: 'FINISHED',
           finishedAt: new Date()
-        }
+		    }
+      });
+
+      removeGame(game.id);
+      return;
+    }
+
+    if (isBoardFull(game.board)) {
+      io.to(game.id).emit("game:move", {
+        board: game.board,
+        currentPlayer: null
+      });
+      io.to(game.id).emit("game:draw");
+
+      await prisma.game.update({
+        where: { id: game.id },
+        data: { winnerId: '', status: 'FINISHED', finishedAt: new Date() }
       });
 
       removeGame(game.id);
