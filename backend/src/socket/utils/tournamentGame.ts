@@ -1,6 +1,6 @@
 import { Server, Socket } from 'socket.io';
 import { checkWinner } from './winLogic';
-import { createBoard, placePiece } from './onlineGame';
+import { createBoard, placePiece, isBoardFull } from './onlineGame';
 import { prisma } from '../../lib/prisma';
 
 export interface Player {
@@ -310,6 +310,34 @@ export async function makeMoveForTournament(
     }
 
     await setMatchWinner(io, tournamentId, matchId, match.winner);
+
+    if (tournament.state === 'DONE' && tournament.final?.winner) {
+      await notifyTournamentFinished(io, tournament, tournament.final.winner.userId);
+    }
+    return;
+  }
+
+  if (isBoardFull(match.board)) {
+    match.finished = true;
+
+    io.to(match.p1.socketId).emit('game:draw');
+    io.to(match.p2.socketId).emit('game:draw');
+
+    const winner = match.p1;
+    match.winner = winner;
+
+    const isDemi = matchId === tournament.demi1.id || matchId === tournament.demi2.id;
+    if (isDemi) {
+      await prisma.tournamentMatch.update({
+        where: { id: match.id },
+        data: { winnerId: winner.userId }
+      });
+      notifyDemiFinalEnd(io, match, 1);
+    } else {
+      notifyMatchWinner(io, match, 1);
+    }
+
+    await setMatchWinner(io, tournamentId, matchId, winner);
 
     if (tournament.state === 'DONE' && tournament.final?.winner) {
       await notifyTournamentFinished(io, tournament, tournament.final.winner.userId);
