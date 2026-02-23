@@ -1,9 +1,19 @@
 import { Router } from 'express';
 import multer from 'multer';
+import path from 'path';
 import { getMe, getUserById, updateProfile, uploadAvatar, searchUsers } from '../controllers/usersController';
 import { authMiddleware } from '../middleware/auth';
 
-const upload = multer({ dest: 'uploads/' });
+const storage = multer.diskStorage({
+    destination: 'uploads/',
+    filename: (req, file, cb) => {
+        const ext = path.extname(file.originalname);
+        cb(null, file.fieldname + '-' + Date.now() + ext);
+    }
+});
+
+const upload = multer({ storage });
+
 const router = Router();
 
 router.get('/me', authMiddleware, getMe);
