@@ -17,15 +17,18 @@ import {
 } from "lucide-react"
 import { useTheme } from "@/src/context/ThemeContext";
 import { useAuth } from "@/src/hooks";
+import { useAudio } from "@/src/context/AudioContext";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 export default function Menu() {
 	const { theme } = useTheme();
 	const { user, logout } = useAuth();
+	const { stopMusic } = useAudio();
 	const router = useRouter();
 
     const handleLogout = () => {
+        stopMusic();
         logout();
         router.push("/");
     };

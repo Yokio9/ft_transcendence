@@ -56,6 +56,17 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     };
   }, [userInteracted]);
 
+  // Cleanup: stop music when provider unmounts (e.g. on logout navigation)
+  useEffect(() => {
+    return () => {
+      if (musicRef.current) {
+        musicRef.current.pause();
+        musicRef.current.currentTime = 0;
+        musicRef.current = null;
+      }
+    };
+  }, []);
+
   const currentThemeRef = useRef('');
   const currentMusicThemeRef = useRef('');
 
