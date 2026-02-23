@@ -28,7 +28,7 @@ export default function Tournois() {
   const socket = useSocket();
   const { user } = useAuth();
 
-  // Ref pour éviter d'émettre tournament:leave au démontage si on vient de rejouer
+  // Ref pour eviter d'émettre tournament:leave au démontage si on vient de rejouer
   const isReplayingRef = useRef(false);
   const playerNumberRef = useRef(1);
 
