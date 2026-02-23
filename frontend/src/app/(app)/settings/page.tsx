@@ -38,6 +38,8 @@ export default function Settings() {
         } catch (err: any) {
             setMessage(err.message || "Erreur");
         }
+
+		await refreshUser();
     };
 
 	const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
