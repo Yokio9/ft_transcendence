@@ -14,10 +14,19 @@ import { placePiece } from '../utils/onlineGame';
 export function setupGameHandlers(io: Server, socket: Socket) {
 
   socket.on("game:join-queue", async () => {
+
+	const user = await prisma.user.findUnique({
+		where: { id: socket.data.userId },
+		select: { username: true }
+	})
+
+	if (!user) return;
+
     addToQueue({
       userId: socket.data.userId,
       socketId: socket.id,
-      socket
+      socket,
+      username: user.username
     });
 
     const game = tryCreateGame();
