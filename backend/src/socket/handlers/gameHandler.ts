@@ -123,7 +123,7 @@ export function setupGameHandlers(io: Server, socket: Socket) {
 
       await prisma.game.update({
         where: { id: game.id },
-        data: { winnerId: '', status: 'FINISHED', finishedAt: new Date() }
+        data: { status: 'FINISHED', finishedAt: new Date() }
       });
 
       removeGame(game.id);
