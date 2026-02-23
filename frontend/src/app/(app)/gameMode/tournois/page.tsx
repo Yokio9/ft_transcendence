@@ -146,6 +146,9 @@ export default function Tournois() {
     socket.on('game:winner', onWinner);
     socket.on('tournament:final', onFinal);
     socket.on('tournament:finished', onFinished);
+	socket.on('game:draw', () => {
+		//TODO: gérer les nuls
+	});
 
     return () => {
       socket.off('tournament:waiting', onWaiting);
@@ -154,6 +157,7 @@ export default function Tournois() {
       socket.off('game:winner', onWinner);
       socket.off('tournament:final', onFinal);
       socket.off('tournament:finished', onFinished);
+	  socket.off('game:draw');
 
       // leave que si c'est pas un replay
       if (!isReplayingRef.current) {
