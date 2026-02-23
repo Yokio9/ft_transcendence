@@ -9,14 +9,13 @@ import {
   queue,
   tournaments,
 } from "../utils/tournamentGame";
-import { prisma } from "../../lib/prisma";
 
 export function setupTournamentHandlers(io: Server, socket: Socket) {
 
   socket.on('tournament:join', async () => {
     const userId = socket.data.userId || socket.id;
 
-	const alreadyInTournament = tournaments.some(t =>
+	  const alreadyInTournament = tournaments.some(t =>
       !t.finished && t.players.some(p => p.userId === userId)
     );
     if (alreadyInTournament) {
@@ -54,12 +53,12 @@ export function setupTournamentHandlers(io: Server, socket: Socket) {
     matchId,
     column,
   }: {
-    tournamentId: string;
-    matchId: string;
-    column: number;
-  }) => {
-    const userId = socket.data.userId || socket.id;
-    makeMoveForTournament(io, tournamentId, matchId, userId, column);
+      tournamentId: string;
+      matchId: string;
+      column: number;
+    }) => {
+      const userId = socket.data.userId || socket.id;
+      makeMoveForTournament(io, tournamentId, matchId, userId, column);
   });
 
   socket.on("tournament:leave", () => {
