@@ -95,19 +95,20 @@ export const uploadAvatar = async (req: AuthRequest, res: Response) => {
 export const deleteMe = async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.user!.userId;
-    await prisma.friendship.deleteMany({ where: { OR: [{ userId }, { friendId: userId }] } });
-
-    await prisma.user.update({
-      where: { id: userId },
-      data: {
-        email: `deleted_${userId}@deleted.local`,
-        username: `deleted_${userId.slice(0, 8)}`,
-        password: null,
-        avatarUrl: null,
-        isOnline: false,
-        lastSeenAt: new Date(),
-      },
-    });
+    await prisma.$transaction([
+      prisma.friendship.deleteMany({ where: { OR: [{ userId }, { friendId: userId }] } }),
+      prisma.user.update({
+        where: { id: userId },
+        data: {
+          email: `deleted_${userId}@deleted.local`,
+          username: `deleted_${userId.slice(0, 8)}`,
+          password: null,
+          avatarUrl: null,
+          isOnline: false,
+          lastSeenAt: new Date(),
+        },
+      }),
+    ]);
 
     return res.json({ message: 'Account deleted' });
   } catch (err) {
