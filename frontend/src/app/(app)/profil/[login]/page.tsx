@@ -12,7 +12,7 @@ import {
 	Tab,
 	TabPanel,
 } from "@material-tailwind/react";
-import { Search, UserPlus } from "lucide-react";
+import { Search, CircleX, UserPlus } from "lucide-react";
 import FriendInfo from "@/src/components/FriendInfo";
 import FriendRequest from "@/src/components/FriendRequest";
 import {
@@ -24,21 +24,17 @@ import {
 export default function Profil () {
 	const { theme } = useTheme();
 	const { user, loading } = useAuth();
-	const { getFriends, getPending, sendRequest, accept, reject, removeFriend } = useFriends();
+	const { getFriends, getPending, sendRequest, accept, reject } = useFriends();
 
 	const [activeTab, setActiveTab] = React.useState("Friends");
 	const [searchValue, setSearchValue] = React.useState("");
     const [friends, setFriends] = useState<any[]>([]);
     const [pending, setPending] = useState<any[]>([]);
 
-	const refreshLists = () => {
-		getFriends().then(setFriends).catch(console.error);
-		getPending().then(setPending).catch(console.error);
-	};
-
     useEffect(() => {
         if (user) {
-            refreshLists();
+            getFriends().then(setFriends).catch(console.error);
+            getPending().then(setPending).catch(console.error);
         }
     }, [user]);
 
@@ -55,18 +51,14 @@ export default function Profil () {
 
     const handleAccept = async (id: string) => {
         await accept(id);
-        refreshLists();
+        getFriends().then(setFriends);
+        getPending().then(setPending);
     };
 
     const handleReject = async (id: string) => {
         await reject(id);
-        refreshLists();
+        getPending().then(setPending);
     };
-
-	const handleRemoveFriend = async (friendId: string) => {
-		await removeFriend(friendId);
-		refreshLists();
-	};
 
 	const data = [
 		{
@@ -84,9 +76,8 @@ export default function Profil () {
 								name={friend.username}
 								wins={friend.wins ?? 0}
 								losses={friend.losses ?? 0}
-								link={`/profil/${friend.username}`}
+								link={"#"}
 								action="remove"
-								onAction={() => handleRemoveFriend(friend.id)}
 							/>
 						))
 					)}
@@ -103,13 +94,14 @@ export default function Profil () {
 					) : (
 						pending.map((req) => (
 							<FriendRequest
-								key={req.requestId}
-								avatar={req.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
-								name={req.username}
-								lastSeenAt={req.lastSeenAt}
-								link={`/profil/${req.username}`}
-								onAccept={() => handleAccept(req.requestId)}
-								onReject={() => handleReject(req.requestId)}
+								key={req.id}
+								avatar={req.user?.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
+								name={req.user?.username || req.userId}
+								wins={req.user?.wins ?? 0}
+								losses={req.user?.losses ?? 0}
+								link={"#"}
+								onAccept={() => handleAccept(req.id)}
+								onReject={() => handleReject(req.id)}
 							/>
 						))
 					)}

@@ -19,7 +19,7 @@ export const api = {
   get: (path: string, token?: string) =>
     fetch(`${API_URL}${path}`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
-    }).then(handleResponse),
+    }).then(parseJSON),
 
   post: (path: string, data: any, token?: string) =>
     fetch(`${API_URL}${path}`, {
@@ -29,7 +29,7 @@ export const api = {
         ...(token && { Authorization: `Bearer ${token}` }),
       },
       body: JSON.stringify(data),
-    }).then(handleResponse),
+    }).then(parseJSON),
 
   patch: (path: string, data: any, token?: string) =>
     fetch(`${API_URL}${path}`, {
@@ -39,11 +39,11 @@ export const api = {
         ...(token && { Authorization: `Bearer ${token}` }),
       },
       body: JSON.stringify(data),
-    }).then(handleResponse),
+    }).then(parseJSON),
 
   delete: (path: string, token?: string) =>
     fetch(`${API_URL}${path}`, {
       method: 'DELETE',
       headers: token ? { Authorization: `Bearer ${token}` } : {},
-    }).then(handleResponse),
+    }).then(parseJSON),
 };

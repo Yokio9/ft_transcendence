@@ -7,6 +7,11 @@ import {
 	TabPanel,
 } from "@material-tailwind/react";
 import LifetimeScore from "./LifetimeScore";
+import DayScore from "./DayScore";
+
+// Ceci est hardcodé et fait office d'exemple
+// Il faudra faire afficher l'historique des match dans un loop comme .map ou autre
+// Il faudra également envoyer les vraies valeures à LifetimeScore et DayScore
 export function Overview({ userId, variant = "light" }: { userId: string; variant?: "dark" | "light" }) {
 	const [activeTab, setActiveTab] = React.useState("online");
 	const isDark = variant === "dark";
@@ -18,6 +23,8 @@ export function Overview({ userId, variant = "light" }: { userId: string; varian
 			content: (
 				<div className={`overflow-y-auto h-[55vh] [@media(width<=500px)]:w-[50vh] ${isDark ? "text-white" : "text-gray-900"}`}>
 					<LifetimeScore userId={userId} variant={variant} />
+					<DayScore variant={variant} />
+					<DayScore variant={variant} />
 				</div>
 			)
 		},
@@ -27,6 +34,7 @@ export function Overview({ userId, variant = "light" }: { userId: string; varian
 			content: (
 				<div className={`overflow-y-auto h-[55vh] my-0 [@media(width<=500px)]:w-[50vh] ${isDark ? "text-white" : "text-gray-900"}`}>
 					<LifetimeScore userId={userId} variant={variant} />
+					<DayScore variant={variant} />
 				</div>
 			)
 		},

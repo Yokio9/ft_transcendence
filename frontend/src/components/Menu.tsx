@@ -27,9 +27,9 @@ export default function Menu() {
 	const { stopMusic } = useAudio();
 	const router = useRouter();
 
-    const handleLogout = async () => {
+    const handleLogout = () => {
         stopMusic();
-        await logout();
+        logout();
         router.push("/");
     };
 

@@ -26,7 +26,7 @@ export default function History () {
 					<p className={isDark ? "text-white/60" : "text-gray-600"}>{user.email}</p>
 				</div>
 				<div>
-					<Overview userId={user.id} variant={isDark ? "dark" : "light"} />
+					<Overview userId={user.username} variant={isDark ? "dark" : "light"} />
 				</div>
 			</div>
 		</>
