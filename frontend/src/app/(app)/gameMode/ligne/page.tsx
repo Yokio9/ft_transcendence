@@ -121,7 +121,7 @@ export default function Ligne () {
 	return (
 		<>
 			<VideoBackground src={`/${theme}/ligne/videos/background.mp4`}/>
-			<div className="flex flex-wrap content-center gap-10 mx-15 justify-center h-[65vh]">
+			<div className="flex flex-wrap items-start gap-10 mx-15 justify-center h-[65vh] pt-[2vh]">
 					<BoardOnline
 						board={board}
 						win={win}
@@ -130,7 +130,7 @@ export default function Ligne () {
 						theme={theme}
 						onMove={handleMove}
 					/>
-				<div className="flex flex-col items-center gap-5 [@media(width>=1088px)]:gap-10 w-96 justify-end">
+				<div className="flex flex-col items-center gap-5 [@media(width>=1088px)]:gap-10 w-96">
 					<ChatOnline
 					gameId={gameId}
 					playerNumber={playerNumber}
