@@ -97,6 +97,7 @@ export const deleteMe = async (req: AuthRequest, res: Response) => {
     const userId = req.user!.userId;
     await prisma.$transaction([
       prisma.friendship.deleteMany({ where: { OR: [{ userId }, { friendId: userId }] } }),
+      prisma.tournamentParticipant.deleteMany({ where: { userId } }),
       prisma.user.update({
         where: { id: userId },
         data: {
@@ -106,6 +107,12 @@ export const deleteMe = async (req: AuthRequest, res: Response) => {
           avatarUrl: null,
           isOnline: false,
           lastSeenAt: new Date(),
+          oauthProvider: null,
+          oauthId: null,
+          oauthLogin: null,
+          winStreak: 0,
+          blockedUsers: { set: [] },
+          blockedBy: { set: [] },
         },
       }),
     ]);

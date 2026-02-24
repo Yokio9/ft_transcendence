@@ -97,13 +97,20 @@ export default function SignUp() {
 					</a>
 				</div>
 
-				<p className="text-center text-sm/6 text-gray-600">
+			<div className="mt-4 backdrop-blur-md bg-white/40 border border-white/40 rounded-xl px-4 py-3 text-center">
+				<p className="text-sm/6 text-gray-700">
 					Vous avez déjà un compte ?{' '}
 					<Link
 						href='/signIn'
 						className="font-semibold text-indigo-600 hover:text-indigo-500">Se connecter
 					</Link>
 				</p>
+				<p className="mt-1 text-xs text-gray-500">
+					<Link href="/privacy" className="hover:text-gray-700 underline">Confidentialité</Link>
+					{' · '}
+					<Link href="/terms" className="hover:text-gray-700 underline">CGU</Link>
+				</p>
+			</div>
 			</div>
 		</div>
 	)

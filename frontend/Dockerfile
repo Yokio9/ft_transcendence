@@ -2,6 +2,8 @@ FROM node:20-alpine
 
 WORKDIR /app
 
+ENV NPM_CONFIG_UPDATE_NOTIFIER=false
+
 COPY package.json ./
 RUN npm install --legacy-peer-deps
 

@@ -100,39 +100,50 @@ export default function ChatOnline({ gameId, playerNumber }: ChatOnlineProps) {
 		};
 	}, [gameId, socket]);
 
-	const messagesStyle = `border border-black ${active ? 'bg-gray-300' : 'invisible'} flex-col w-full gap-2 overflow-y-auto`;
 	const chatStyle = `
-		flex flex-col h-44
-		[@media(width>=1088px)]:h-9/12 w-96
-		[@media(width<=400px)]:h-32
-		[@media(width<=400px)]:w-60`;
+		flex flex-col h-52 max-h-52
+		[@media(width>=1088px)]:max-h-[50vh] [@media(width>=1088px)]:h-[50vh] w-[28rem]
+		[@media(width<=400px)]:h-36 [@media(width<=400px)]:max-h-36
+		[@media(width<=400px)]:w-72`;
 
 	return (
-		<div className={chatStyle}>
-			<div className={`${messagesStyle} flex flex-1`} ref={messagesRef}>
-				{chatMessages.map((msg) => (
-					<p key={msg.id} className="break-all px-2">
-						<span className="text-yellow-800">{msg.username}</span>
-						<span>{` : ${msg.message}`}</span>
-					</p>
-				))}
-				{isTyping && <div className="text-gray-600 italic px-2">Votre adversaire écrit...</div>}
-			</div>
+		<div className={`${chatStyle} relative overflow-hidden rounded-lg ${active ? 'border border-gray-600' : ''}`}>
+			<video
+				className={`absolute inset-0 w-full h-full object-cover transition-opacity ${active ? 'opacity-100' : 'opacity-0'}`}
+				src="/shared/video/background-chat.mp4"
+				autoPlay
+				loop
+				muted
+				playsInline
+			/>
+			<div className={`absolute inset-0 bg-black/40 transition-opacity ${active ? 'opacity-100' : 'opacity-0'}`} />
+			<div className="relative flex flex-col h-full min-h-0">
+				<div className={`flex-1 min-h-0 overflow-y-auto transition-opacity ${active ? 'opacity-100' : 'opacity-0'}`} ref={messagesRef}>
+					{chatMessages.map((msg) => (
+						<p key={msg.id} className="break-all px-2 text-white">
+							<span className="text-yellow-400">{msg.username}</span>
+							<span>{` : ${msg.message}`}</span>
+						</p>
+					))}
+					{isTyping && <div className="text-gray-400 italic px-2">Votre adversaire écrit...</div>}
+				</div>
 
-			<div className="flex bg-gray-500 px-2 pb-1 gap-5 border border-black">
+				<div className="flex bg-black/50 px-2 pb-1 gap-5 border border-gray-600 rounded">
 				<input
-					placeholder="Envoyez un message à un ami"
+					placeholder="Envoyez un message"
 					value={inputText}
+					maxLength={500}
 					onChange={(e) => setInputText(e.target.value)}
-					onKeyDown={handleKeyDown}
-					onFocus={handleFocus}
-					onBlur={handleBlur}
-					className="flex-1"
-				/>
-				<button
-					className="font-bold text-2xl mr-4"
-					ref={buttonRef}
-					onClick={sendMessage}>↲</button>
+						onKeyDown={handleKeyDown}
+						onFocus={handleFocus}
+						onBlur={handleBlur}
+						className="flex-1 bg-transparent text-white placeholder-white/70 outline-none"
+					/>
+					<button
+						className="font-bold text-2xl mr-4 text-white"
+						ref={buttonRef}
+						onClick={sendMessage}>↲</button>
+				</div>
 			</div>
 		</div>
 	);
