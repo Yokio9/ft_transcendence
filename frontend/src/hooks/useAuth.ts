@@ -43,5 +43,13 @@ export function useAuth() {
     return res;
   };
 
-  return { user, loading, login, logout, register };
+  const refreshUser = async () => {
+    const token = localStorage.getItem('token');
+    if (token) {
+        const updated = await api.get('/users/me', token);
+        setUser(updated);
+    }
+  };
+
+  return { user, loading, login, logout, register, refreshUser };
 }

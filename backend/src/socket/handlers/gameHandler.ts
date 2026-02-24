@@ -5,6 +5,7 @@ import {
   tryCreateGame,
   findGameBySocket,
   removeGame,
+  isBoardFull,
 } from "../utils/onlineGame";
 import { prisma } from '../../lib/prisma';
 import { checkWinner } from "../utils/winLogic";
@@ -14,10 +15,19 @@ import { placePiece } from '../utils/onlineGame';
 export function setupGameHandlers(io: Server, socket: Socket) {
 
   socket.on("game:join-queue", async () => {
+
+    const user = await prisma.user.findUnique({
+      where: { id: socket.data.userId },
+      select: { username: true }
+    })
+
+	  if (!user) return;
+
     addToQueue({
       userId: socket.data.userId,
       socketId: socket.id,
-      socket
+      socket,
+      username: user.username
     });
 
     const game = tryCreateGame();
@@ -74,6 +84,11 @@ export function setupGameHandlers(io: Server, socket: Socket) {
     let rowPlaced = placePiece(game.board, column, playerNumber);
     if (rowPlaced === -1) return;
 
+    await prisma.game.update({
+      where: { id: game.id },
+      data: { boardState: game.board }
+    });
+
     const isWinner = checkWinner(game.board, column, rowPlaced, playerNumber);
 
     if (isWinner) {
@@ -92,7 +107,23 @@ export function setupGameHandlers(io: Server, socket: Socket) {
           winnerId: winnerId,
           status: 'FINISHED',
           finishedAt: new Date()
-        }
+		    }
+      });
+
+      removeGame(game.id);
+      return;
+    }
+
+    if (isBoardFull(game.board)) {
+      io.to(game.id).emit("game:move", {
+        board: game.board,
+        currentPlayer: null
+      });
+      io.to(game.id).emit("game:draw");
+
+      await prisma.game.update({
+        where: { id: game.id },
+        data: { status: 'FINISHED', finishedAt: new Date() }
       });
 
       removeGame(game.id);
@@ -111,11 +142,16 @@ export function setupGameHandlers(io: Server, socket: Socket) {
   });
 
 
-  socket.on("disconnect", () => {
+  socket.on("disconnect", async () => {
     removeFromQueue(socket.id);
 
     const game = findGameBySocket(socket.id);
     if (!game) return;
+
+	await prisma.game.update({
+		where: { id: game.id },
+		data: { status: 'FINISHED', finishedAt: new Date() }
+	});
 
     socket.to(game.id).emit("game:player_left");
     removeGame(game.id);

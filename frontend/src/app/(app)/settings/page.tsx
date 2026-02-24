@@ -2,7 +2,7 @@
 import { useTheme } from "@/src/context/ThemeContext";
 import { useAuth } from "@/src/hooks";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { api } from "@/src/lib/api";
 import Image from "next/image"
 import Input from "@/src/components/Input"
@@ -11,12 +11,15 @@ import VideoBackground from "@/src/components/VideoBackground";
 export default function Settings() {
 
 	const { theme } = useTheme();
-	const { user, loading, logout } = useAuth();
+	const { user, loading, logout, refreshUser } = useAuth();
 	const router = useRouter();
 	const [username, setUsername] = useState("");
 	const [message, setMessage] = useState("");
 	const [showDeleteModal, setShowDeleteModal] = useState(false);
 	const [deleting, setDeleting] = useState(false);
+
+	const fileInputRef = useRef<HTMLInputElement>(null);
+	const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
 
 	useEffect(() => {
 		if (!loading && !user) router.push("/");
@@ -25,21 +28,21 @@ export default function Settings() {
 
 	if (loading || !user) return <p>Chargement...</p>;
 
-	const hasChanges = username !== user.username;
+	const hasChanges = user.username !== username;
 
-	const handleSave = async (e: React.FormEvent) => {
-		e.preventDefault();
-		setMessage("");
-		try {
-			const token = localStorage.getItem("token");
-			await api.patch("/users/me", { username }, token!);
-			setMessage("Modifications enregistrées !");
-			setTimeout(() => setMessage(""), 3000);
-		} catch (err: any) {
-			setMessage(err.message || "Erreur lors de la sauvegarde");
-			setTimeout(() => setMessage(""), 5000);
-		}
-	};
+    const handleSave = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setMessage("");
+        try {
+            const token = localStorage.getItem("token");
+            await api.patch("/users/me", { username }, token!);
+            setMessage("Modifications enregistrées !");
+        } catch (err: any) {
+            setMessage(err.message || "Erreur");
+        }
+
+		await refreshUser();
+    };
 
 	const handleDeleteAccount = async () => {
 		setDeleting(true);
@@ -55,6 +58,26 @@ export default function Settings() {
 		} finally {
 			setDeleting(false);
 		}
+	};
+
+	const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+		const file = e.target.files?.[0];
+		if (!file) return;
+
+		setAvatarPreview(URL.createObjectURL(file));
+
+		const token = localStorage.getItem('token');
+		const formData = new FormData();
+		formData.append('avatar', file);
+
+		await fetch('/api/users/me/avatar', {
+			method: 'POST',
+			body: formData,
+			headers: { Authorization: `Bearer ${token}` }
+		});
+
+		await refreshUser();
+		window.dispatchEvent(new Event('avatar-updated'));
 	};
 
 	const isDark = theme !== 'themes';
@@ -77,23 +100,26 @@ export default function Settings() {
 			<VideoBackground src={`/${theme}/profil/videos/background.mp4`} />
 			<div className={`flex flex-col m-5 w-full max-w-lg rounded-3xl p-6 md:p-10 gap-2 shadow-[0_4px_30px_rgba(0,0,0,0.3)] ${cardClass}`}
 				style={!isDark ? { backgroundImage: "url('/themes/profil/images/background_profil.jpg')" } : undefined}>
-				<div className={`relative border-2 rounded-full bg-white overflow-hidden aspect-square w-32 shrink-0 self-center shadow-lg ${isDark ? "border-white/30" : "border-gray-200"}`}>
-					<Image
-						src={user.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
-						alt="Profil"
-						fill
-						className="object-cover"
-					/>
-				</div>
-				<div className="w-full pt-3 flex justify-center">
-					<p className={`font-bold tracking-tight cursor-pointer transition-all ${
-						isDark
-							? "text-indigo-400 hover:text-indigo-300"
-							: "text-indigo-700 backdrop-blur-md bg-white/40 border border-white/40 rounded-xl px-5 py-2 shadow-sm hover:bg-white/60"
-					}`}>
-						Modifier mon avatar
-					</p>
-				</div>
+				<div className={`relative border-2 rounded-full bg-white overflow-hidden aspect-square w-32 shrink-0 self-center shadow-lg ${isDark ? "border-white/30" : "border-gray-200"} group`}
+                    onClick={() => fileInputRef.current?.click()}>
+                    <Image
+                        src={avatarPreview || user.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
+                        alt="Profil"
+                        fill
+                        className="absolute inset-0 w-full h-full object-cover object-center"
+                    />
+                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-full">
+                        <span className="text-white text-xs font-bold text-center">Changer photo</span>
+                    </div>
+                    <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleAvatarChange}
+                    />
+                </div>
+
 				<div className="mt-5">
 					<form onSubmit={handleSave} className="space-y-6">
 						<Input
@@ -112,20 +138,6 @@ export default function Settings() {
 							variant={inputVariant}
 							disabled
 						/>
-						{/* Database ne prends pas encore en charge les changements de pass, pas besoin pour OAuth, a voir prochaine reunion
-						<Input
-							type="password"
-							label="Mot de passe actuel"
-							name="password"
-							variant="light"
-						/>
-						<Input
-							type="password"
-							label="Nouveau mot de passe"
-							name="password"
-							variant="light"
-						/>
-						*/}
 
 						{message && (
 						<div className={`px-4 py-3 rounded-xl text-center font-semibold transition-all duration-300 ${

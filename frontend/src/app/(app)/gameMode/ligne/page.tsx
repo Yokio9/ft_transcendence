@@ -72,6 +72,11 @@ export default function Ligne () {
 	  }
 	});
 
+	socket.on('game:draw', () => {
+	  setWin(0);
+	  //TODO: gérer les nuls
+	});
+
 	socket.on('game:player_left', () => {
 	  alert('Votre adversaire a quitté la partie.');
 	  window.location.href = '/gameMode';
@@ -83,6 +88,7 @@ export default function Ligne () {
 	  socket.off('game:move');
 	  socket.off('game:winner');
 	  socket.off('game:player_left');
+	  socket.off('game:draw');
 
 	  leaveTimeoutRef.current = setTimeout(() => {
 		socket.emit('game:leave');
