@@ -44,6 +44,22 @@ export default function Settings() {
 		await refreshUser();
     };
 
+	const handleDeleteAccount = async () => {
+		setDeleting(true);
+		try {
+			const token = localStorage.getItem("token");
+			await api.delete("/users/me", token!);
+			logout();
+			router.push("/");
+		} catch {
+			setMessage("Erreur lors de la suppression du compte");
+			setTimeout(() => setMessage(""), 5000);
+			setShowDeleteModal(false);
+		} finally {
+			setDeleting(false);
+		}
+	};
+
 	const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
 		const file = e.target.files?.[0];
 		if (!file) return;
@@ -84,25 +100,25 @@ export default function Settings() {
 			<VideoBackground src={`/${theme}/profil/videos/background.mp4`} />
 			<div className={`flex flex-col m-5 w-full max-w-lg rounded-3xl p-6 md:p-10 gap-2 shadow-[0_4px_30px_rgba(0,0,0,0.3)] ${cardClass}`}
 				style={!isDark ? { backgroundImage: "url('/themes/profil/images/background_profil.jpg')" } : undefined}>
-				<div className={`relative border-2 rounded-full bg-white overflow-hidden aspect-square w-32 shrink-0 self-center shadow-lg ${isDark ? "border-white/30" : "border-gray-200"}`}
-					onClick={() => fileInputRef.current?.click()}>
-					<Image
-						src={avatarPreview || user.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
-						alt="Profil"
-						fill
-						className="absolute inset-0 w-full h-full object-cover object-center"
-					/>
-					<div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-full">
-						<span className="text-white text-xs font-bold text-center">Changer photo</span>
-					</div>
-					<input
-						ref={fileInputRef}
-						type="file"
-						accept="image/*"
-						className="hidden"
-						onChange={handleAvatarChange}
-					/>
-				</div>
+				<div className={`relative border-2 rounded-full bg-white overflow-hidden aspect-square w-32 shrink-0 self-center shadow-lg ${isDark ? "border-white/30" : "border-gray-200"} group`}
+                    onClick={() => fileInputRef.current?.click()}>
+                    <Image
+                        src={avatarPreview || user.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
+                        alt="Profil"
+                        fill
+                        className="absolute inset-0 w-full h-full object-cover object-center"
+                    />
+                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-full">
+                        <span className="text-white text-xs font-bold text-center">Changer photo</span>
+                    </div>
+                    <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleAvatarChange}
+                    />
+                </div>
 
 				<div className="mt-5">
 					<form onSubmit={handleSave} className="space-y-6">

@@ -2,6 +2,7 @@
 import { useTheme } from "@/src/context/ThemeContext";
 import { useAuth } from "@/src/hooks";
 import { useFriends } from "@/src/hooks";
+import { useStats } from "@/src/hooks";
 import Image from "next/image";
 import VideoBackground from "@/src/components/VideoBackground";
 import React, { useEffect, useState } from "react";
@@ -13,7 +14,10 @@ import FriendRequest from "@/src/components/FriendRequest";
 export default function Profil() {
 	const { theme } = useTheme();
 	const { user, loading } = useAuth();
-	const { getFriends, getPending, sendRequest, accept, reject, searchUsers } = useFriends();
+	const { getFriends, getPending, sendRequest, accept, reject, searchUsers, removeFriend } = useFriends();
+
+	const { getUserStats } = useStats();
+	const [friendsWithStats, setFriendsWithStats] = useState<any[]>([]);
 
 	const [activeTab, setActiveTab] = useState("Friends");
 	const [searchValue, setSearchValue] = useState("");
@@ -27,9 +31,17 @@ export default function Profil() {
 
 	useEffect(() => {
 		if (!user) return;
-		getFriends().then(setFriends).catch(console.error);
-		getPending().then(setPending).catch(console.error);
-	}, [user]);
+        getFriends().then(async (friends) => {
+            const friendsStats = await Promise.all(
+                friends.map(async (friend: any) => {
+                    const stats = await getUserStats(friend.id);
+                    return { ...friend, ...stats };
+                })
+            );
+            setFriendsWithStats(friendsStats);
+        }).catch(console.error);
+        getPending().then(setPending).catch(console.error);
+    }, [user]);
 
 	useEffect(() => {
 		if (activeTab !== "Search") return;
@@ -53,6 +65,19 @@ export default function Profil() {
 			setFeedback(err.message || "Erreur");
 		}
 		setTimeout(() => setFeedback(""), 3000);
+	};
+
+	const handleRemoveFriend = async (userId: string) => {
+		await removeFriend(userId);
+		getFriends().then(async (friends) => {
+			const friendsStats = await Promise.all(
+				friends.map(async (friend: any) => {
+					const stats = await getUserStats(friend.id);
+					return { ...friend, ...stats };
+				})
+			);
+			setFriendsWithStats(friendsStats);
+		});
 	};
 
 	const handleAccept = async (requestId: string) => {
@@ -83,18 +108,19 @@ export default function Profil() {
 			value: "Friends",
 			content: (
 				<div className="overflow-y-auto h-[30vh] flex flex-col">
-					{friends.length === 0 ? (
+					{friendsWithStats.length === 0 ? (
 						<p className={`text-center py-4 ${mutedClass}`}>Aucun ami pour le moment</p>
 					) : (
-						friends.map((friend) => (
+						friendsWithStats.map((friend) => (
 							<FriendInfo
 								key={friend.id}
 								avatar={friend.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
 								name={friend.username}
 								wins={friend.wins ?? 0}
 								losses={friend.losses ?? 0}
-								link={`/profil/${friend.id}`}
+								link={`/profil/${friend.username}`}
 								action="remove"
+								onClick={() => handleRemoveFriend(friend.id)}
 							/>
 						))
 					)}
@@ -116,7 +142,7 @@ export default function Profil() {
 								name={req.username}
 								wins={req.wins ?? 0}
 								losses={req.losses ?? 0}
-								link={`/friends/request/${req.requestId}`}
+								link={`/profil/${req.id}`}
 								onAccept={() => handleAccept(req.requestId)}
 								onReject={() => handleReject(req.requestId)}
 							/>
@@ -183,15 +209,6 @@ export default function Profil() {
 			)
 		},
 	];
-
-	if (loading) return <p>Chargement...</p>;
-	if (!user) return <p>Non connecté</p>;
-
-	const isDark = theme !== 'themes';
-
-	const cardClass = isDark
-		? "backdrop-blur-md bg-black/40 border border-white/20"
-		: "bg-cover bg-center border border-white/20";
 
 	return (
 		<>
