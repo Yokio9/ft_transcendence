@@ -1,4 +1,5 @@
 'use client'
+import Link from "next/link"
 import NewTabLink from "./NewTabLink"
 import { useTheme } from "@/src/context/ThemeContext";
 
@@ -11,6 +12,12 @@ export default function Footer() {
 			<NewTabLink login="jquinodo" />
 			<NewTabLink login="aledos-s" />
 			<NewTabLink login="rtari-ca" />
+			<div className={`flex gap-2 text-xs font-normal ${isLight ? "text-gray-500" : "text-white/50"}`}>
+				<Link href="/privacy" className="hover:underline">Confidentialité</Link>
+				<span>·</span>
+				<Link href="/terms" className="hover:underline">CGU</Link>
+			</div>
 		</div>
 	)
 }
+
