@@ -111,20 +111,23 @@ export default function Ligne () {
 				<Image
 					src={`/${theme}/ligne/images/ligne.gif`}
 					alt="ligne"
-					width={400}
-					height={400}
+					width={800}
+					height={600}
+					className="w-[60vw] md:w-[40vw] lg:w-[30vw] h-auto"
 				/>
 
-				<p className="text-black text-2xl">
-					En attente d&apos;un adversaire...
-				</p>
+				<div className="backdrop-blur-md bg-white/10 border border-white/20 rounded-2xl px-8 py-5 text-center shadow-lg">
+					<p className="text-black text-2xl drop-shadow-md">
+						En attente d&apos;un adversaire...
+					</p>
+				</div>
 		  	</div>
 		</>
 	)}
 	return (
 		<>
 			<VideoBackground src={`/${theme}/ligne/videos/background.mp4`}/>
-			<div className="flex flex-wrap content-center gap-10 mx-15 justify-center h-[65vh]">
+			<div className="flex flex-wrap items-start gap-10 mx-15 justify-center h-[65vh] pt-[2vh]">
 					<BoardOnline
 						board={board}
 						win={win}
@@ -133,7 +136,7 @@ export default function Ligne () {
 						theme={theme}
 						onMove={handleMove}
 					/>
-				<div className="flex flex-col items-center gap-5 [@media(width>=1088px)]:gap-10 w-96 justify-end">
+				<div className="flex flex-col items-center gap-5 [@media(width>=1088px)]:gap-10 w-96">
 					<ChatOnline
 					gameId={gameId}
 					playerNumber={playerNumber}

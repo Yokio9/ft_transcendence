@@ -184,13 +184,20 @@ export default function Profil() {
 		},
 	];
 
+	if (loading) return <p>Chargement...</p>;
+	if (!user) return <p>Non connecté</p>;
+
+	const isDark = theme !== 'themes';
+
+	const cardClass = isDark
+		? "backdrop-blur-md bg-black/40 border border-white/20"
+		: "bg-cover bg-center border border-white/20";
+
 	return (
 		<>
-			<VideoBackground src={`/${theme}/profil/videos/background.mp4`} />
-			<div
-				className={`h-full min-h-[50vh] m-5 w-[80vh] flex flex-col border border-white/20 rounded-4xl p-5 md:p-8 gap-2 bg-cover bg-center shadow-[0_4px_30px_rgba(0,0,0,0.3)] ${cardClass}`}
-				style={!isDark ? { backgroundImage: "url('/themes/profil/images/background_profil.jpg')" } : undefined}
-			>
+			<VideoBackground src={`/${theme}/profil/videos/background.mp4`}/>
+			<div className={`h-full min-h-[50vh] m-5 w-full max-w-lg flex flex-col rounded-3xl p-5 md:p-8 gap-2 shadow-[0_4px_30px_rgba(0,0,0,0.3)] ${cardClass}`}
+				style={!isDark ? { backgroundImage: "url('/themes/profil/images/background_profil.jpg')" } : undefined}>
 				<div className={`relative border-2 rounded-full bg-white overflow-hidden aspect-square w-32 shrink-0 self-center shadow-lg ${isDark ? "border-white/30" : "border-gray-200"}`}>
 					<Image
 						src={user.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
@@ -199,21 +206,29 @@ export default function Profil() {
 						className="object-cover"
 					/>
 				</div>
-
-				<div className={`flex justify-between items-center font-semibold ${textClass}`}>
+				<div className={`flex justify-between items-center font-semibold ${isDark ? "text-white" : "text-gray-900"}`}>
 					<p className="text-lg">{user.username}</p>
-					<span className={`text-sm font-bold px-3 py-1 rounded-full ${isDark ? "bg-green-500/20 text-green-400 border border-green-400/30" : "bg-green-500 text-white shadow-md"}`}>
+					<span className={`text-sm font-bold px-3 py-1 rounded-full ${
+						isDark
+							? "bg-green-500/20 text-green-400 border border-green-400/30"
+							: "bg-green-500 text-white shadow-md"
+					}`}>
 						En ligne
 					</span>
 				</div>
-
-				<div className={`inline-flex self-start rounded-xl px-4 py-2 text-sm font-medium ${isDark ? "text-white/70" : "backdrop-blur-md bg-white/40 border border-white/40 text-gray-700 shadow-sm"}`}>
+				<div className={`inline-flex self-start rounded-xl px-4 py-2 text-sm font-medium ${
+					isDark
+						? "text-white/70"
+						: "backdrop-blur-md bg-white/40 border border-white/40 text-gray-700 shadow-sm"
+				}`}>
 					Membre depuis {new Date(user.createdAt).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
 				</div>
-
-				<div className={`border my-4 ${dividerClass}`} />
-
-				<Tabs value={activeTab} className={`rounded-lg ${isDark ? "border border-white/20" : "backdrop-blur-md bg-white/30 border border-white/40 shadow-sm"}`}>
+				<div className={`border my-4 ${isDark ? "border-white/20" : "border-gray-300"}`} />
+				<Tabs value={activeTab} className={`rounded-lg ${
+					isDark
+						? "border border-white/20"
+						: "backdrop-blur-md bg-white/30 border border-white/40 shadow-sm"
+				}`}>
 					<TabsHeader
 						className={`rounded-none border-b bg-transparent p-0 ${isDark ? "border-white/20" : "border-white/40"}`}
 						indicatorProps={{
@@ -226,7 +241,11 @@ export default function Profil() {
 								key={value}
 								value={value}
 								onClick={() => setActiveTab(value)}
-								className={`text-2xl py-3 ${activeTab !== value ? mutedClass : `${textClass} font-bold`}`}
+								className={`text-2xl py-3 ${
+									activeTab !== value
+										? (isDark ? "text-white/40" : "text-gray-400")
+										: (isDark ? "text-white font-bold" : "text-gray-900 font-bold")
+								}`}
 								placeholder={undefined}
 							>
 								{label}
@@ -243,5 +262,5 @@ export default function Profil() {
 				</Tabs>
 			</div>
 		</>
-	);
+	)
 }

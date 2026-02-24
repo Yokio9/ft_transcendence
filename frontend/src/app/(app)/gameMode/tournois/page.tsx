@@ -228,18 +228,24 @@ export default function Tournois() {
             alt="Tournois"
             width={800}
             height={600}
-            style={{ width: 'auto', height: 'auto' }}
+            className="w-[60vw] md:w-[40vw] lg:w-[30vw] h-auto"
           />
-          {waiting ? (
-            <p className="text-black text-2xl">
-              En attente d&apos;adversaires... (4 joueurs)
-            </p>
-          ) : (
-            <>
-              <p className="text-black text-2xl">Nous vous avons trouvé un adversaire</p>
-              <p className="text-black text-2xl">La partie commencera dans {count}</p>
-            </>
-          )}
+					<div className="backdrop-blur-md bg-white/10 border border-white/20 rounded-2xl px-8 py-5 text-center shadow-lg">
+					{waiting ? (
+          	<p className="text-black text-2xl drop-shadow-md">
+            	En attente d&apos;adversaires... (4 joueurs)
+						</p>
+					) : (
+						<>
+							<p className="text-black text-2xl drop-shadow-md">
+								Nous vous avons trouvé un adversaire
+							</p>
+							<p className="text-black text-2xl drop-shadow-md">
+								La partie commencera dans {count}
+							</p>
+						</>
+					)}
+					</div>
         </div>
       </>
     );
@@ -256,19 +262,30 @@ export default function Tournois() {
             alt="Tournois"
             width={800}
             height={600}
-            style={{ width: 'auto', height: 'auto' }}
+            className="w-[60vw] md:w-[40vw] lg:w-[30vw] h-auto"
           />
-          {waitingForFinal ? (
-            <>
-              <p className="text-black text-2xl font-semibold">Vous avez gagné votre demi-finale !</p>
-              <p className="text-black text-xl">En attente de votre adversaire pour jouer la finale...</p>
-            </>
-          ) : (
-            <>
-              <p className="text-black text-2xl">Votre adversaire a terminé sa demi-finale</p>
-              <p className="text-black text-2xl">La Finale commencera dans {count}</p>
-            </>
-          )}
+					<div className="backdrop-blur-md bg-white/10 border border-white/20 rounded-2xl px-8 py-5 text-center shadow-lg">
+					{waitingForFinal ? (
+          	<>
+							<p className="text-black text-2xl font-semibold drop-shadow-md">
+								Vous avez gagné votre demi-finale !
+							</p>
+							<p className="text-black text-xl drop-shadow-md">
+								En attente de votre adversaire pour jouer la finale...
+							</p>
+						</>
+					) : (
+						<>
+							<p className="text-black text-2xl drop-shadow-md">
+								Votre adversaire a terminé sa demi-finale
+							</p>
+							<p className="text-black text-2xl drop-shadow-md">
+								La Finale commencera dans {count}
+							</p>
+						</>
+					)}
+					</div>
+
         </div>
       </>
     );

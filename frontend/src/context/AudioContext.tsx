@@ -56,20 +56,33 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     };
   }, [userInteracted]);
 
+  // Cleanup: stop music when provider unmounts (e.g. on logout navigation)
+  useEffect(() => {
+    return () => {
+      if (musicRef.current) {
+        musicRef.current.pause();
+        musicRef.current.currentTime = 0;
+        musicRef.current = null;
+      }
+    };
+  }, []);
+
+  const currentThemeRef = useRef('');
+  const currentMusicThemeRef = useRef('');
+
   const playMusic = useCallback((musicName: string, theme?: string) => {
-    // Ne pas rejouer si c'est déjà la même musique ET le même thème
-    if (currentTheme === musicName && currentMusicTheme === theme && musicRef.current && !musicRef.current.paused) {
+    if (currentThemeRef.current === musicName && currentMusicThemeRef.current === (theme || '') && musicRef.current) {
+      if (!musicRef.current.paused) return;
+      if (!userInteracted) return;
+      musicRef.current.play().catch(console.error);
       return;
     }
 
-    // Vérifier si le thème existe
     const themePath = theme ? `/${theme}` : '/themes';
     const musicPath = `${themePath}/home/audio/${musicName}.mp3`;
 
-    // Arrêter l'ancienne musique avec fade out
     if (musicRef.current) {
       const oldMusic = musicRef.current;
-      // Fade out rapide
       const fadeOut = setInterval(() => {
         if (oldMusic.volume > 0.05) {
           oldMusic.volume -= 0.05;
@@ -81,26 +94,22 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       }, 50);
     }
 
-    // Créer et jouer la nouvelle musique
     const newMusic = new Audio(musicPath);
     newMusic.loop = true;
     newMusic.volume = isMuted ? 0 : 1;
 
-    // Stocker la musique en attente
     pendingThemeRef.current = musicName;
     musicRef.current = newMusic;
+    currentThemeRef.current = musicName;
+    currentMusicThemeRef.current = theme || '';
     setCurrentTheme(musicName);
-    setCurrentMusicTheme(theme || '');
 
-    // Tenter de jouer (fonctionnera si l'utilisateur a déjà interagi)
     if (userInteracted) {
       newMusic.play().catch((err) => {
         console.log('Autoplay blocked:', err);
       });
-    } else {
-      console.log('En attente d\'une interaction utilisateur pour démarrer la musique...');
     }
-  }, [currentTheme, currentMusicTheme, isMuted, userInteracted]);
+  }, [isMuted, userInteracted]);
 
   const stopMusic = useCallback(() => {
     if (musicRef.current) {

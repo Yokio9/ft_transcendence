@@ -5,10 +5,11 @@ RUN apk add --no-cache openssl
 
 WORKDIR /app
 
-COPY package*.json ./
-RUN npm ci
+ENV NPM_CONFIG_UPDATE_NOTIFIER=false
 
+COPY package*.json ./
 COPY prisma ./prisma
+RUN npm ci
 RUN npx prisma generate
 
 COPY . .
