@@ -25,11 +25,19 @@ const parseBoardState = (boardState: unknown): number[][] => {
   return isValid ? (boardState as number[][]).map((row) => [...row]) : createEmptyBoard();
 };
 
-const countPieces = (board: number[][], player: 1 | 2): number =>
-  board.reduce(
-    (count, row) => count + row.reduce((rowCount, cell) => rowCount + (cell === player ? 1 : 0), 0),
-    0
-  );
+const countPieces = (board: number[][], player: 1 | 2): number => {
+  let pieceCount = 0;
+
+  for (const row of board) {
+    for (const cell of row) {
+      if (cell === player) {
+        pieceCount += 1;
+      }
+    }
+  }
+
+  return pieceCount;
+};
 
 const dropPiece = (board: number[][], column: number, player: 1 | 2): number => {
   for (let row = BOARD_ROWS - 1; row >= 0; row--) {
@@ -111,14 +119,16 @@ export const makeMove = async (req: AuthRequest, res: Response) => {
 
     const board = parseBoardState(game.boardState);
     const player: 1 | 2 = requesterId === game.player1Id ? 1 : 2;
-
     const p1Count = countPieces(board, 1);
     const p2Count = countPieces(board, 2);
     if (Math.abs(p1Count - p2Count) > 1) {
       return res.status(409).json({ error: 'Corrupted board state' });
     }
 
-    const expectedPlayer: 1 | 2 = p1Count <= p2Count ? 1 : 2;
+    let expectedPlayer: 1 | 2 = 1;
+    if (p1Count > p2Count) {
+      expectedPlayer = 2;
+    }
     if (player !== expectedPlayer) {
       return res.status(400).json({ error: 'Not your turn' });
     }
@@ -128,25 +138,39 @@ export const makeMove = async (req: AuthRequest, res: Response) => {
 
     const hasWinner = checkWinner(board, column, row, player);
     const isDraw = !hasWinner && board[0].every((cell) => cell !== 0);
+    const gameFinished = hasWinner || isDraw;
+
+    const updateData: {
+      boardState: number[][];
+      status?: 'FINISHED';
+      winnerId?: string | null;
+      finishedAt?: Date;
+    } = { boardState: board };
+
+    if (gameFinished) {
+      updateData.status = 'FINISHED';
+      updateData.winnerId = hasWinner ? requesterId : null;
+      updateData.finishedAt = new Date();
+    }
 
     const updatedGame = await prisma.game.update({
       where: { id },
-      data: {
-        boardState: board,
-        ...(hasWinner || isDraw
-          ? {
-              status: 'FINISHED',
-              winnerId: hasWinner ? requesterId : null,
-              finishedAt: new Date(),
-            }
-          : {}),
-      },
+      data: updateData,
     });
+
+    let nextPlayer: 1 | 2 | null = null;
+    if (!gameFinished) {
+      if (expectedPlayer === 1) {
+        nextPlayer = 2;
+      } else {
+        nextPlayer = 1;
+      }
+    }
 
     return res.json({
       game: updatedGame,
       move: { column, row, player },
-      nextPlayer: hasWinner || isDraw ? null : expectedPlayer === 1 ? 2 : 1,
+      nextPlayer,
       winnerId: hasWinner ? requesterId : null,
       isDraw,
     });
