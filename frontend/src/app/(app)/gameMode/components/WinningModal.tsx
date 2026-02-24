@@ -29,11 +29,14 @@ export default function WinningModal ({
 	if (mode === 'local') playerNumber = playerNumber === 1 ? 2 : 1;
 	const message: [string, string] = ['', ''];
 	if (winner === playerNumber) {
-		message[0] = 'Félicitations ';
+		message[0] = 'Félicitations joueur ' + playerNumber + ' !';
 		message[1] = 'Vous avez gagné la partie.';
+	} else if (winner === 3) {
+		message[0] = 'Égalité !';
+		message[1] = 'Vous vous êtes bien battu.';
 	} else {
-		message[0] = 'Dommage '
-		message[1] = 'Vous avez perdu.'
+		message[0] = 'Dommage joueur ' + playerNumber + ' !';
+		message[1] = 'Vous avez perdu.';
 	}
 	function playAgain (event: React.MouseEvent<HTMLButtonElement>) {
 		event.preventDefault();
@@ -45,7 +48,7 @@ export default function WinningModal ({
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>{message[0]} joueur {playerNumber} !</DialogTitle>
+					<DialogTitle>{message[0]}</DialogTitle>
 					<DialogDescription>
 						{message[1]}
 					</DialogDescription>

@@ -60,7 +60,8 @@ export function updateBoard(
 	col: number,
 	playerNumber: number,
 	setPlayerNumber: React.Dispatch<React.SetStateAction<number>>,
-	setWin: Dispatch<SetStateAction<number>>
+	setWin: Dispatch<SetStateAction<number>>,
+	colors: string[][]
 ) {
 	const newBoard = oldBoard.map(row => [...row]);
 	if (player === PLAYER_ONE_COLOR)
@@ -79,5 +80,7 @@ export function updateBoard(
 		setPlayer(PLAYER_ONE_COLOR);
 		setPlayerNumber(PLAYER_ONE_NBR);
 	}
+	if (colors.every(column => column.length === 6))
+		setWin(3);
 	setBoard(newBoard);
 }

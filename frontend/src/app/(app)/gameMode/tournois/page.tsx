@@ -146,9 +146,11 @@ export default function Tournois() {
     socket.on('game:winner', onWinner);
     socket.on('tournament:final', onFinal);
     socket.on('tournament:finished', onFinished);
-	socket.on('game:draw', () => {
-		//TODO: gérer les nuls
-	});
+
+    socket.on('game:draw', () => {
+      if (winRef.current === 0)
+        updateWin(3);
+    });
 
     return () => {
       socket.off('tournament:waiting', onWaiting);
@@ -166,7 +168,7 @@ export default function Tournois() {
     };
   }, []);
 
-  // Countdown 
+  // Countdown
   useEffect(() => {
     if (!opponentFound && !startingFinal) return;
     setCount(5);
