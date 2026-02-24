@@ -123,6 +123,14 @@ export const sendFriendRequest = async (req: AuthRequest, res: Response) => {
       return res.status(400).json({ error: 'Cannot add yourself' });
     }
 
+    const targetUser = await prisma.user.findUnique({
+      where: { id: friendId },
+      select: { id: true }
+    });
+    if (!targetUser) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
     const existing = await prisma.friendship.findFirst({
       where: {
         OR: [
