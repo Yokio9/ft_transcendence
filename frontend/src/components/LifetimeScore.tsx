@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useStats } from "@/src/hooks";
 
 type Stats = {
   wins: number;
@@ -15,19 +16,13 @@ type Props = {
 
 export default function LifetimeScore({ userId, variant = "light" }: Props) {
   const [stats, setStats] = useState<Stats | null>(null);
+  const { getUserStats } = useStats();
 
   useEffect(() => {
-    fetch(`/api/stats/${userId}`, { credentials: "include" })
-      .then(res => {
-        const text = res.text();
-        return text.then(t => {
-          try { return JSON.parse(t); }
-          catch { throw new Error("Le serveur a renvoyé une réponse invalide."); }
-        });
-      })
+    getUserStats(userId)
       .then(data => setStats(data))
       .catch(() => {});
-  }, [userId]);
+  }, [userId, getUserStats]);
 
   if (!stats) return <div>Chargement...</div>;
 

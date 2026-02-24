@@ -1,12 +1,33 @@
 'use client'
 import { useTheme } from "@/src/context/ThemeContext";
 import VideoBackground from "@/src/components/VideoBackground";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Leader from "@/src/components/Leader";
+import { useStats, useAuth } from "@/src/hooks";
+
+type LeaderboardEntry = {
+	userId: string;
+	username: string;
+	avatar: string | null;
+	wins: number;
+};
 
 export default function Leaderboard () {
 	const { theme } = useTheme();
+	const { user, loading } = useAuth();
+	const { getLeaderboard } = useStats();
+	const [leaders, setLeaders] = useState<LeaderboardEntry[]>([]);
+	const [error, setError] = useState("");
 	const isDark = theme !== 'themes';
+
+	useEffect(() => {
+		getLeaderboard()
+			.then((data) => setLeaders(Array.isArray(data) ? data : []))
+			.catch((err) => setError(err?.message || "Erreur chargement classement"));
+	}, [getLeaderboard]);
+
+	if (loading) return <p>Chargement...</p>;
+	if (!user) return <p>Non connecté</p>;
 
 	const cardClass = isDark
 		? "backdrop-blur-md bg-black/40 border border-white/20"
@@ -38,28 +59,21 @@ export default function Leaderboard () {
 							<div>victoire</div>
 						</div>
 					</div>
-					<Leader avatar={`/${theme}/profil/icons/avatar_1.png`}
-						rank={1} name="Valyn" gamesWon={30} winrate={12} link="#" variant={isDark ? "dark" : "light"} />
-					<Leader avatar={`/${theme}/profil/icons/avatar_1.png`}
-						rank={2} name="Leaf" gamesWon={30} winrate={12} link="#" variant={isDark ? "dark" : "light"} />
-					<Leader avatar={`/${theme}/profil/icons/avatar_1.png`}
-						rank={3} name="Jawgemo" gamesWon={30} winrate={12} link="#" variant={isDark ? "dark" : "light"} />
-					<Leader avatar={`/${theme}/profil/icons/avatar_1.png`}
-						rank={4} name="Trent" gamesWon={30} winrate={12} link="#" variant={isDark ? "dark" : "light"} />
-					<Leader avatar={`/${theme}/profil/icons/avatar_1.png`}
-						rank={5} name="Babybay" gamesWon={30} winrate={12} link="#" variant={isDark ? "dark" : "light"} />
-					<Leader avatar={`/${theme}/profil/icons/avatar_1.png`}
-						rank={6} name="JoshRT" gamesWon={30} winrate={12} link="#" variant={isDark ? "dark" : "light"} />
-					<Leader avatar={`/${theme}/profil/icons/avatar_1.png`}
-						rank={7} name="JoshRT" gamesWon={30} winrate={12} link="#" variant={isDark ? "dark" : "light"} />
-					<Leader avatar={`/${theme}/profil/icons/avatar_1.png`}
-						rank={7} name="JoshRT" gamesWon={30} winrate={12} link="#" variant={isDark ? "dark" : "light"} />
-					<Leader avatar={`/${theme}/profil/icons/avatar_1.png`}
-						rank={8} name="JoshRT" gamesWon={30} winrate={12} link="#" variant={isDark ? "dark" : "light"} />
-					<Leader avatar={`/${theme}/profil/icons/avatar_1.png`}
-						rank={9} name="JoshRT" gamesWon={30} winrate={12} link="#" variant={isDark ? "dark" : "light"} />
-					<Leader avatar={`/${theme}/profil/icons/avatar_1.png`}
-						rank={10} name="JoshRT" gamesWon={30} winrate={12} link="#" variant={isDark ? "dark" : "light"} />
+					{error && (
+						<p className={`px-3 py-2 text-sm ${isDark ? "text-red-300" : "text-red-600"}`}>{error}</p>
+					)}
+					{leaders.map((entry, index) => (
+						<Leader
+							key={entry.userId}
+							avatar={entry.avatar || `/${theme}/profil/icons/avatar_1.png`}
+							rank={index + 1}
+							name={entry.username}
+							gamesWon={entry.wins}
+							winrate={0}
+							link={`/profil/${entry.username}`}
+							variant={isDark ? "dark" : "light"}
+						/>
+					))}
 				</div>
 			</div>
 		</>

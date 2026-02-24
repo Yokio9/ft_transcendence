@@ -1,9 +1,12 @@
 'use client';
 import { api } from '../lib/api';
+import { useCallback } from 'react';
 
 export function useStats() {
-  const getUserStats = (userId: string) => api.get(`/stats/${userId}`);
-  const getLeaderboard = () => api.get('/stats/leaderboard');
+  const getToken = useCallback(() => localStorage.getItem('token') || '', []);
+
+  const getUserStats = useCallback((userId: string) => api.get(`/stats/${userId}`, getToken()), [getToken]);
+  const getLeaderboard = useCallback(() => api.get('/stats/leaderboard', getToken()), [getToken]);
 
   return { getUserStats, getLeaderboard };
 }

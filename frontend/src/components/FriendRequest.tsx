@@ -5,16 +5,14 @@ import Link from "next/link";
 export default function FriendRequest({
 	avatar,
 	name,
-	wins,
-	losses,
+	lastSeenAt,
 	link,
 	onAccept,
 	onReject,
 }: {
 	avatar: string
 	name: string
-	wins: number
-	losses: number
+	lastSeenAt?: string | null
 	link: string
 	onAccept?: () => void
 	onReject?: () => void
@@ -32,12 +30,26 @@ export default function FriendRequest({
 					<div className="font-semibold">
 						{name}
 					</div>
-					<p className="text-gray-500">{`${wins}V ${losses}D`}</p>
+					<p className="text-gray-500 text-sm">
+						{lastSeenAt ? `Vu le ${new Date(lastSeenAt).toLocaleDateString('fr-FR')}` : 'En attente'}
+					</p>
 				</div>
 			</div>
 			<div className="flex w-4/12 justify-between">
-				<FriendButton action="accept" onClick={onAccept} />
-				<FriendButton action="reject" onClick={onReject}/>
+				<div onClick={(e) => {
+					e.preventDefault();
+					e.stopPropagation();
+					onAccept?.();
+				}}>
+					<FriendButton action="accept" onClick={onAccept} />
+				</div>
+				<div onClick={(e) => {
+					e.preventDefault();
+					e.stopPropagation();
+					onReject?.();
+				}}>
+					<FriendButton action="reject" onClick={onReject}/>
+				</div>
 			</div>
 		</Link>
 	)

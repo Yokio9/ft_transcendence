@@ -46,7 +46,7 @@ export default function Settings() {
 		try {
 			const token = localStorage.getItem("token");
 			await api.delete("/users/me", token!);
-			logout();
+			await logout();
 			router.push("/");
 		} catch {
 			setMessage("Erreur lors de la suppression du compte");
