@@ -250,7 +250,7 @@ export async function notifyTournamentFinished(
   tournament.players.forEach((p) => {
     io.to(p.socketId).emit('tournament:finished', {
       tournamentId: tournament.id,
-      winnerUserId: winnerUsername,
+      winnerUsername,
     });
   });
 
