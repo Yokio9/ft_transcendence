@@ -109,6 +109,30 @@ export const oauth42Start = (req: Request, res: Response) => {
 
 const usedCodes = new Set<string>();
 
+const resolveOAuthUsername = async (rawLogin: string | undefined, email: string, oauthId: number): Promise<string> => {
+  const base = (rawLogin?.trim() || `user_${oauthId}`).toLowerCase();
+
+  const isAvailable = async (candidate: string) => {
+    const existing = await prisma.user.findUnique({
+      where: { username: candidate },
+      select: { email: true },
+    });
+    return !existing || existing.email === email;
+  };
+
+  if (await isAvailable(base)) return base;
+
+  const firstFallback = `${base}_42`;
+  if (await isAvailable(firstFallback)) return firstFallback;
+
+  for (let i = 1; i <= 50; i++) {
+    const candidate = `${base}_42_${i}`;
+    if (await isAvailable(candidate)) return candidate;
+  }
+
+  return `user_${oauthId}_${Date.now().toString().slice(-6)}`;
+};
+
 export const oauth42Callback = async (req: Request, res: Response) => {
   try {
     const code = req.query.code as string;
@@ -146,13 +170,32 @@ export const oauth42Callback = async (req: Request, res: Response) => {
     const me = await meRes.json() as OAuth42UserResponse;
 
     const email = me.email as string;
-    const username = (me.login as string) ?? `user_${me.id}`;
+    const username = await resolveOAuthUsername(me.login, email, me.id);
     const avatarUrl = me.image?.link as string | undefined;
+    const oauthLogin = me.login as string;
+    const oauthId = String(me.id);
 
     const user = await prisma.user.upsert({
       where: { email },
-      update: { username, avatarUrl, isOnline: true, lastSeenAt: new Date() },
-      create: { email, username, avatarUrl, isOnline: true, lastSeenAt: new Date() }
+      update: {
+        username,
+        avatarUrl,
+        isOnline: true,
+        lastSeenAt: new Date(),
+        oauthProvider: '42',
+        oauthId,
+        oauthLogin,
+      },
+      create: {
+        email,
+        username,
+        avatarUrl,
+        isOnline: true,
+        lastSeenAt: new Date(),
+        oauthProvider: '42',
+        oauthId,
+        oauthLogin,
+      }
     });
 
     console.log('[OAuth42] User authenticated:', user.id);
