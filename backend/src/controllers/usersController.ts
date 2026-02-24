@@ -37,7 +37,7 @@ export const getUserById = async (req: Request, res: Response) => {
 export const updateProfile = async (req: AuthRequest, res: Response) => {
   try {
     const { username } = req.body;
-    
+
     const user = await prisma.user.update({
       where: { id: req.user!.userId },
       data: { username },
