@@ -11,7 +11,10 @@ type BoardProps = {
 	mode: string,
 	level?: string,
 	theme: 'themes' | 'themes_2' | 'themes_3',
-	setGameId: Dispatch<SetStateAction<number>>
+	setGameId: Dispatch<SetStateAction<number>>,
+	onTurnChange?: (playerNumber: number) => void,
+	onGameEnd?: (winner: number) => void,
+	onFirstMove?: () => void
 }
 
 const themeBg = {
@@ -24,7 +27,10 @@ export default function Board ({
 	mode,
 	level= 'medium',
 	theme = 'themes',
-	setGameId
+	setGameId,
+	onTurnChange,
+	onGameEnd,
+	onFirstMove
 }: BoardProps) {
 	const { playSound } = useAudio();
 
@@ -37,6 +43,7 @@ export default function Board ({
 	const [line, setLine] = useState(0);
 	const [col, setCol] = useState(0);
 	const [modal, setModal] = useState(false);
+	const [firstMoveSent, setFirstMoveSent] = useState(false);
 
 	useEffect(() => {
 		playSound('start');
@@ -45,6 +52,10 @@ export default function Board ({
 	useEffect(() => {
 		if (colors.every(column => column.length === 0))
 			return;
+		if (!firstMoveSent) {
+			onFirstMove?.();
+			setFirstMoveSent(true);
+		}
 		updateBoard(player, setPlayer, board, setBoard, col, line, playerNumber, setPlayerNumber, setWin);
 	// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [colors])
@@ -59,6 +70,14 @@ export default function Board ({
 		}
 	// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [playerNumber, win])
+
+	useEffect(() => {
+		onTurnChange?.(playerNumber);
+	}, [playerNumber, onTurnChange]);
+
+	useEffect(() => {
+		if (win) onGameEnd?.(win);
+	}, [win, onGameEnd]);
 
 	useEffect(() => {
 		if (win) {

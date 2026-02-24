@@ -49,7 +49,6 @@ export default function SignIn() {
 						type="password"
 						name="password"
 						label="Mot de passe"
-						passwordForgotten={true}
 						autoComplete="current-password"
 						placeholder="********"
 						variant="light"
