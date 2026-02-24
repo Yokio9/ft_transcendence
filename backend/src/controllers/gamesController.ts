@@ -25,11 +25,19 @@ const parseBoardState = (boardState: unknown): number[][] => {
   return isValid ? (boardState as number[][]).map((row) => [...row]) : createEmptyBoard();
 };
 
-const countPieces = (board: number[][], player: 1 | 2): number =>
-  board.reduce(
-    (count, row) => count + row.reduce((rowCount, cell) => rowCount + (cell === player ? 1 : 0), 0),
-    0
-  );
+const countPieces = (board: number[][], player: 1 | 2): number => {
+  let pieceCount = 0;
+
+  for (const row of board) {
+    for (const cell of row) {
+      if (cell === player) {
+        pieceCount += 1;
+      }
+    }
+  }
+
+  return pieceCount;
+};
 
 const dropPiece = (board: number[][], column: number, player: 1 | 2): number => {
   for (let row = BOARD_ROWS - 1; row >= 0; row--) {
@@ -111,7 +119,6 @@ export const makeMove = async (req: AuthRequest, res: Response) => {
 
     const board = parseBoardState(game.boardState);
     const player: 1 | 2 = requesterId === game.player1Id ? 1 : 2;
-
     const p1Count = countPieces(board, 1);
     const p2Count = countPieces(board, 2);
     if (Math.abs(p1Count - p2Count) > 1) {
