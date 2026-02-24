@@ -95,27 +95,27 @@ export const uploadAvatar = async (req: AuthRequest, res: Response) => {
 export const deleteMe = async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.user!.userId;
-
-    await prisma.friendship.deleteMany({ where: { OR: [{ userId }, { friendId: userId }] } });
-    await prisma.tournamentParticipant.deleteMany({ where: { userId } });
-
-    await prisma.user.update({
-      where: { id: userId },
-      data: {
-        email: `deleted_${userId}@deleted.local`,
-        username: `deleted_${userId.slice(0, 8)}`,
-        password: null,
-        avatarUrl: null,
-        isOnline: false,
-        lastSeenAt: new Date(),
-        oauthProvider: null,
-        oauthId: null,
-        oauthLogin: null,
-        winStreak: 0,
-        blockedUsers: { set: [] },
-        blockedBy: { set: [] },
-      },
-    });
+    await prisma.$transaction([
+      prisma.friendship.deleteMany({ where: { OR: [{ userId }, { friendId: userId }] } }),
+      prisma.tournamentParticipant.deleteMany({ where: { userId } }),
+      prisma.user.update({
+        where: { id: userId },
+        data: {
+          email: `deleted_${userId}@deleted.local`,
+          username: `deleted_${userId.slice(0, 8)}`,
+          password: null,
+          avatarUrl: null,
+          isOnline: false,
+          lastSeenAt: new Date(),
+          oauthProvider: null,
+          oauthId: null,
+          oauthLogin: null,
+          winStreak: 0,
+          blockedUsers: { set: [] },
+          blockedBy: { set: [] },
+        },
+      }),
+    ]);
 
     return res.json({ message: 'Account deleted' });
   } catch (err) {

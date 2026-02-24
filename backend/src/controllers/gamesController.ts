@@ -2,6 +2,44 @@ import { Request, Response } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import { prisma } from '../lib/prisma';
 import { addPlayerToQueue, removePlayerFromQueue, findMatch } from '../utils/matchmaking';
+import { checkWinner } from '../socket/utils/winLogic';
+
+const BOARD_ROWS = 6;
+const BOARD_COLS = 7;
+
+const createEmptyBoard = (): number[][] =>
+  Array.from({ length: BOARD_ROWS }, () => Array(BOARD_COLS).fill(0));
+
+const parseBoardState = (boardState: unknown): number[][] => {
+  if (!Array.isArray(boardState) || boardState.length !== BOARD_ROWS) {
+    return createEmptyBoard();
+  }
+
+  const isValid = boardState.every(
+    (row) =>
+      Array.isArray(row) &&
+      row.length === BOARD_COLS &&
+      row.every((cell) => cell === 0 || cell === 1 || cell === 2)
+  );
+
+  return isValid ? (boardState as number[][]).map((row) => [...row]) : createEmptyBoard();
+};
+
+const countPieces = (board: number[][], player: 1 | 2): number =>
+  board.reduce(
+    (count, row) => count + row.reduce((rowCount, cell) => rowCount + (cell === player ? 1 : 0), 0),
+    0
+  );
+
+const dropPiece = (board: number[][], column: number, player: 1 | 2): number => {
+  for (let row = BOARD_ROWS - 1; row >= 0; row--) {
+    if (board[row][column] === 0) {
+      board[row][column] = player;
+      return row;
+    }
+  }
+  return -1;
+};
 
 export const createGame = async (req: AuthRequest, res: Response) => {
   try {
@@ -36,6 +74,8 @@ export const joinGame = async (req: AuthRequest, res: Response) => {
 
     const game = await prisma.game.findUnique({ where: { id } });
     if (!game) return res.status(404).json({ error: 'Game not found' });
+    if (game.player1Id === userId) return res.status(400).json({ error: 'Cannot join your own game' });
+    if (game.status !== 'WAITING') return res.status(400).json({ error: 'Game not joinable' });
     if (game.player2Id) return res.status(400).json({ error: 'Game full' });
 
     const updatedGame = await prisma.game.update({
@@ -55,13 +95,61 @@ export const joinGame = async (req: AuthRequest, res: Response) => {
 export const makeMove = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const { column } = req.body;
+    const requesterId = req.user!.userId;
+    const column = Number(req.body.column);
+    if (!Number.isInteger(column) || column < 0 || column >= BOARD_COLS) {
+      return res.status(400).json({ error: 'Invalid column' });
+    }
 
     const game = await prisma.game.findUnique({ where: { id } });
     if (!game) return res.status(404).json({ error: 'Game not found' });
     if (game.status !== 'PLAYING') return res.status(400).json({ error: 'Game not active' });
+    if (!game.player2Id) return res.status(400).json({ error: 'Missing second player' });
+    if (requesterId !== game.player1Id && requesterId !== game.player2Id) {
+      return res.status(403).json({ error: 'Not allowed to play this game' });
+    }
 
-    res.json({ success: true });
+    const board = parseBoardState(game.boardState);
+    const player: 1 | 2 = requesterId === game.player1Id ? 1 : 2;
+
+    const p1Count = countPieces(board, 1);
+    const p2Count = countPieces(board, 2);
+    if (Math.abs(p1Count - p2Count) > 1) {
+      return res.status(409).json({ error: 'Corrupted board state' });
+    }
+
+    const expectedPlayer: 1 | 2 = p1Count <= p2Count ? 1 : 2;
+    if (player !== expectedPlayer) {
+      return res.status(400).json({ error: 'Not your turn' });
+    }
+
+    const row = dropPiece(board, column, player);
+    if (row === -1) return res.status(400).json({ error: 'Column is full' });
+
+    const hasWinner = checkWinner(board, column, row, player);
+    const isDraw = !hasWinner && board[0].every((cell) => cell !== 0);
+
+    const updatedGame = await prisma.game.update({
+      where: { id },
+      data: {
+        boardState: board,
+        ...(hasWinner || isDraw
+          ? {
+              status: 'FINISHED',
+              winnerId: hasWinner ? requesterId : null,
+              finishedAt: new Date(),
+            }
+          : {}),
+      },
+    });
+
+    return res.json({
+      game: updatedGame,
+      move: { column, row, player },
+      nextPlayer: hasWinner || isDraw ? null : expectedPlayer === 1 ? 2 : 1,
+      winnerId: hasWinner ? requesterId : null,
+      isDraw,
+    });
   } catch (err) {
     res.status(500).json({ error: 'Failed to make move' });
   }
@@ -70,6 +158,7 @@ export const makeMove = async (req: AuthRequest, res: Response) => {
 export const matchmakeGame = async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.user!.userId;
+    removePlayerFromQueue(userId);
     const opponentId = findMatch(userId);
 
     if (opponentId) {
@@ -104,17 +193,26 @@ export const cancelMatchmaking = async (req: AuthRequest, res: Response) => {
 export const endGame = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const { winnerId } = req.body;
+    const requesterId = req.user!.userId;
+    const winnerId = typeof req.body.winnerId === 'string' ? req.body.winnerId : null;
 
     const game = await prisma.game.findUnique({ where: { id } });
     if (!game) return res.status(404).json({ error: 'Game not found' });
     if (game.status !== 'PLAYING') return res.status(400).json({ error: 'Game not active' });
+    if (requesterId !== game.player1Id && requesterId !== game.player2Id) {
+      return res.status(403).json({ error: 'Not allowed to end this game' });
+    }
+
+    const validWinners = [game.player1Id, game.player2Id].filter(Boolean);
+    if (winnerId && !validWinners.includes(winnerId)) {
+      return res.status(400).json({ error: 'Invalid winnerId for this game' });
+    }
 
     const updated = await prisma.game.update({
       where: { id },
       data: {
         status: 'FINISHED',
-        winnerId: winnerId || null,
+        winnerId,
         finishedAt: new Date()
       }
     });
