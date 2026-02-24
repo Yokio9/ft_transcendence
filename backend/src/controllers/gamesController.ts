@@ -125,7 +125,10 @@ export const makeMove = async (req: AuthRequest, res: Response) => {
       return res.status(409).json({ error: 'Corrupted board state' });
     }
 
-    const expectedPlayer: 1 | 2 = p1Count <= p2Count ? 1 : 2;
+    let expectedPlayer: 1 | 2 = 1;
+    if (p1Count > p2Count) {
+      expectedPlayer = 2;
+    }
     if (player !== expectedPlayer) {
       return res.status(400).json({ error: 'Not your turn' });
     }
@@ -135,25 +138,39 @@ export const makeMove = async (req: AuthRequest, res: Response) => {
 
     const hasWinner = checkWinner(board, column, row, player);
     const isDraw = !hasWinner && board[0].every((cell) => cell !== 0);
+    const gameFinished = hasWinner || isDraw;
+
+    const updateData: {
+      boardState: number[][];
+      status?: 'FINISHED';
+      winnerId?: string | null;
+      finishedAt?: Date;
+    } = { boardState: board };
+
+    if (gameFinished) {
+      updateData.status = 'FINISHED';
+      updateData.winnerId = hasWinner ? requesterId : null;
+      updateData.finishedAt = new Date();
+    }
 
     const updatedGame = await prisma.game.update({
       where: { id },
-      data: {
-        boardState: board,
-        ...(hasWinner || isDraw
-          ? {
-              status: 'FINISHED',
-              winnerId: hasWinner ? requesterId : null,
-              finishedAt: new Date(),
-            }
-          : {}),
-      },
+      data: updateData,
     });
+
+    let nextPlayer: 1 | 2 | null = null;
+    if (!gameFinished) {
+      if (expectedPlayer === 1) {
+        nextPlayer = 2;
+      } else {
+        nextPlayer = 1;
+      }
+    }
 
     return res.json({
       game: updatedGame,
       move: { column, row, player },
-      nextPlayer: hasWinner || isDraw ? null : expectedPlayer === 1 ? 2 : 1,
+      nextPlayer,
       winnerId: hasWinner ? requesterId : null,
       isDraw,
     });
