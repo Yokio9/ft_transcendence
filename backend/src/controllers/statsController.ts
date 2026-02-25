@@ -20,8 +20,6 @@ export const getUserStats = async (req: Request, res: Response) => {
       }
     });
 
-    console.log('found games:', games.length);
-    
     let wins = 0;
     let losses = 0;
     
@@ -44,7 +42,6 @@ export const getUserStats = async (req: Request, res: Response) => {
 	  winstreak: user?.winStreak ?? 0
     });
   } catch (err) {
-    console.log('error getting stats', err);
     res.status(500).json({ error: 'failed' });
   }
 };
@@ -88,12 +85,9 @@ export const getLeaderboard = async (req: Request, res: Response) => {
     leaderboard.sort((a, b) => b.wins - a.wins);
 
     const top10 = leaderboard.slice(0, 10);
-    
-    console.log('leaderboard:', top10);
 
     res.json(top10);
   } catch (err) {
-    console.log('leaderboard error:', err);
     res.json([]);
   }
 };
