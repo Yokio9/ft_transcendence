@@ -7,9 +7,10 @@ import Image from "next/image";
 import VideoBackground from "@/src/components/VideoBackground";
 import React, { useEffect, useState } from "react";
 import { Tabs, TabsHeader, TabsBody, Tab, TabPanel } from "@material-tailwind/react";
-import { Search, UserPlus, UserCheck, UserX } from "lucide-react";
+import { Search, CircleX } from "lucide-react";
 import FriendInfo from "@/src/components/FriendInfo";
 import FriendRequest from "@/src/components/FriendRequest";
+import { toast } from "sonner";
 
 export default function Profil() {
 	const { theme } = useTheme();
@@ -19,13 +20,17 @@ export default function Profil() {
 	const { getUserStats } = useStats();
 	const [friendsWithStats, setFriendsWithStats] = useState<any[]>([]);
 
-	const [activeTab, setActiveTab] = useState("Friends");
 	const [searchValue, setSearchValue] = useState("");
 	const [friends, setFriends] = useState<any[]>([]);
 	const [pending, setPending] = useState<any[]>([]);
 	const [searchResults, setSearchResults] = useState<any[]>([]);
 	const [searchLoading, setSearchLoading] = useState(false);
-	const [feedback, setFeedback] = useState("");
+	const [activeTab, setActiveTab] = useState(() => {
+		if (typeof window !== "undefined") {
+			return sessionStorage.getItem("profilTab") || "Friends";
+		}
+		return "Friends";
+	});
 
 	const isDark = theme !== 'themes';
 
@@ -59,12 +64,11 @@ export default function Profil() {
 	const handleSendRequest = async (userId: string) => {
 		try {
 			await sendRequest(userId);
-			setFeedback("Demande envoyée !");
+			toast.success("Demande envoyée !");
 			setSearchResults(prev => prev.filter(u => u.id !== userId));
 		} catch (err: any) {
-			setFeedback(err.message || "Erreur");
+			toast.error(err.message || "Erreur");
 		}
-		setTimeout(() => setFeedback(""), 3000);
 	};
 
 	const handleRemoveFriend = async (userId: string) => {
@@ -152,7 +156,7 @@ export default function Profil() {
 			)
 		},
 		{
-			label: <Search className="h-5 w-5" />,
+			label: <Search className="h-8 w-8" />,
 			value: "Search",
 			content: (
 				<div className="flex flex-col h-[30vh]">
@@ -167,12 +171,13 @@ export default function Profil() {
 									placeholder="Rechercher un utilisateur..."
 									className={`flex-1 bg-transparent outline-none text-sm ${textClass} placeholder:text-white/50`}
 								/>
+								{searchValue && (
+									<CircleX
+										className="hover:cursor-pointer"
+										onClick={() => setSearchValue("")}
+									/>
+								)}
 						</div>
-						{feedback && (
-							<p className={`text-xs mt-1 text-center ${feedback.includes("Erreur") ? "text-red-400" : "text-green-400"}`}>
-								{feedback}
-							</p>
-						)}
 					</div>
 
 					<div className="overflow-y-auto flex-1 px-2">
@@ -182,26 +187,16 @@ export default function Profil() {
 							<p className={`text-center py-4 text-sm ${mutedClass}`}>Aucun résultat</p>
 						) : (
 							searchResults.map((u) => (
-								<div key={u.id} className={`flex items-center justify-between py-2 border-b ${dividerClass}`}>
-									<div className="flex items-center gap-2">
-										<div className="relative w-8 h-8 rounded-full overflow-hidden border border-white/20">
-											<Image
-												src={u.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
-												alt={u.username}
-												fill
-												className="object-cover"
-											/>
-										</div>
-										<span className={`text-sm font-medium ${textClass}`}>{u.username}</span>
-									</div>
-									<button
-										onClick={() => handleSendRequest(u.id)}
-										className={`p-1.5 rounded-lg transition-colors ${isDark ? "hover:bg-white/10 text-white/60 hover:text-white" : "hover:bg-gray-100 text-gray-500 hover:text-gray-900"}`}
-										title="Envoyer une demande d'ami"
-									>
-										<UserPlus className="h-4 w-4" />
-									</button>
-								</div>
+								<FriendInfo
+									key={u.id}
+									avatar={u.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
+									name={u.username}
+									wins={u.wins ?? 0}
+									losses={u.losses ?? 0}
+									link={`/profil/${u.username}`}
+									action="add"
+									onClick={() => handleSendRequest(u.id)}
+								/>
 							))
 						)}
 					</div>
@@ -257,7 +252,10 @@ export default function Profil() {
 							<Tab
 								key={value}
 								value={value}
-								onClick={() => setActiveTab(value)}
+								onClick={() => {
+									setActiveTab(value);
+									sessionStorage.setItem("profilTab", value);
+								}}
 								className={`text-2xl py-3 ${
 									activeTab !== value
 										? (isDark ? "text-white/40" : "text-gray-400")

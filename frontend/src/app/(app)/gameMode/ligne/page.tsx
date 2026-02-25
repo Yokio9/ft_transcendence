@@ -9,6 +9,7 @@ import VideoBackground from "../../../../components/VideoBackground";
 import BoardOnline from "../components/BoardOnline";
 import ChatOnline from "../components/ChatOnline"
 import { ScoreModal } from "../components/ScoreModal";
+import MessageModal from "@/src/components/MessageModal";
 
 export default function Ligne () {
 	const { theme } = useTheme();
@@ -17,7 +18,9 @@ export default function Ligne () {
 
 	const leaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  	const grid = Array.from({ length: 6 }, () => Array(7).fill(0));
+	const [modal, setModal] = useState(false);
+	const [modalType, setModalType] = useState<'playerLeft' | 'connectionError' | null>(null);
+	const grid = Array.from({ length: 6 }, () => Array(7).fill(0));
 	const [board, setBoard] = useState(grid);
 	const [playerNumber, setPlayerNumber] = useState(1);
 	const [currentPlayer, setCurrentPlayer] = useState(1);
@@ -27,7 +30,7 @@ export default function Ligne () {
 	const [opponentId, setOpponentId] = useState<string | null>(null);
 
 
-  useEffect(() => {
+	useEffect(() => {
 
 	if (leaveTimeoutRef.current) {
 	  clearTimeout(leaveTimeoutRef.current);
@@ -41,9 +44,9 @@ export default function Ligne () {
 	}
 
 	socket.on('connect_error', (error: Error) => {
-	  console.error('Connection error:', error.message);
-	  alert('Erreur de connexion au serveur. Veuillez réessayer.');
-	  window.location.href = '/gameMode';
+		console.error('Connection error:', error.message);
+		setModalType('connectionError');
+		setModal(true);
 	});
 
 	socket.on('game:matched', (data: { playerNumber: number; gameId: string; player1Id: string; player2Id: string }) => {
@@ -59,8 +62,8 @@ export default function Ligne () {
 	});
 
 	socket.on('game:move', (data: { board: number[][]; currentPlayer: number }) => {
-      setBoard(data.board);
-      setCurrentPlayer(data.currentPlayer);
+		setBoard(data.board);
+		setCurrentPlayer(data.currentPlayer);
 	});
 
 	socket.on('game:winner', (data: { winner: number }) => {
@@ -73,13 +76,12 @@ export default function Ligne () {
 	});
 
 	socket.on('game:draw', () => {
-	  setWin(0);
-	  //TODO: gérer les nuls
+	  setWin(3);
 	});
 
 	socket.on('game:player_left', () => {
-	  alert('Votre adversaire a quitté la partie.');
-	  window.location.href = '/gameMode';
+		setModalType('playerLeft');
+		setModal(true);
 	});
 
 	return () => {
@@ -126,6 +128,13 @@ export default function Ligne () {
 	)}
 	return (
 		<>
+			{modalType && (
+				<MessageModal
+					open={modal}
+					setOpen={setModal}
+					what={modalType}
+				/>
+			)}
 			<VideoBackground src={`/${theme}/ligne/videos/background.mp4`}/>
 			<div className="flex flex-wrap items-start gap-10 mx-15 justify-center h-[65vh] pt-[2vh]">
 					<BoardOnline

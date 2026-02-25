@@ -56,7 +56,7 @@ export default function Board ({
 			onFirstMove?.();
 			setFirstMoveSent(true);
 		}
-		updateBoard(player, setPlayer, board, setBoard, col, line, playerNumber, setPlayerNumber, setWin);
+		updateBoard(player, setPlayer, board, setBoard, col, line, playerNumber, setPlayerNumber, setWin, colors);
 	// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [colors])
 
@@ -81,7 +81,7 @@ export default function Board ({
 
 	useEffect(() => {
 		if (win) {
-			// Mode local/IA : win = 1 (joueur) = victoire, win = 2 (IA) = défaite
+			// Mode local/IA : win = 1 (joueur) = victoire, win = 2 (IA) = défaite, win = 3 = égalité
 			if (mode === 'local' || mode === 'ai') {
 				if (win === 1) {
 					playSound('win');
