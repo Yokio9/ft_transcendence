@@ -4,8 +4,17 @@ import path from 'path';
 import { getMe, getUserById, updateProfile, uploadAvatar, searchUsers, deleteMe } from '../controllers/usersController';
 import { authMiddleware } from '../middleware/auth';
 
+const storage = multer.diskStorage({
+  destination: 'uploads/',
+  filename: (_req, file, cb) => {
+    const ext = path.extname(file.originalname);
+    const uniqueName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`;
+    cb(null, uniqueName);
+  }
+});
+
 const upload = multer({
-  dest: 'uploads/',
+  storage,
   limits: { fileSize: 2 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     const isAllowedType = file.mimetype === 'image/png' || file.mimetype === 'image/jpeg';
