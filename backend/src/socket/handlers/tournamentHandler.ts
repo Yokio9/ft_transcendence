@@ -62,38 +62,6 @@ export function setupTournamentHandlers(io: Server, socket: Socket) {
       makeMoveForTournament(io, tournamentId, matchId, userId, column);
   });
 
-
-	socket.on('game:tie', async ({ tournamentId, matchId }: { tournamentId: string; matchId: string }) => {
-		const tournament = await prisma.tournament.findUnique({
-			where: { id: tournamentId },
-			include: { matches: true }
-		});
-		if (!tournament) return;
-
-		const match = tournament.matches.find(m => m.id === matchId);
-		if (!match) return;
-
-		const winnerId = match.player1Id;
-
-		if (match.round === 1) {
-			await prisma.tournamentMatch.update({
-				where: { id: matchId },
-				data: { winnerId }
-			});
-			io.to(matchId).emit('game:winner', { winner: 1, waitingFinal: true });
-		} else {
-			await prisma.tournament.update({
-				where: { id: tournamentId },
-				data: { status: 'COMPLETED', winnerId }
-			});
-			await prisma.tournamentMatch.update({
-				where: { id: matchId },
-				data: { winnerId }
-			});
-			io.to(tournamentId).emit('tournament:finished', { tournamentId, winnerUserId: winnerId });
-		}
-	});
-
   socket.on("tournament:leave", () => {
     const userId = socket.data.userId || socket.id;
     console.log("[tournament] Player left:", userId);
