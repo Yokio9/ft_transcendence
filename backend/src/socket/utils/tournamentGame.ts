@@ -336,7 +336,7 @@ export async function makeMoveForTournament(
     io.to(match.p1.socketId).emit('game:draw');
     io.to(match.p2.socketId).emit('game:draw');
 
-    const winner = match.p1;
+    const winner = Math.random() < 0.5 ? match.p1 : match.p2;
     match.winner = winner;
 
     const isDemi = matchId === tournament.demi1.id || matchId === tournament.demi2.id;
