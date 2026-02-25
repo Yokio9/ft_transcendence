@@ -211,7 +211,7 @@ export default function Profil() {
 			<div className={`h-full min-h-[50vh] m-5 w-full max-w-lg flex flex-col rounded-3xl p-5 md:p-8 gap-2 shadow-[0_4px_30px_rgba(0,0,0,0.3)] ${cardClass}`}
 				style={!isDark ? { backgroundImage: "url('/themes/profil/images/background_profil.jpg')" } : undefined}>
 				<div className={`relative border-2 rounded-full bg-white overflow-hidden aspect-square w-32 shrink-0 self-center shadow-lg ${isDark ? "border-white/30" : "border-gray-200"}`}>
-					<img src={user.avatarUrl} alt="Profil" className="object-cover"/>
+					<img src={user.avatarUrl || `/${theme}/profil/icons/avatar_1.png`} alt="Profil" className="object-cover"/>
 					{/* <Image
 						src={user.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
 						alt="Profil"

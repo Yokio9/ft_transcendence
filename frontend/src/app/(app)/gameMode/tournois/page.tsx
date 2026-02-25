@@ -44,6 +44,7 @@ export default function Tournois() {
   const [count, setCount] = useState(5);
   const [gameId, setGameId] = useState<string | null>(null);
   const [matchId, setMatchId] = useState<string | null>(null);
+  const [opponentLeft, setOpponentLeft] = useState(false);
 
   // Garder des refs sur les valeurs critiques
   const waitingRef = useRef(true);
@@ -89,6 +90,7 @@ export default function Tournois() {
       setWaitingForFinal(false);
       setTournamentFinishedWinner(null);
       setCount(5);
+	  setOpponentLeft(false);
       setOpponentFound(true);
     }
 
@@ -128,6 +130,7 @@ export default function Tournois() {
       setWaitingForFinal(false);
       updateWaiting(false);
       setCount(5);
+	  setOpponentLeft(false);
       setStartingFinal(true);
     }
 
@@ -140,12 +143,18 @@ export default function Tournois() {
       setTournamentFinishedWinner(data.winnerUsername);
     }
 
+	function onOpponentLeft() {
+      setOpponentLeft(true);
+      playSound('win');
+    }
+
     socket.on('tournament:waiting', onWaiting);
     socket.on('tournament:match', onMatch);
     socket.on('tournament:move', onMove);
     socket.on('game:winner', onWinner);
     socket.on('tournament:final', onFinal);
     socket.on('tournament:finished', onFinished);
+	socket.on('tournament:opponent-left', onOpponentLeft);
 
     socket.on('game:draw', () => {
       if (winRef.current === 0)
@@ -160,6 +169,7 @@ export default function Tournois() {
       socket.off('tournament:final', onFinal);
       socket.off('tournament:finished', onFinished);
 	  socket.off('game:draw');
+	  socket.off('tournament:opponent-left', onOpponentLeft);
 
       // leave que si c'est pas un replay
       if (!isReplayingRef.current) {
@@ -212,6 +222,7 @@ export default function Tournois() {
     setOpponentFound(false);
     setStartingFinal(false);
     setWaitingForFinal(false);
+	setOpponentLeft(false);
     updateGameId(null);
     updateMatchId(null);
 
@@ -328,6 +339,31 @@ export default function Tournois() {
   return (
     <>
       <VideoBackground src={`/${theme}/tournois/videos/background.mp4`} />
+
+	       {opponentLeft && (
+        <Dialog open={true} onOpenChange={() => {}}>
+          <DialogContent
+            className="sm:max-w-md"
+            onPointerDownOutside={(e) => e.preventDefault()}
+          >
+            <DialogHeader>
+              <DialogTitle>Victoire par forfait !</DialogTitle>
+              <DialogDescription>
+                Votre adversaire a quitté la partie. Vous remportez ce match !
+              </DialogDescription>
+            </DialogHeader>
+            <p>Que voulez-vous faire maintenant ?</p>
+            <DialogFooter>
+              <Button onClick={handleTournamentReplay} type="button">
+                Rejouer un tournoi
+              </Button>
+              <Button asChild>
+                <Link href="/gameMode">Changer de mode de jeu</Link>
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
       <div className="flex flex-wrap items-center content-center gap-10 mx-10 justify-center h-[80vh]">
         <BoardOnline
           board={board}

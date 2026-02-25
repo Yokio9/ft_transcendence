@@ -7,6 +7,7 @@ export interface Player {
   userId: string;
   socketId: string;
   socket: Socket;
+  forfeited?: boolean;
 }
 
 export interface Match {
@@ -152,6 +153,18 @@ async function tryStartFinal(tournament: Tournament, io: Server): Promise<void> 
   if (tournament.state !== 'DEMI') return;
   if (!tournament.demi1.winner || !tournament.demi2.winner) return;
   if (tournament.final) return;
+
+  const finalist1 = tournament.demi1.winner;
+  const finalist2 = tournament.demi2.winner;
+
+  if (finalist1.forfeited || finalist2.forfeited) {
+    const winner = finalist1.forfeited ? finalist2 : finalist1;
+
+    winner.socket.emit('tournament:opponent-left');
+
+    await notifyTournamentFinished(io, tournament, winner.userId);
+    return;
+  }
 
   const finalMatch = await prisma.tournamentMatch.create({
     data: {
@@ -353,7 +366,7 @@ export async function makeMoveForTournament(
 export async function handlePlayerLeft(io: Server, socketId: string): Promise<void> {
   for (const tournament of tournaments) {
 
-    if (tournament.finished) break;
+    if (tournament.finished) continue;
 
     let match: Match | undefined;
     let winner: Player | undefined;
@@ -393,12 +406,12 @@ export async function handlePlayerLeft(io: Server, socketId: string): Promise<vo
           where: { id: match.id },
           data: { winnerId: winner.userId }
         });
-
         io.to(winner.socketId).emit('game:winner', {
           winner: winnerNum,
           waitingFinal: true,
         });
       } else {
+        winner.socket.emit('tournament:opponent-left');
         io.to(winner.socketId).emit('game:winner', { winner: winnerNum });
       }
 
@@ -409,5 +422,41 @@ export async function handlePlayerLeft(io: Server, socketId: string): Promise<vo
       }
       break;
     }
+
+    const isWaitingForFinal =
+      (tournament.demi1.finished && tournament.demi1.winner?.socketId === socketId) ||
+      (tournament.demi2.finished && tournament.demi2.winner?.socketId === socketId);
+
+    if (!isWaitingForFinal) continue;
+
+    if (tournament.final && !tournament.final.finished) {
+      const finalWinner =
+        tournament.final.p1.socketId === socketId
+          ? tournament.final.p2
+          : tournament.final.p1;
+
+      tournament.final.finished = true;
+      tournament.final.winner = finalWinner;
+      const winnerNum = getPlayerNumberInMatch(tournament.final, finalWinner.userId) as 1 | 2;
+
+      finalWinner.socket.emit('tournament:opponent-left');
+      io.to(finalWinner.socketId).emit('game:winner', { winner: winnerNum });
+
+      await setMatchWinner(io, tournament.id, tournament.final.id, finalWinner);
+
+      if (tournament.state === 'DONE') {
+        await notifyTournamentFinished(io, tournament, finalWinner.userId);
+      }
+    } else {
+      const leavingPlayer =
+        tournament.demi1.winner?.socketId === socketId
+          ? tournament.demi1.winner
+          : tournament.demi2.winner;
+
+      if (leavingPlayer) {
+        leavingPlayer.forfeited = true;
+      }
+    }
+    break;
   }
 }
