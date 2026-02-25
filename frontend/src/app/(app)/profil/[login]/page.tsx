@@ -141,14 +141,14 @@ export default function Profil() {
 					) : (
 						pending.map((req) => (
 							<FriendRequest
-								key={req.requestId}
-								avatar={req.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
-								name={req.username}
-								wins={req.wins ?? 0}
-								losses={req.losses ?? 0}
-								link={`/profil/${req.id}`}
-								onAccept={() => handleAccept(req.requestId)}
-								onReject={() => handleReject(req.requestId)}
+								key={req.id}
+								avatar={req.user?.avatarUrl || `/${theme}/profil/icons/avatar_1.png`}
+								name={req.user?.username || req.user?.id}
+								wins={req.user?.wins ?? 0}
+								losses={req.user?.losses ?? 0}
+								link={`/profil/${req.user?.id}`}
+								onAccept={() => handleAccept(req.id)}
+								onReject={() => handleReject(req.id)}
 							/>
 						))
 					)}
