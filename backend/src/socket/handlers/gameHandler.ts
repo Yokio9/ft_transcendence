@@ -39,12 +39,16 @@ export function setupGameHandlers(io: Server, socket: Socket) {
 
     game.p1.socket.emit("game:matched", {
       gameId: game.id,
-      playerNumber: 1
+      playerNumber: 1,
+      player1Id: game.p1.userId,
+      player2Id: game.p2.userId
     });
 
     game.p2.socket.emit("game:matched", {
       gameId: game.id,
-      playerNumber: 2
+      playerNumber: 2,
+      player1Id: game.p1.userId,
+      player2Id: game.p2.userId
     });
 
     console.log("Game started:", game.id);
@@ -61,11 +65,22 @@ export function setupGameHandlers(io: Server, socket: Socket) {
     });
   });
 
-  socket.on("game:leave", () => {
+  socket.on("game:leave", async () => {
     removeFromQueue(socket.id);
 
     const game = findGameBySocket(socket.id);
     if (!game) return;
+
+    const winnerId = game.p1.socketId === socket.id ? game.p2.userId : game.p1.userId;
+
+    await prisma.game.update({
+      where: { id: game.id },
+      data: {
+        status: 'FINISHED',
+        winnerId,
+        finishedAt: new Date()
+      }
+    });
 
     socket.to(game.id).emit("game:player_left");
     removeGame(game.id);
@@ -167,10 +182,16 @@ export function setupGameHandlers(io: Server, socket: Socket) {
     const game = findGameBySocket(socket.id);
     if (!game) return;
 
-	await prisma.game.update({
-		where: { id: game.id },
-		data: { status: 'FINISHED', finishedAt: new Date() }
-	});
+    const winnerId = game.p1.socketId === socket.id ? game.p2.userId : game.p1.userId;
+
+    await prisma.game.update({
+      where: { id: game.id },
+      data: {
+        status: 'FINISHED',
+        winnerId,
+        finishedAt: new Date()
+      }
+    });
 
     socket.to(game.id).emit("game:player_left");
     removeGame(game.id);

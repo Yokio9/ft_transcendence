@@ -5,41 +5,51 @@ export const getUserStats = async (req: Request, res: Response) => {
   try {
     const userId = req.params.userId;
 
-	const user = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { winStreak: true }
-    });
-    
     const games = await prisma.game.findMany({
       where: {
         OR: [
           { player1Id: userId },
           { player2Id: userId }
         ],
-        status: 'FINISHED'
-      }
+        status: 'FINISHED',
+        player2Id: { not: null }
+      },
+      orderBy: { finishedAt: 'desc' }
     });
 
     let wins = 0;
     let losses = 0;
-    
+    let draws = 0;
+
     games.forEach(game => {
       if (game.winnerId === userId) {
         wins++;
       } else if (game.winnerId) {
         losses++;
+      } else {
+        draws++;
       }
     });
 
-    const totalGames = games.length;
+    let winstreak = 0;
+    for (const game of games) {
+      if (game.winnerId === userId) {
+        winstreak++;
+      } else {
+        break;
+      }
+    }
+
+    const totalGames = wins + losses + draws;
     const winrate = totalGames > 0 ? (wins / totalGames) * 100 : 0;
 
     res.json({
       wins,
       losses,
+      draws,
       total: totalGames,
       winrate: winrate.toFixed(2),
-	  winstreak: user?.winStreak ?? 0
+      winstreak
     });
   } catch (err) {
     res.status(500).json({ error: 'failed' });
