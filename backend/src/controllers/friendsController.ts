@@ -23,7 +23,29 @@ export const getFriends = async (req: AuthRequest, res: Response) => {
       f.userId === userId ? f.friend : f.user
     );
 
-    res.json(friends);
+    const friendsWithStats = await Promise.all(
+      friends.map(async (friend) => {
+        const [wins, totalFinished] = await Promise.all([
+          prisma.game.count({
+            where: { winnerId: friend.id, status: 'FINISHED' }
+          }),
+          prisma.game.count({
+            where: {
+              status: 'FINISHED',
+              OR: [{ player1Id: friend.id }, { player2Id: friend.id }]
+            }
+          })
+        ]);
+
+        return {
+          ...friend,
+          wins,
+          losses: Math.max(0, totalFinished - wins)
+        };
+      })
+    );
+
+    res.json(friendsWithStats);
   } catch (err) {
     res.status(500).json({ error: 'Failed to get friends' });
   }
@@ -64,7 +86,32 @@ export const getPendingRequests = async (req: AuthRequest, res: Response) => {
       }
     });
 
-    res.json(pending.map(p => ({ ...p.user, requestId: p.id })));
+    const pendingWithStats = await Promise.all(
+      pending.map(async (p) => {
+        const [wins, totalFinished] = await Promise.all([
+          prisma.game.count({
+            where: { winnerId: p.user.id, status: 'FINISHED' }
+          }),
+          prisma.game.count({
+            where: {
+              status: 'FINISHED',
+              OR: [{ player1Id: p.user.id }, { player2Id: p.user.id }]
+            }
+          })
+        ]);
+
+        return {
+          id: p.id,
+          user: {
+            ...p.user,
+            wins,
+            losses: Math.max(0, totalFinished - wins)
+          }
+        };
+      })
+    );
+
+    res.json(pendingWithStats);
   } catch (err) {
     res.status(500).json({ error: 'Failed to get pending' });
   }

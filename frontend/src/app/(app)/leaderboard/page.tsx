@@ -10,6 +10,7 @@ type LeaderboardEntry = {
 	username: string;
 	avatar: string | null;
 	wins: number;
+	winrate: number;
 };
 
 export default function Leaderboard () {
@@ -65,7 +66,7 @@ export default function Leaderboard () {
 							rank={index + 1}
 							name={entry.username}
 							gamesWon={entry.wins}
-							winrate={0}
+							winrate={entry.winrate}
 							link={`/profil/${entry.username}`}
 							variant={isDark ? "dark" : "light"}
 						/>

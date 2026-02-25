@@ -55,19 +55,35 @@ export const getLeaderboard = async (req: Request, res: Response) => {
       select: {
         id: true,
         username: true,
-        avatarUrl: true,
-        gamesWon: {
-          where: { status: 'FINISHED' }
-        }
+        avatarUrl: true
       }
     });
 
-    const leaderboard = users.map(user => ({
-      userId: user.id,
-      username: user.username,
-      avatar: user.avatarUrl,
-      wins: user.gamesWon.length
-    }));
+    const leaderboard = await Promise.all(
+      users.map(async (user) => {
+        const [wins, totalGames] = await Promise.all([
+          prisma.game.count({
+            where: { winnerId: user.id, status: 'FINISHED' }
+          }),
+          prisma.game.count({
+            where: {
+              status: 'FINISHED',
+              OR: [{ player1Id: user.id }, { player2Id: user.id }]
+            }
+          })
+        ]);
+
+        const winrate = totalGames > 0 ? Number(((wins / totalGames) * 100).toFixed(2)) : 0;
+
+        return {
+          userId: user.id,
+          username: user.username,
+          avatar: user.avatarUrl,
+          wins,
+          winrate
+        };
+      })
+    );
 
     leaderboard.sort((a, b) => b.wins - a.wins);
 
