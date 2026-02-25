@@ -120,7 +120,7 @@ export const getPendingRequests = async (req: AuthRequest, res: Response) => {
 export const removeFriend = async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.user!.userId;
-    const friendId = req.params.id;
+    const friendId = req.params.userId;
 
     const deleted = await prisma.friendship.deleteMany({
       where: {

@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response, Router } from 'express';
 import multer from 'multer';
+import path from 'path';
 import { getMe, getUserById, updateProfile, uploadAvatar, searchUsers, deleteMe } from '../controllers/usersController';
 import { authMiddleware } from '../middleware/auth';
 

@@ -16,5 +16,11 @@ export function useFriends() {
   const reject = (id: string) => 
     api.delete(`/friends/reject/${id}`, getToken());
 
-  return { getFriends, getPending, sendRequest, accept, reject };
+  const searchUsers = (q: string) => 
+    api.get(`/users/search?q=${encodeURIComponent(q)}`, getToken());
+
+  const removeFriend = (userId: string) =>
+  	api.delete(`/friends/remove/${userId}`, getToken());
+
+  return { getFriends, getPending, sendRequest, accept, reject, searchUsers, removeFriend };
 }
