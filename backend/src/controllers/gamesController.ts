@@ -22,7 +22,12 @@ const parseBoardState = (boardState: unknown): number[][] => {
       row.every((cell) => cell === 0 || cell === 1 || cell === 2)
   );
 
-  return isValid ? (boardState as number[][]).map((row) => [...row]) : createEmptyBoard();
+  if (!isValid) {
+    return createEmptyBoard();
+  }
+
+  const typedBoard = boardState as number[][];
+  return typedBoard.map((row) => [...row]);
 };
 
 const countPieces = (board: number[][], player: 1 | 2): number => {
