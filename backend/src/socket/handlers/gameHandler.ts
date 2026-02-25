@@ -157,25 +157,6 @@ export function setupGameHandlers(io: Server, socket: Socket) {
     });
   });
 
-	socket.on('game:tie', async ({ gameId }: { gameId: string }) => {
-    const game = findGame(gameId);
-    if (!game) return;
-
-    io.to(game.id).emit("game:winner", {
-      winner: 3
-    });
-
-    await prisma.game.update({
-      where: { id: game.id },
-      data: {
-        status: 'FINISHED',
-        finishedAt: new Date()
-      }
-    });
-
-    removeGame(game.id);
-  });
-
   socket.on("disconnect", async () => {
     removeFromQueue(socket.id);
 
