@@ -29,7 +29,7 @@ export default function Leader({
 				{rank}
 			</div>
 			<div className="flex-1">
-				<Image
+				<img
 				src={avatar}
 				alt="Profil"
 				width={40}

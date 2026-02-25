@@ -28,7 +28,7 @@ export default function MatchScore({
 		<div className="flex border rounded-lg overflow-x-hidden border-transparent">
 			<div className={`w-2 ${resultColor}`}></div>
 			<div className={`flex flex-1 justify-between items-center p-3 backdrop-blur-md ${isDark ? "bg-white/10" : "bg-white/60"}`}>
-				<Image
+				<img
 						src={`/${theme}/profil/icons/${playerAvatar}`}
 						alt="Profil"
 						width={32}
@@ -50,7 +50,7 @@ export default function MatchScore({
 					flat>
 				</Circle>
 				<p className={`self-center ${isDark ? "text-white" : ""}`}>{opponentName}</p>
-				<Image
+				<img
 						src={`/${theme}/profil/icons/${opponentAvatar}`}
 						alt="Profil"
 						width={32}

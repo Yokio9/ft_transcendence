@@ -22,7 +22,7 @@ export default function FriendRequest({
 	return(
 		<Link href={link} className="border py-2 p px-5 flex items-center justify-between">
 			<div className="flex items-center gap-3">
-				<Image
+				<img
 				src={avatar}
 				alt="Profil"
 				width={40}
