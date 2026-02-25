@@ -122,4 +122,3 @@ export const deleteMe = async (req: AuthRequest, res: Response) => {
     return res.status(500).json({ error: 'Failed to delete account' });
   }
 };
-
