@@ -1,4 +1,4 @@
-import React from "react";
+import { useState, useEffect } from "react";
 import {
 	Tabs,
 	TabsHeader,
@@ -9,65 +9,88 @@ import {
 import LifetimeScore from "./LifetimeScore";
 import DayScore from "./DayScore";
 
-// Ceci est hardcodé et fait office d'exemple
-// Il faudra faire afficher l'historique des match dans un loop comme .map ou autre
-// Il faudra également envoyer les vraies valeures à LifetimeScore et DayScore
+type Game = {
+	id: string;
+	createdAt: string;
+	player1: { id: string; username: string; avatarUrl: string };
+	player2: { id: string; username: string; avatarUrl: string };
+	winner: { id: string } | null;
+};
+
 export function Overview({ userId, variant = "light" }: { userId: string; variant?: "dark" | "light" }) {
-	const [activeTab, setActiveTab] = React.useState("online");
+	const [activeTab, setActiveTab] = useState("online");
+	const [stats, setStats] = useState<any | null>(null);
+	const [games, setGames] = useState<Game[] | null>(null);
+	const [error, setError] = useState<string | null>(null);
 	const isDark = variant === "dark";
 
-	const data = [
-		{
-			label: "En ligne",
-			value: "online",
-			content: (
-				<div className={`overflow-y-auto h-[55vh] [@media(width<=500px)]:w-[50vh] ${isDark ? "text-white" : "text-gray-900"}`}>
-					<LifetimeScore userId={userId} variant={variant} />
-					<DayScore variant={variant} />
-					<DayScore variant={variant} />
-				</div>
-			)
-		},
-		{
-			label: "Tournois",
-			value: "tournament",
-			content: (
-				<div className={`overflow-y-auto h-[55vh] my-0 [@media(width<=500px)]:w-[50vh] ${isDark ? "text-white" : "text-gray-900"}`}>
-					<LifetimeScore userId={userId} variant={variant} />
-					<DayScore variant={variant} />
-				</div>
-			)
-		},
-	];
+	useEffect(() => {
+		const fetchStatsAndGames = async () => {
+			try {
+				const token = localStorage.getItem("token");
+				const headers: Record<string, string> = {};
+				if (token) headers["Authorization"] = `Bearer ${token}`;
+
+				const statsResponse = await fetch(`/api/stats/${userId}`, { headers });
+				const statsData = await statsResponse.json();
+				setStats(statsData);
+
+				const gamesResponse = await fetch(`/api/games/user/${userId}`, { headers });
+				const gamesData = await gamesResponse.json();
+
+				if (Array.isArray(gamesData)) {
+					setGames(gamesData);
+					setError(null);
+				} else if (gamesData && typeof gamesData === "object" && gamesData.error) {
+					setGames([]);
+								setError("Erreur lors de la récupération de l'historique. Veuillez réessayer.");
+				} else {
+					setGames([]);
+								setError("Erreur lors de la récupération de l'historique.");
+				}
+			} catch (error) {
+				setGames([]);
+						setError("Erreur lors de la récupération de l'historique.");
+			}
+		};
+
+		fetchStatsAndGames();
+	}, [userId]);
+
+	const renderHistory = (
+		<div className={`overflow-y-auto h-[55vh] ${isDark ? "text-white" : "text-gray-900"}`}>
+			{stats && <LifetimeScore stats={stats} variant={variant} />}
+			{error && <div className="text-red-500 p-3">{error}</div>}
+			{!error && (!games || games.length === 0) && <div className="text-gray-500 p-3">Aucune historique disponible.</div>}
+			{!error && games?.length && games.map(game => (
+				<DayScore key={game.id} game={game} userId={userId} variant={variant} />
+			))}
+		</div>
+	);
+
+	const tabs = ["online", "tournament"];
+
 	return (
 		<Tabs value={activeTab} className={`border rounded-lg ${isDark ? "border-white/20" : "border-gray-300"}`}>
 			<TabsHeader
 				className={`rounded-none border-b bg-transparent p-0 ${isDark ? "border-white/20" : "border-gray-300"}`}
-				indicatorProps={{
-					className: `bg-transparent border-b-2 shadow-none rounded-none ${isDark ? "border-white" : "border-gray-900"}`,
-				}}
-				placeholder={undefined}
+				indicatorProps={{ className: `bg-transparent border-b-2 shadow-none rounded-none ${isDark ? "border-white" : "border-gray-900"}` }}
 			>
-				{data.map(({ label, value }) => (
+				{tabs.map(value => (
 					<Tab
 						key={value}
 						value={value}
 						onClick={() => setActiveTab(value)}
-						className={`text-2xl py-3 ${
-							activeTab === value
-								? (isDark ? "text-white font-bold" : "text-gray-900 font-bold")
-								: (isDark ? "text-white/40" : "text-gray-400")
-						}`}
-						placeholder={undefined}
+						className={`text-2xl py-3 ${activeTab === value ? (isDark ? "text-white font-bold" : "text-gray-900 font-bold") : (isDark ? "text-white/40" : "text-gray-400")}`}
 					>
-						{label}
+						{value === "online" ? "En ligne" : "Tournois"}
 					</Tab>
 				))}
 			</TabsHeader>
 			<TabsBody>
-				{data.map(({ value, content }) => (
+				{tabs.map(value => (
 					<TabPanel key={value} value={value}>
-						{content}
+						{renderHistory}
 					</TabPanel>
 				))}
 			</TabsBody>

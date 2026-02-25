@@ -13,22 +13,13 @@ type Props = {
   variant?: "dark" | "light";
 };
 
-export default function LifetimeScore({ userId, variant = "light" }: Props) {
-  const [stats, setStats] = useState<Stats | null>(null);
-
-  useEffect(() => {
-    fetch(`/api/stats/${userId}`, { credentials: "include" })
-      .then(res => {
-        const text = res.text();
-        return text.then(t => {
-          try { return JSON.parse(t); }
-          catch { throw new Error("Le serveur a renvoyé une réponse invalide."); }
-        });
-      })
-      .then(data => setStats(data))
-      .catch(() => {});
-  }, [userId]);
-
+export default function LifetimeScore({
+  stats,
+  variant = "light",
+}: {
+  stats: Stats;
+  variant?: "dark" | "light";
+}) {
   if (!stats) return <div>Chargement...</div>;
 
 	const isDark = variant === "dark";
@@ -37,7 +28,7 @@ export default function LifetimeScore({ userId, variant = "light" }: Props) {
 	const bgClass = isDark ? "bg-white/10 backdrop-blur-md rounded-lg" : "bg-white/60 backdrop-blur-md rounded-lg";
 
 	return (
-		<div className={`flex justify-between gap-x-10 p-3 flex-wrap ${bgClass}`}>
+		<div className={`flex justify-between gap-x-10 p-3 flex-wrap border-b ${bgClass}`}>
 		<div>
 			<p className={labelClass}>Victoires</p>
 			<p className={valueClass}>{stats.wins}V</p>

@@ -1,26 +1,49 @@
 import MatchScore from "./MatchScore";
+import { gameDefinitions } from "../definitions/game";
 
-export default function DayScore({ variant = "light" }: { variant?: "dark" | "light" }) {
-	const isDark = variant === "dark";
+type Game = {
+	id: string;
+	createdAt: string;
+	player1: { id: string; username: string; avatarUrl: string };
+	player2: { id: string; username: string; avatarUrl: string };
+	winner: { id: string } | null;
+};
+
+export default function DayScore({
+	game,
+	userId,
+	variant = "light",
+}: {
+	game: Game;
+	userId: string;
+	variant?: "dark" | "light";
+}) {
+	const isPlayer1 = game.player1.id === userId;
+
+	const player = isPlayer1 ? game.player1 : game.player2;
+	const opponent = isPlayer1 ? game.player2 : game.player1;
+
+	const result =
+		game.winner?.id === userId ? "win" : "loss";
+
+  const playerColor = isPlayer1
+    ? gameDefinitions.PLAYER_ONE_COLOR
+    : gameDefinitions.PLAYER_TWO_COLOR;
+
+  const opponentColor = isPlayer1
+    ? gameDefinitions.PLAYER_TWO_COLOR
+    : gameDefinitions.PLAYER_ONE_COLOR;
+
 	return (
-		<div className={`flex justify-between flex-col gap-3 p-3 border-t backdrop-blur-md ${
-			isDark ? "border-white/20 bg-white/5" : "border-gray-300 bg-white/40"
-		}`}>
-			<div className={`flex justify-between flex-wrap gap-5 font-semibold ${isDark ? "text-white/70" : "text-gray-700"}`}>
-				<p>4 février</p>
-				<p>6 matches</p>
-				<p>4V 2D</p>
-				<p>66%</p>
-			</div>
-			<MatchScore result="win" playerAvatar="avatar_1.png" playerName="Player123"
-				playerColor="bg-yellow-300" opponentColor="bg-red-600"
-				opponentName="RandomPlayer" opponentAvatar="avatar_1.png" variant={variant} />
-			<MatchScore result="loss" playerAvatar="avatar_1.png" playerName="Player123"
-				playerColor="bg-yellow-300" opponentColor="bg-red-600"
-				opponentName="RandomPlayer" opponentAvatar="avatar_1.png" variant={variant} />
-			<MatchScore result="loss" playerAvatar="avatar_1.png" playerName="Player123"
-				playerColor="bg-yellow-300" opponentColor="bg-red-600"
-				opponentName="RandomPlayer" opponentAvatar="avatar_1.png" variant={variant} />
-		</div>
+		<MatchScore
+      result={result}
+      playerAvatar={player.avatarUrl}
+      playerName={player.username}
+      playerColor={playerColor}
+      opponentAvatar={opponent.avatarUrl}
+      opponentName={opponent.username}
+      opponentColor={opponentColor}
+      variant={variant}
+    />
 	);
 };

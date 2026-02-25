@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button"
 import {
 	Dialog,
@@ -9,7 +10,30 @@ import {
 } from "@/components/ui/dialog"
 import LifetimeScore from "@/src/components/LifetimeScore"
 
+
+type Stats = {
+  wins: number;
+  losses: number;
+  total: number;
+  winrate: string;
+  winstreak: number;
+};
+
 export function ScoreModal({ opponentId }: { opponentId: string | null }) {
+  const [stats, setStats] = useState<Stats | null>(null);
+
+  useEffect(() => {
+    if (!opponentId) return;
+
+    async function load() {
+      const res = await fetch(`/stats/${opponentId}`);
+      const data = await res.json();
+      setStats(data);
+    }
+
+    load();
+  }, [opponentId]);
+
 	return (
 		<div>
 			<Dialog>
@@ -29,7 +53,7 @@ export function ScoreModal({ opponentId }: { opponentId: string | null }) {
 						</DialogDescription>
 					</DialogHeader>
 					<div className="text-white border rounded-lg overflow-y-auto max-h-130">
-						<LifetimeScore userId={opponentId ?? ""} />
+						{stats && <LifetimeScore stats={stats} />}
 					</div>
 				</DialogContent>
 			</Dialog>
