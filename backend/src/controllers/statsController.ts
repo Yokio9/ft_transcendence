@@ -1,14 +1,21 @@
 import { Request, Response } from 'express';
 import { prisma } from '../lib/prisma';
 
+const computeCurrentWinStreak = (
+  games: Array<{ winnerId: string | null }>,
+  userId: string
+): number => {
+  let streak = 0;
+  for (const game of games) {
+    if (game.winnerId !== userId) break;
+    streak += 1;
+  }
+  return streak;
+};
+
 export const getUserStats = async (req: Request, res: Response) => {
   try {
     const userId = req.params.userId;
-
-	const user = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { winStreak: true }
-    });
     
     const games = await prisma.game.findMany({
       where: {
@@ -17,7 +24,8 @@ export const getUserStats = async (req: Request, res: Response) => {
           { player2Id: userId }
         ],
         status: 'FINISHED'
-      }
+      },
+      orderBy: [{ finishedAt: 'desc' }, { createdAt: 'desc' }]
     });
 
     let wins = 0;
@@ -33,13 +41,14 @@ export const getUserStats = async (req: Request, res: Response) => {
 
     const totalGames = games.length;
     const winrate = totalGames > 0 ? (wins / totalGames) * 100 : 0;
+    const winStreak = computeCurrentWinStreak(games, userId);
 
     res.json({
       wins,
       losses,
       total: totalGames,
       winrate: winrate.toFixed(2),
-	  winstreak: user?.winStreak ?? 0
+      winstreak: winStreak
     });
   } catch (err) {
     res.status(500).json({ error: 'failed' });
