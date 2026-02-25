@@ -82,17 +82,20 @@ export default function Profil() {
 			);
 			setFriendsWithStats(friendsStats);
 		});
+		toast.success("Ami supprimé");
 	};
 
 	const handleAccept = async (requestId: string) => {
 		await accept(requestId);
 		getFriends().then(setFriends);
 		getPending().then(setPending);
+		toast.success("Ami accepté");
 	};
 
 	const handleReject = async (requestId: string) => {
 		await reject(requestId);
 		getPending().then(setPending);
+		toast.success("Demande rejetée");
 	};
 
 	const cardClass = isDark
