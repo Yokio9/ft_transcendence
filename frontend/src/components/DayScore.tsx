@@ -23,27 +23,26 @@ export default function DayScore({
 	const player = isPlayer1 ? game.player1 : game.player2;
 	const opponent = isPlayer1 ? game.player2 : game.player1;
 
-	const result =
-		game.winner?.id === userId ? "win" : "loss";
+	const result = game.winner?.id === userId ? "win" : "loss";
 
-  const playerColor = isPlayer1
-    ? gameDefinitions.PLAYER_ONE_COLOR
-    : gameDefinitions.PLAYER_TWO_COLOR;
+	const playerColor = isPlayer1
+		? gameDefinitions.PLAYER_ONE_COLOR
+		: gameDefinitions.PLAYER_TWO_COLOR;
 
-  const opponentColor = isPlayer1
-    ? gameDefinitions.PLAYER_TWO_COLOR
-    : gameDefinitions.PLAYER_ONE_COLOR;
+	const opponentColor = isPlayer1
+		? gameDefinitions.PLAYER_TWO_COLOR
+		: gameDefinitions.PLAYER_ONE_COLOR;
 
 	return (
 		<MatchScore
-      result={result}
-      playerAvatar={player.avatarUrl}
-      playerName={player.username}
-      playerColor={playerColor}
-      opponentAvatar={opponent.avatarUrl}
-      opponentName={opponent.username}
-      opponentColor={opponentColor}
-      variant={variant}
-    />
+			result={result}
+			playerAvatar={player.avatarUrl}
+			playerName={player.username}
+			playerColor={playerColor}
+			opponentAvatar={opponent.avatarUrl}
+			opponentName={opponent.username}
+			opponentColor={opponentColor}
+			variant={variant}
+		/>
 	);
 };

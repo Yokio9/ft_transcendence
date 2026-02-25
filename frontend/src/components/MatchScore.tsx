@@ -24,12 +24,15 @@ export default function MatchScore({
 	const { theme } = useTheme();
 	const isDark = variant === "dark";
 	const resultColor = result === 'win' ? 'bg-green-400' : 'bg-red-500';
+
+	console.log("[Name]:", playerName);
+	console.log("[Avatar]:", playerAvatar);
 	return (
 		<div className="flex border rounded-lg overflow-x-hidden border-transparent">
 			<div className={`w-2 ${resultColor}`}></div>
 			<div className={`flex flex-1 justify-between items-center p-3 backdrop-blur-md ${isDark ? "bg-white/10" : "bg-white/60"}`}>
 				<Image
-						src={`/${theme}/profil/icons/${playerAvatar}`}
+						src={playerAvatar}
 						alt="Profil"
 						width={32}
 						height={32}
@@ -51,7 +54,7 @@ export default function MatchScore({
 				</Circle>
 				<p className={`self-center ${isDark ? "text-white" : ""}`}>{opponentName}</p>
 				<Image
-						src={`/${theme}/profil/icons/${opponentAvatar}`}
+						src={opponentAvatar}
 						alt="Profil"
 						width={32}
 						height={32}

@@ -34,11 +34,13 @@ export function Overview({ userId, variant = "light" }: { userId: string; varian
 				const statsResponse = await fetch(`/api/stats/${userId}`, { headers });
 				const statsData = await statsResponse.json();
 				setStats(statsData);
+				console.log("[Stats]:", statsData);
 
 				const gamesResponse = await fetch(`/api/games/user/${userId}`, { headers });
 				const gamesData = await gamesResponse.json();
 
 				if (Array.isArray(gamesData)) {
+					console.log("[Games]:", gamesData);
 					setGames(gamesData);
 					setError(null);
 				} else if (gamesData && typeof gamesData === "object" && gamesData.error) {
