@@ -260,6 +260,11 @@ export const getUserGames = async (req: AuthRequest, res: Response) => {
       where: {
         OR: [{ player1Id: userId }, { player2Id: userId }]
       },
+      include: {
+        player1: { select: { id: true, username: true, avatarUrl: true } },
+        player2: { select: { id: true, username: true, avatarUrl: true } },
+        winner: { select: { id: true, username: true, avatarUrl: true } }
+      },
       orderBy: { createdAt: 'desc' },
       take: 50
     });
