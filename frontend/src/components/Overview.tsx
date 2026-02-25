@@ -7,7 +7,7 @@ import {
 	TabPanel,
 } from "@material-tailwind/react";
 import LifetimeScore from "./LifetimeScore";
-import DayScore from "./DayScore";
+import MatchScore from "./MatchScore";
 
 type Game = {
 	id: string;
@@ -34,13 +34,11 @@ export function Overview({ userId, variant = "light" }: { userId: string; varian
 				const statsResponse = await fetch(`/api/stats/${userId}`, { headers });
 				const statsData = await statsResponse.json();
 				setStats(statsData);
-				console.log("[Stats]:", statsData);
 
 				const gamesResponse = await fetch(`/api/games/user/${userId}`, { headers });
 				const gamesData = await gamesResponse.json();
 
 				if (Array.isArray(gamesData)) {
-					console.log("[Games]:", gamesData);
 					setGames(gamesData);
 					setError(null);
 				} else if (gamesData && typeof gamesData === "object" && gamesData.error) {
@@ -65,7 +63,9 @@ export function Overview({ userId, variant = "light" }: { userId: string; varian
 			{error && <div className="text-red-500 p-3">{error}</div>}
 			{!error && (!games || games.length === 0) && <div className="text-gray-500 p-3">Aucune historique disponible.</div>}
 			{!error && games?.length && games.map(game => (
-				<DayScore key={game.id} game={game} userId={userId} variant={variant} />
+				<div key={game.id} className="py-1">
+					<MatchScore game={game} userId={userId} variant={variant} />
+				</div>
 			))}
 		</div>
 	);
