@@ -17,6 +17,7 @@ export default function LifetimeScore({ userId, variant = "light" }: Props) {
   const [stats, setStats] = useState<Stats | null>(null);
 
   useEffect(() => {
+    if (!userId) return;
     fetch(`/api/stats/${userId}`, { credentials: "include" })
       .then(res => {
         const text = res.text();
@@ -29,6 +30,7 @@ export default function LifetimeScore({ userId, variant = "light" }: Props) {
       .catch(() => {});
   }, [userId]);
 
+  if (!userId) return <div className="p-3 text-center text-gray-400">Aucun adversaire détecté.</div>;
   if (!stats) return <div>Chargement...</div>;
 
 	const isDark = variant === "dark";
