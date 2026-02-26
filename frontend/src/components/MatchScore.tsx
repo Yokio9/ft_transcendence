@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { useTheme } from "@/src/context/ThemeContext";
 import Circle from "../app/(app)/gameMode/components/Circle";
 import { gameDefinitions } from "../definitions/game";
@@ -20,6 +19,7 @@ export default function MatchScore({
 	userId: string;
 	variant?: "dark" | "light";
 }) {
+	const { theme } = useTheme();
 	const isPlayer1 = game.player1.id === userId;
 	const player = isPlayer1 ? game.player1 : game.player2;
 	const opponent = isPlayer1 ? game.player2 : game.player1;
@@ -31,18 +31,17 @@ export default function MatchScore({
 		? gameDefinitions.PLAYER_TWO_COLOR
 		: gameDefinitions.PLAYER_ONE_COLOR;
 	const isDark = variant === "dark";
-	const resultColor = result === 'win' ? 'bg-green-400' : 'bg-red-500';
+	const resultColor = result === "win" ? "bg-green-400" : "bg-red-500";
+	const defaultAvatar = `/${theme}/profil/icons/avatar_1.png`;
 
 	return (
 		<div className="flex border rounded-lg overflow-x-hidden border-transparent">
 			<div className={`w-2 ${resultColor}`}></div>
 			<div className={`flex flex-1 items-center p-3 backdrop-blur-md ${isDark ? "bg-white/10" : "bg-white/60"}`}>
 				<div className="flex items-center gap-2 flex-1 justify-center">
-					<Image
-						src={player.avatarUrl}
+					<img
+						src={player.avatarUrl || defaultAvatar}
 						alt="Profil"
-						width={32}
-						height={32}
 						className="rounded-full object-cover w-8 h-8 shrink-0"
 					/>
 					<p className={`min-w-0 text-right ${isDark ? "text-white" : ""}`}>
@@ -50,29 +49,17 @@ export default function MatchScore({
 					</p>
 				</div>
 				<div className="flex items-center gap-2 mx-3 shrink-0">
-					<Circle
-						color={playerColor}
-						size="h-10 w-10 [@media(width<=500px)]:h-5 [@media(width<=500px)]:w-5"
-						flat
-					/>
-					<p className={`font-bold w-8 text-center ${isDark ? "text-white/60" : "text-gray-700"}`}>
-						VS
-					</p>
-					<Circle
-						color={opponentColor}
-						size="h-10 w-10 [@media(width<=500px)]:h-5 [@media(width<=500px)]:w-5"
-						flat
-					/>
+					<Circle color={playerColor} size="h-10 w-10 [@media(width<=500px)]:h-5 [@media(width<=500px)]:w-5" flat />
+					<p className={`font-bold w-8 text-center ${isDark ? "text-white/60" : "text-gray-700"}`}>VS</p>
+					<Circle color={opponentColor} size="h-10 w-10 [@media(width<=500px)]:h-5 [@media(width<=500px)]:w-5" flat />
 				</div>
 				<div className="flex items-center gap-2 flex-1 justify-center">
 					<p className={`min-w-0 ${isDark ? "text-white" : ""}`}>
 						{opponent.username}
 					</p>
-					<Image
-						src={opponent.avatarUrl}
+					<img
+						src={opponent.avatarUrl || defaultAvatar}
 						alt="Profil"
-						width={32}
-						height={32}
 						className="rounded-full object-cover w-8 h-8 shrink-0"
 					/>
 				</div>
