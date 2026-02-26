@@ -74,6 +74,14 @@ Main entities:
 - `TournamentParticipant`
 - `TournamentMatch`
 
+Key fields and data types:
+- `User`: `id (String, UUID)`, `email (String, unique)`, `username (String, unique)`, `password (String?)`, `avatarUrl (String?)`, `isOnline (Boolean)`, `createdAt (DateTime)`
+- `Friendship`: `id (String, UUID)`, `userId (String)`, `friendId (String)`, `status (Enum: PENDING | ACCEPTED | BLOCKED)`, `createdAt (DateTime)`
+- `Game`: `id (String, UUID)`, `player1Id (String)`, `player2Id (String?)`, `board (Json/String)`, `status (Enum: WAITING | ONGOING | FINISHED)`, `winnerId (String?)`, `createdAt (DateTime)`
+- `Tournament`: `id (String, UUID)`, `name (String?)`, `status (Enum)`, `createdAt (DateTime)`
+- `TournamentParticipant`: `id (String, UUID)`, `tournamentId (String)`, `userId (String)`, `seed (Int)`
+- `TournamentMatch`: `id (String, UUID)`, `tournamentId (String)`, `player1Id (String?)`, `player2Id (String?)`, `winnerId (String?)`, `round (Int)`
+
 Core relations:
 - `User` <-> `Friendship` (sender/receiver)
 - `User` -> `Game` (`player1`, `player2`, `winner`)
