@@ -38,7 +38,7 @@ export default function MatchScore({
 		<div className="flex border rounded-lg overflow-x-hidden border-transparent">
 			<div className={`w-2 ${resultColor}`}></div>
 			<div className={`flex flex-1 items-center p-3 backdrop-blur-md ${isDark ? "bg-white/10" : "bg-white/60"}`}>
-				<div className="flex items-center gap-2 flex-1 justify-center">
+				<div className="flex items-center gap-5 flex-1 justify-center">
 					<img
 						src={player.avatarUrl || defaultAvatar}
 						alt="Profil"
@@ -53,7 +53,7 @@ export default function MatchScore({
 					<p className={`font-bold w-8 text-center ${isDark ? "text-white/60" : "text-gray-700"}`}>VS</p>
 					<Circle color={opponentColor} size="h-10 w-10 [@media(width<=500px)]:h-5 [@media(width<=500px)]:w-5" flat />
 				</div>
-				<div className="flex items-center gap-2 flex-1 justify-center">
+				<div className="flex items-center gap-5 flex-1 justify-center">
 					<p className={`min-w-0 ${isDark ? "text-white" : ""}`}>
 						{opponent.username}
 					</p>
