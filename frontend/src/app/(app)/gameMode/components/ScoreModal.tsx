@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button"
 import {
 	Dialog,
@@ -18,9 +18,19 @@ type OpponentInfo = {
 	avatarUrl: string | null;
 };
 
+
+type Stats = {
+  wins: number;
+  losses: number;
+  total: number;
+  winrate: string;
+  winstreak: number;
+};
+
 export function ScoreModal({ opponentId }: { opponentId: string | null }) {
 	const [opponent, setOpponent] = useState<OpponentInfo | null>(null);
 	const [requestSent, setRequestSent] = useState(false);
+	const [stats, setStats] = useState<Stats | null>(null);
 	const { sendRequest } = useFriends();
 
 	useEffect(() => {
@@ -38,6 +48,18 @@ export function ScoreModal({ opponentId }: { opponentId: string | null }) {
 			.catch(() => {});
 	}, [opponentId]);
 
+	useEffect(() => {
+		if (!opponentId) return;
+
+		async function load() {
+			const res = await fetch(`/stats/${opponentId}`);
+			const data = await res.json();
+			setStats(data);
+		}
+
+		load();
+	}, [opponentId]);
+
 	const handleFriendRequest = async () => {
 		if (!opponentId) return;
 		try {
@@ -48,6 +70,7 @@ export function ScoreModal({ opponentId }: { opponentId: string | null }) {
 			toast.error(err.message || "Erreur lors de l'envoi");
 		}
 	};
+
 
 	return (
 		<div>
@@ -82,7 +105,7 @@ export function ScoreModal({ opponentId }: { opponentId: string | null }) {
 						</DialogDescription>
 					</DialogHeader>
 					<div className="text-white border rounded-lg overflow-y-auto max-h-130">
-						<LifetimeScore userId={opponentId ?? ""} />
+						{stats && <LifetimeScore stats={stats} />}
 					</div>
 					{opponentId && !requestSent && (
 						<div className="flex justify-center items-center pt-2">

@@ -19,7 +19,7 @@ export default function History () {
 	return (
 		<>
 			<VideoBackground src={`/${theme}/profil/videos/background.mp4`} />
-			<div className={`flex flex-col gap-6 justify-start m-5 w-full max-w-lg rounded-3xl p-5 md:p-12 shadow-[0_4px_30px_rgba(0,0,0,0.3)] [@media(width<=500px)]:gap-5 ${cardClass}`}
+			<div className={`flex flex-col gap-6 justify-start m-5 w-full max-w-2xl rounded-3xl p-5 md:p-12 shadow-[0_4px_30px_rgba(0,0,0,0.3)] [@media(width<=500px)]:gap-5 ${cardClass}`}
 				style={!isDark ? { backgroundImage: "url('/themes/profil/images/background_profil.jpg')" } : undefined}>
 				<div className={`flex flex-col items-center font-bold text-xl ${isDark ? "text-white" : "text-gray-900 drop-shadow-[0_0_3px_rgba(255,255,255,0.8)]"}`}>
 					<p>{user.username}</p>
