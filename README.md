@@ -112,8 +112,11 @@ Core relations:
 | Gaming & UX | Remote players | Major | 2 | real-time play between separate clients | `aledos-s` |
 | Gaming & UX | Tournament system | Minor | 1 | participant queue + match progression | `aledos-s`, `dimatayi` |
 | Gaming & UX | Spectator mode | Minor | 1 | live game watching | `aledos-s`, `jquinodo` |
+| Gaming & UX | AI Opponent | Major | 2 | minimax + alpha-beta pruning, 4 difficulty levels | `dimatayi`, `jquinodo` |
+| Gaming & UX | Game Customization Options | Minor | 1 | 3 visual themes, chrono mode, audio system | `jquinodo`, `dimatayi` |
+| Cybersecurity | GDPR Compliance | Minor | 1 | account deletion + anonymization, privacy policy | `rtari-ca`, `aledos-s` |
 
-**Total points: 17**
+**Total points: 21**
 
 ## Individual Contributions
 - `rtari-ca`: backend architecture and endpoints (auth, users, friends, games, stats), Prisma and API behavior.
