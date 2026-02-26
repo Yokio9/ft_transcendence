@@ -52,7 +52,7 @@ export function ScoreModal({ opponentId }: { opponentId: string | null }) {
 		if (!opponentId) return;
 
 		async function load() {
-			const res = await fetch(`/stats/${opponentId}`);
+			const res = await fetch(`/api/stats/${opponentId}`);
 			const data = await res.json();
 			setStats(data);
 		}
