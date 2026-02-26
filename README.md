@@ -23,6 +23,13 @@ cp backend/.env.example backend/.env
 docker compose up --build
 ```
 
+### Important Docker commands
+```bash
+docker compose up --build
+docker compose down
+docker compose logs -f
+```
+
 ### Access
 - app: `https://localhost:8443`
 - adminer: `http://localhost:8888`
