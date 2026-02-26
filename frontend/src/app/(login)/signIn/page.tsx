@@ -1,8 +1,30 @@
+'use client'
 import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
+import { useAuth } from "@/src/hooks"
 import Input from "@/src/components/Input"
-import { mockLogin } from "./action"
 
 export default function SignIn() {
+    const { login } = useAuth();
+    const router = useRouter();
+    const [error, setError] = useState("");
+
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        setError("");
+        const formData = new FormData(e.currentTarget);
+        const email = formData.get('email') as string;
+        const password = formData.get('password') as string;
+
+        try {
+            await login(email, password);
+            router.push('/gameMode');
+        } catch (err: any) {
+            setError(err.message || "Erreur de connexion");
+        }
+    };
+
 	return (
 		<div className="flex min-h-full flex-col justify-center px-8 md:px-20 py-12 rounded-2xl mx-auto
 			bg-cover bg-center border border-white/20 shadow-[0_4px_30px_rgba(0,0,0,0.3)]"
@@ -14,11 +36,11 @@ export default function SignIn() {
 			</div>
 
 			<div className="mt-10">
-				<form action={mockLogin} className="space-y-6">
-					<Input
-						type="text"
-						label="Login"
-						name="login"
+				<form onSubmit={handleSubmit} className="space-y-6">
+				<Input
+					type="email"
+					label="Email"
+					name="email"
 						autoComplete="username"
 						placeholder="xniel"
 						variant="light"
@@ -27,11 +49,16 @@ export default function SignIn() {
 						type="password"
 						name="password"
 						label="Mot de passe"
-						passwordForgotten={true}
 						autoComplete="current-password"
 						placeholder="********"
 						variant="light"
 					/>
+
+					{error && (
+						<div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-xl text-center font-semibold">
+							{error}
+						</div>
+					)}
 
 					<div>
 						<button
@@ -54,20 +81,27 @@ export default function SignIn() {
 					</div>
 
 					<a
-						href="http://localhost:3001/auth/42"
+						href="/auth/42"
 						className="mt-5 flex w-full justify-center border-2 border-gray-200 bg-white rounded-xl text-xl py-4 px-10 shadow-lg cursor-pointer outline-yellow-200 hover:outline-2 transition-all duration-200"
 					>
 						Se connecter via l&#39;Intra 42
 					</a>
 				</div>
 
-				<p className="text-center text-sm/6 text-gray-600">
+			<div className="mt-4 backdrop-blur-md bg-white/40 border border-white/40 rounded-xl px-4 py-3 text-center">
+				<p className="text-sm/6 text-gray-700">
 					Vous n&#39;avez pas de compte ?{' '}
 					<Link
 						href='/signUp'
 						className="font-semibold text-indigo-600 hover:text-indigo-500">S&#39;inscrire
 					</Link>
 				</p>
+				<p className="mt-1 text-xs text-gray-500">
+					<Link href="/privacy" className="hover:text-gray-700 underline">Confidentialité</Link>
+					{' · '}
+					<Link href="/terms" className="hover:text-gray-700 underline">CGU</Link>
+				</p>
+			</div>
 			</div>
 		</div>
 	)

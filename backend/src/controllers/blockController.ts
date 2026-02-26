@@ -14,7 +14,6 @@ export const blockUser = async (req: AuthRequest, res: Response) => {
     const target = await prisma.user.findUnique({ where: { id } });
     if (!target) return res.status(404).json({ error: 'User not found' });
 
-    // remove any existing friendship
     await prisma.friendship.deleteMany({
       where: {
         OR: [

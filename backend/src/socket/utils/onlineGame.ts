@@ -5,6 +5,7 @@ export interface Player {
   userId: string;
   socketId: string;
   socket: Socket;
+  username: string;
 }
 
 export interface Game {
@@ -63,6 +64,10 @@ export function placePiece(board: number[][], column: number, playerNumber: numb
 	}
   }
   return -1;
+}
+
+export function isBoardFull(board: number[][]): boolean {
+  return board[0].every(cell => cell !== 0);
 }
 
 export function findGame(gameId: string): Game | undefined {

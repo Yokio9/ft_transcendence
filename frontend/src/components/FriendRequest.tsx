@@ -7,18 +7,22 @@ export default function FriendRequest({
 	name,
 	wins,
 	losses,
-	link
+	link,
+	onAccept,
+	onReject,
 }: {
 	avatar: string
 	name: string
 	wins: number
 	losses: number
 	link: string
+	onAccept?: () => void
+	onReject?: () => void
 }) {
 	return(
 		<Link href={link} className="border py-2 p px-5 flex items-center justify-between">
 			<div className="flex items-center gap-3">
-				<Image
+				<img
 				src={avatar}
 				alt="Profil"
 				width={40}
@@ -32,8 +36,8 @@ export default function FriendRequest({
 				</div>
 			</div>
 			<div className="flex w-4/12 justify-between">
-				<FriendButton action="accept" />
-				<FriendButton action="reject" />
+				<FriendButton action="accept" onClick={onAccept} />
+				<FriendButton action="reject" onClick={onReject}/>
 			</div>
 		</Link>
 	)

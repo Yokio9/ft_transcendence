@@ -13,7 +13,7 @@ type GameInfo = {
 
 export default function Spectate() {
   const { theme } = useTheme();
-	const { playSound } = useAudio();
+  const { playSound } = useAudio();
   const socket = useSocket();
   const router = useRouter();
 
@@ -78,7 +78,7 @@ export default function Spectate() {
 
         <button
           onClick={handleRefresh}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+          className="border-2 border-gray-200 bg-white rounded-xl text-lg py-3 px-8 whitespace-nowrap text-center shadow-lg cursor-pointer outline-yellow-200 hover:outline-2"
         >
           Rafraîchir la liste
         </button>

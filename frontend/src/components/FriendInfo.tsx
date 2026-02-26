@@ -8,7 +8,8 @@ export default function FriendInfo({
 	wins,
 	losses,
 	link,
-	action
+	action,
+	onClick
 }: {
 	avatar: string
 	name: string
@@ -16,11 +17,12 @@ export default function FriendInfo({
 	losses: number
 	link: string
 	action: "add" | "remove"
+	onClick?: () => void
 }) {
 	return(
 		<Link href={link} className="border py-2 px-5 flex items-center justify-between">
 			<div className="flex items-center gap-3">
-				<Image
+				<img
 				src={avatar}
 				alt="Profil"
 				width={40}
@@ -33,7 +35,7 @@ export default function FriendInfo({
 					<p className="text-gray-500">{`${wins}V ${losses}D`}</p>
 				</div>
 			</div>
-			<FriendButton action={action} />
+			<FriendButton action={action} onClick={onClick}/>
 		</Link>
 	)
 }

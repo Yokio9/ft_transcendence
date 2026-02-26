@@ -9,6 +9,7 @@ import VideoBackground from "../../../../components/VideoBackground";
 import BoardOnline from "../components/BoardOnline";
 import ChatOnline from "../components/ChatOnline"
 import { ScoreModal } from "../components/ScoreModal";
+import MessageModal from "@/src/components/MessageModal";
 
 export default function Ligne () {
 	const { theme } = useTheme();
@@ -17,16 +18,19 @@ export default function Ligne () {
 
 	const leaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  	const grid = Array.from({ length: 6 }, () => Array(7).fill(0));
+	const [modal, setModal] = useState(false);
+	const [modalType, setModalType] = useState<'playerLeft' | 'connectionError' | null>(null);
+	const grid = Array.from({ length: 6 }, () => Array(7).fill(0));
 	const [board, setBoard] = useState(grid);
 	const [playerNumber, setPlayerNumber] = useState(1);
 	const [currentPlayer, setCurrentPlayer] = useState(1);
 	const [win, setWin] = useState(0);
 	const [waiting, setWaiting] = useState(true);
 	const [gameId, setGameId] = useState<string | null>(null);
+	const [opponentId, setOpponentId] = useState<string | null>(null);
 
 
-  useEffect(() => {
+	useEffect(() => {
 
 	if (leaveTimeoutRef.current) {
 	  clearTimeout(leaveTimeoutRef.current);
@@ -40,23 +44,26 @@ export default function Ligne () {
 	}
 
 	socket.on('connect_error', (error: Error) => {
-	  console.error('Connection error:', error.message);
-	  alert('Erreur de connexion au serveur. Veuillez réessayer.');
-	  window.location.href = '/gameMode';
+		console.error('Connection error:', error.message);
+		setModalType('connectionError');
+		setModal(true);
 	});
 
-	socket.on('game:matched', (data: { playerNumber: number; gameId: string }) => {
+	socket.on('game:matched', (data: { playerNumber: number; gameId: string; player1Id: string; player2Id: string }) => {
 	  setPlayerNumber(data.playerNumber);
 	  setGameId(data.gameId);
 	  setCurrentPlayer(1);
 	  setWaiting(false);
 	  playSound('start');
 	  socket.emit('chat:join', data.gameId);
+
+	  const opponent = data.playerNumber === 1 ? data.player2Id : data.player1Id;
+  	  setOpponentId(opponent);
 	});
 
 	socket.on('game:move', (data: { board: number[][]; currentPlayer: number }) => {
-      setBoard(data.board);
-      setCurrentPlayer(data.currentPlayer);
+		setBoard(data.board);
+		setCurrentPlayer(data.currentPlayer);
 	});
 
 	socket.on('game:winner', (data: { winner: number }) => {
@@ -68,9 +75,13 @@ export default function Ligne () {
 	  }
 	});
 
+	socket.on('game:draw', () => {
+	  setWin(3);
+	});
+
 	socket.on('game:player_left', () => {
-	  alert('Votre adversaire a quitté la partie.');
-	  window.location.href = '/gameMode';
+		setModalType('playerLeft');
+		setModal(true);
 	});
 
 	return () => {
@@ -79,6 +90,7 @@ export default function Ligne () {
 	  socket.off('game:move');
 	  socket.off('game:winner');
 	  socket.off('game:player_left');
+	  socket.off('game:draw');
 
 	  leaveTimeoutRef.current = setTimeout(() => {
 		socket.emit('game:leave');
@@ -101,20 +113,30 @@ export default function Ligne () {
 				<Image
 					src={`/${theme}/ligne/images/ligne.gif`}
 					alt="ligne"
-					width={400}
-					height={400}
+					width={800}
+					height={600}
+					className="w-[60vw] md:w-[40vw] lg:w-[30vw] h-auto"
 				/>
 
-				<p className="text-black text-2xl">
-					En attente d&apos;un adversaire...
-				</p>
+				<div className="backdrop-blur-md bg-white/10 border border-white/20 rounded-2xl px-8 py-5 text-center shadow-lg">
+					<p className="text-black text-2xl drop-shadow-md">
+						En attente d&apos;un adversaire...
+					</p>
+				</div>
 		  	</div>
 		</>
 	)}
 	return (
 		<>
+			{modalType && (
+				<MessageModal
+					open={modal}
+					setOpen={setModal}
+					what={modalType}
+				/>
+			)}
 			<VideoBackground src={`/${theme}/ligne/videos/background.mp4`}/>
-			<div className="flex flex-wrap content-center gap-10 mx-15 justify-center h-[65vh]">
+			<div className="flex flex-wrap items-start gap-10 mx-15 justify-center h-[65vh] pt-[2vh]">
 					<BoardOnline
 						board={board}
 						win={win}
@@ -123,12 +145,12 @@ export default function Ligne () {
 						theme={theme}
 						onMove={handleMove}
 					/>
-				<div className="flex flex-col items-center gap-5 [@media(width>=1088px)]:gap-10 w-96 justify-end">
+				<div className="flex flex-col items-center gap-5 [@media(width>=1088px)]:gap-10 w-96">
 					<ChatOnline
 					gameId={gameId}
 					playerNumber={playerNumber}
 					/>
-					<ScoreModal />
+					<ScoreModal opponentId={opponentId}/>
 				</div>
 			</div>
 		</>

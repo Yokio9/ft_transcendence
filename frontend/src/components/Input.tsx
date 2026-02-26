@@ -1,29 +1,20 @@
 type InputProps = React.InputHTMLAttributes<HTMLInputElement> & {
 	label: string;
-	passwordForgotten?: boolean;
 	variant?: "dark" | "light";
 };
 
 export default function Input({
 	label,
-	passwordForgotten = false,
 	variant = "dark",
 	...props
 }: InputProps) {
 	const isDark = variant === "dark";
 	return (
 		<div>
-			<div className="flex items-center justify-between">
+			<div>
 				<label htmlFor={props.id} className={`block text-base font-extrabold ${isDark ? "text-gray-100" : "text-gray-900 drop-shadow-[0_0_3px_rgba(255,255,255,0.8)]"}`}>
 					{label}
 				</label>
-				{passwordForgotten && (
-					<div className="text-sm">
-							<a href="#" className={`font-semibold ${isDark ? "text-indigo-400 hover:text-indigo-300" : "text-indigo-600 hover:text-indigo-500"}`}>
-									Mot de passe oublié ?
-							</a>
-					</div>
-				)}
 			</div>
 			<div className="mt-2">
 				<input

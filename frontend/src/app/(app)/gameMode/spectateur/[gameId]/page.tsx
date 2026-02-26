@@ -18,6 +18,8 @@ export default function SpectatePage() {
   const gameId = params.gameId as string;
 
   const grid = Array.from({ length: 6 }, () => Array(7).fill(0));
+  const [p1Username, setP1Username] = useState("Joueur 1");
+  const [p2Username, setP2Username] = useState("Joueur 2");
   const [board, setBoard] = useState(grid);
   const [currentPlayer, setCurrentPlayer] = useState(1);
   const [win, setWin] = useState(0);
@@ -31,9 +33,11 @@ export default function SpectatePage() {
 
 	socket.emit('game:spectate', { gameId });
 
-	socket.on('game:spectate-start', (data: { board: number[][]; currentPlayer: number }) => {
+	socket.on('game:spectate-start', (data: { board: number[][]; currentPlayer: number; p1Username: string; p2Username: string }) => {
       setBoard(data.board);
       setCurrentPlayer(data.currentPlayer);
+      setP1Username(data.p1Username);
+      setP2Username(data.p2Username);
       setConnected(true);
     });
 
@@ -78,7 +82,7 @@ export default function SpectatePage() {
           </p>
           <button
             onClick={handleBack}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+            className="border-2 border-gray-200 bg-white rounded-xl text-lg py-3 px-8 whitespace-nowrap text-center shadow-lg cursor-pointer outline-yellow-200 hover:outline-2"
           >
             Retour à la liste
           </button>
@@ -111,11 +115,13 @@ export default function SpectatePage() {
           win={win}
           currentPlayer={currentPlayer}
           theme={theme}
+		  p1Username={p1Username}
+		  p2Username={p2Username}
         />
 
         <button
           onClick={handleBack}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+          className="border-2 border-gray-200 bg-white rounded-xl text-lg py-3 px-8 whitespace-nowrap text-center shadow-lg cursor-pointer outline-yellow-200 hover:outline-2"
         >
           Retour à la liste
         </button>

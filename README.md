@@ -1,89 +1,144 @@
+*This project has been created as part of the 42 curriculum by rtari-ca, aledos-s, jquinodo, dimatayi.*
+
 # ft_transcendence
 
-*This project has been created as part of the 42 curriculum by [login1], [login2], [login3], [login4].*
+## Description
+`ft_transcendence` is a multiplayer web application (game + social features).
 
-## About
+Key features:
+- secure authentication (email/password + OAuth 42)
+- user profiles with avatar upload
+- friends system (request/accept/reject/remove) + online status
+- real-time gameplay and spectator mode
+- game stats, history, and leaderboard
 
-ft_transcendence is a real-time web application project from 42 School curriculum. This project involves building a full-stack web application with modern technologies.
-
-## Tech Stack
-
-- **Frontend**: Next.js, React, TypeScript
-- **Backend**: Node.js, TypeScript
-- **Database**: PostgreSQL with Prisma ORM
-- **Infrastructure**: Docker, Nginx
-
-## Getting Started
-
+## Instructions
 ### Prerequisites
+- Docker + Docker Compose
+- `backend/.env` file (copy from `backend/.env.example`)
 
-- Node.js (v18 or higher)
-- Docker and Docker Compose
-- Git
-
-### Installation
-
-1. Clone the repository:
-   ```bash
-   git clone <repository-url>
-   cd ft_transcendence
-   ```
-
-2. Set up environment variables:
-   ```bash
-   cp .env.example .env
-   ```
-
-3. Start the PostgreSQL database:
-   ```bash
-   docker-compose up -d
-   ```
-
-4. Install dependencies and run the application:
-   ```bash
-   # Backend
-   cd backend
-   npm install
-   npm run dev
-
-   # Frontend (in another terminal)
-   cd frontend
-   npm install
-   npm run dev
-   ```
-
-## Contributing
-
-We welcome contributions from all team members! Please read our [CONTRIBUTING.md](CONTRIBUTING.md) guide to learn about:
-- How to set up your development environment
-- Our pull request process and best practices
-- Coding standards and guidelines
-- Branch naming conventions
-
-### Quick Start for Contributors
-
-1. Create a feature branch: `git checkout -b feature/your-feature-name`
-2. Make your changes following our coding standards
-3. Commit with clear messages: `git commit -m "Add your feature"`
-4. Push your branch: `git push origin feature/your-feature-name`
-5. Open a Pull Request using our PR template
-
-## Project Structure
-
-```
-ft_transcendence/
-├── backend/          # Node.js backend API
-├── frontend/         # Next.js frontend application
-├── nginx/            # Nginx configuration
-├── .github/          # GitHub templates and workflows
-└── docker-compose.yml # Docker services configuration
+### Run (recommended)
+```bash
+cp backend/.env.example backend/.env
+docker compose up --build
 ```
 
-## Development Status
+### Important Docker commands
+```bash
+docker compose up --build
+docker compose down
+docker compose logs -f
+```
 
-🚧 Work in progress...
+### Access
+- app: `https://localhost:8443`
+- adminer: `http://localhost:8888`
 
-## License
+### Local (without Docker)
+```bash
+# backend
+cd backend
+npm install
+npm run dev
 
-This project is part of the 42 School curriculum.
+# frontend
+cd frontend
+npm install
+npm run dev
+```
 
+## Team Information
+| Member | Role(s) | Responsibilities |
+|---|---|---|
+| `rtari-ca` | Backend Dev | product priorities, backend APIs, auth/stats integration |
+| `aledos-s` | Project Manager, Full-Stack Dev | planning/sync, realtime flows, integration support |
+| `jquinodo` | Technical Lead (Frontend), Dev | frontend architecture, UI consistency, integration |
+| `dimatayi` | Product Owner | gameplay/frontend features, tests and merge support |
+
+## Project Management
+- Work organization: feature-based split (backend, realtime, frontend).
+- Tracking tool: GitHub (issues + pull requests).
+- Communication: Notion, team chat/voice + regular sync meetings.
+
+## Technical Stack
+- Frontend: Next.js, React, TypeScript
+- Backend: Express, TypeScript, Socket.IO, Zod
+- Database: PostgreSQL + Prisma ORM
+- Infra: Docker Compose, Nginx, Adminer
+
+Why:
+- TypeScript for safer code and easier maintenance.
+- Prisma for relational schema clarity and faster queries/migrations.
+- Socket.IO for real-time multiplayer events.
+- Docker for reproducible setup during evaluation.
+
+## Database Schema
+Main entities:
+- `User`
+- `Friendship`
+- `Game`
+- `Tournament`
+- `TournamentParticipant`
+- `TournamentMatch`
+
+Key fields and data types:
+- `User`: `id (String, UUID)`, `email (String, unique)`, `username (String, unique)`, `password (String?)`, `avatarUrl (String?)`, `isOnline (Boolean)`, `createdAt (DateTime)`
+- `Friendship`: `id (String, UUID)`, `userId (String)`, `friendId (String)`, `status (Enum: PENDING | ACCEPTED | BLOCKED)`, `createdAt (DateTime)`
+- `Game`: `id (String, UUID)`, `player1Id (String)`, `player2Id (String?)`, `board (Json/String)`, `status (Enum: WAITING | ONGOING | FINISHED)`, `winnerId (String?)`, `createdAt (DateTime)`
+- `Tournament`: `id (String, UUID)`, `name (String?)`, `status (Enum)`, `createdAt (DateTime)`
+- `TournamentParticipant`: `id (String, UUID)`, `tournamentId (String)`, `userId (String)`, `seed (Int)`
+- `TournamentMatch`: `id (String, UUID)`, `tournamentId (String)`, `player1Id (String?)`, `player2Id (String?)`, `winnerId (String?)`, `round (Int)`
+
+Core relations:
+- `User` <-> `Friendship` (sender/receiver)
+- `User` -> `Game` (`player1`, `player2`, `winner`)
+- `Tournament` -> participants + matches
+
+## Features List
+| Feature | Description | Member(s) |
+|---|---|---|
+| Auth + OAuth | registration, login, JWT, OAuth 42 | `rtari-ca`, `aledos-s` |
+| User profile | profile read/update, avatar upload, account delete | `rtari-ca`, `aledos-s` |
+| Friends | request/accept/reject/remove, pending list | `rtari-ca`, `aledos-s` |
+| Game | multiplayer game loop, moves, winner logic | `jquinodo`, `dimatayi`, `rtari-ca` |
+| Realtime | websocket updates for game/spectator/chat | `aledos-s` |
+| Stats | user stats, leaderboard, match history endpoints | `rtari-ca`, `aledos-s` |
+| Frontend UI | app pages, theme integration, UX polish, sounds | `jquinodo`, `dimatayi` |
+
+## Modules
+| Category | Module | Type | Points | Implementation | Member(s) |
+|---|---|---:|---:|---|---|
+| Web | Frontend + backend frameworks | Major | 2 | Next.js + Express | all |
+| Web | Real-time features | Major | 2 | Socket.IO live events |`rtari-ca` |
+| Web | User interaction | Major | 2 | profile + friends + chat | `jquinodo`, `aledos-s`, `dimatayi` |
+| Web | ORM | Minor | 1 | Prisma with PostgreSQL | `rtari-ca` |
+| User Management | Standard user management/auth | Major | 2 | profile + avatar + friends + online status | `rtari-ca`, `aledos-s` |
+| User Management | Game stats/history | Minor | 1 | stats + leaderboard + history endpoints | `rtari-ca`, `aledos-s` |
+| User Management | OAuth 2.0 | Minor | 1 | OAuth 42 login flow | `aledos-s` |
+| Gaming & UX | Complete web-based game | Major | 2 | functional multiplayer game | `aledos-s`, `dimatayi`, `jquinodo` |
+| Gaming & UX | Remote players | Major | 2 | real-time play between separate clients | `aledos-s` |
+| Gaming & UX | Tournament system | Minor | 1 | participant queue + match progression | `aledos-s`, `dimatayi` |
+| Gaming & UX | Spectator mode | Minor | 1 | live game watching | `aledos-s`, `jquinodo` |
+| Gaming & UX | AI Opponent | Major | 2 | minimax + alpha-beta pruning, 4 difficulty levels | `dimatayi`, `jquinodo` |
+| Gaming & UX | Game Customization Options | Minor | 1 | 3 visual themes, chrono mode, audio system | `jquinodo`, `dimatayi` |
+| Cybersecurity | GDPR Compliance | Minor | 1 | account deletion + anonymization, privacy policy | `rtari-ca`, `aledos-s` |
+
+**Total points: 21**
+
+## Individual Contributions
+- `rtari-ca`: backend architecture and endpoints (auth, users, friends, games, stats), Prisma and API behavior.
+- `aledos-s`: realtime system (sockets, tournament, spectator, chat), backend/frontend integration.
+- `jquinodo`: frontend structure and UI implementation, page integration.
+- `dimatayi`: gameplay/frontend implementation support, tests and integration fixes.
+
+## Resources
+- Next.js docs: https://nextjs.org/docs
+- React docs: https://react.dev
+- Express docs: https://expressjs.com
+- Prisma docs: https://www.prisma.io/docs
+- Socket.IO docs: https://socket.io/docs/v4
+- PostgreSQL docs: https://www.postgresql.org/docs
+
+AI usage:
+- Used for repetitive tasks: quick refactors, syntax checks, boilerplate cleanup, and documentation drafting.
+- All generated code/text was reviewed, tested, and adapted by the team before merge.

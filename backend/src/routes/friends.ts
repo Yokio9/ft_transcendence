@@ -12,5 +12,6 @@ router.post('/request/:userId', sendFriendRequest);
 router.post('/accept/:id', acceptRequest);
 router.delete('/reject/:id', rejectRequest);
 router.delete('/:id', removeFriend);
+router.delete('/remove/:userId', removeFriend);
 
 export default router;

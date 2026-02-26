@@ -2,13 +2,17 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-COPY package*.json ./
-RUN npm ci
+ENV NPM_CONFIG_UPDATE_NOTIFIER=false
+
+COPY package.json ./
+RUN npm install --legacy-peer-deps
 
 COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED=1
 
+RUN npm run build
+
 EXPOSE 3000
 
-CMD ["npm", "run", "dev"]
+CMD ["npm", "start"]

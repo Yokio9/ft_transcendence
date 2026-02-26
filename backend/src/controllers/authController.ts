@@ -3,6 +3,7 @@ import { prisma } from '../lib/prisma';
 import { hashPassword, verifyPassword } from '../utils/hash';
 import { signToken } from '../utils/jwt';
 import { env } from '../config/env';
+import { AuthRequest } from '../middleware/auth';
 
 interface OAuth42TokenResponse {
   access_token?: string;
@@ -22,6 +23,12 @@ interface OAuth42UserResponse {
   };
 }
 
+const markUserPresence = async (userId: string, isOnline: boolean) =>
+  prisma.user.update({
+    where: { id: userId },
+    data: { isOnline, lastSeenAt: new Date() },
+  });
+
 export const register = async (req: Request, res: Response) => {
   try {
     const { email, username, password } = req.body;
@@ -31,23 +38,23 @@ export const register = async (req: Request, res: Response) => {
     });
 
     if (existingUser) {
-      return res.status(400).json({ error: 'User already exists' });
+      return res.status(400).json({ error: 'Un compte avec cet email ou ce nom d\'utilisateur existe déjà' });
     }
 
     const hashedPassword = await hashPassword(password);
 
     const user = await prisma.user.create({
-      data: { email, username, password: hashedPassword },
+      data: { email, username, password: hashedPassword, isOnline: true, lastSeenAt: new Date() },
     });
 
     const token = signToken(user.id);
 
     res.status(201).json({
-      user: { id: user.id, email: user.email, username: user.username },
+      user: { id: user.id, email: user.email, username: user.username, avatarUrl: user.avatarUrl },
       token,
     });
   } catch (error) {
-    res.status(500).json({ error: 'Registration failed' });
+    res.status(500).json({ error: 'Erreur lors de l\'inscription' });
   }
 };
 
@@ -58,23 +65,33 @@ export const login = async (req: Request, res: Response) => {
     const user = await prisma.user.findUnique({ where: { email } });
 
     if (!user || !user.password) {
-      return res.status(401).json({ error: 'Invalid credentials' });
+      return res.status(401).json({ error: 'Email ou mot de passe incorrect' });
     }
 
     const valid = await verifyPassword(password, user.password);
 
     if (!valid) {
-      return res.status(401).json({ error: 'Invalid credentials' });
+      return res.status(401).json({ error: 'Email ou mot de passe incorrect' });
     }
 
+    await markUserPresence(user.id, true);
     const token = signToken(user.id);
 
     res.json({
-      user: { id: user.id, email: user.email, username: user.username },
+      user: { id: user.id, email: user.email, username: user.username, avatarUrl: user.avatarUrl },
       token,
     });
   } catch (error) {
-    res.status(500).json({ error: 'Login failed' });
+    res.status(500).json({ error: 'Erreur de connexion' });
+  }
+};
+
+export const logout = async (req: AuthRequest, res: Response) => {
+  try {
+    await markUserPresence(req.user!.userId, false);
+    return res.json({ message: 'Logged out' });
+  } catch (error) {
+    return res.status(500).json({ error: 'Logout failed' });
   }
 };
 
@@ -90,10 +107,43 @@ export const oauth42Start = (req: Request, res: Response) => {
   return res.redirect(url);
 };
 
+const usedCodes = new Set<string>();
+
+const resolveOAuthUsername = async (rawLogin: string | undefined, email: string, oauthId: number): Promise<string> => {
+  const base = (rawLogin?.trim() || `user_${oauthId}`).toLowerCase();
+
+  const isAvailable = async (candidate: string) => {
+    const existing = await prisma.user.findUnique({
+      where: { username: candidate },
+      select: { email: true },
+    });
+    return !existing || existing.email === email;
+  };
+
+  if (await isAvailable(base)) return base;
+
+  const firstFallback = `${base}_42`;
+  if (await isAvailable(firstFallback)) return firstFallback;
+
+  for (let i = 1; i <= 50; i++) {
+    const candidate = `${base}_42_${i}`;
+    if (await isAvailable(candidate)) return candidate;
+  }
+
+  return `user_${oauthId}_${Date.now().toString().slice(-6)}`;
+};
+
 export const oauth42Callback = async (req: Request, res: Response) => {
   try {
     const code = req.query.code as string;
     if (!code) return res.status(400).json({ error: 'Missing code' });
+
+    if (usedCodes.has(code)) {
+      const frontendBase = env.FRONTEND_URL.replace(/\/+$/, '');
+      return res.redirect(`${frontendBase}/profil/oauth`);
+    }
+    usedCodes.add(code);
+    setTimeout(() => usedCodes.delete(code), 5 * 60 * 1000);
 
     const tokenRes = await fetch('https://api.intra.42.fr/oauth/token', {
       method: 'POST',
@@ -120,20 +170,43 @@ export const oauth42Callback = async (req: Request, res: Response) => {
     const me = await meRes.json() as OAuth42UserResponse;
 
     const email = me.email as string;
-    const username = (me.login as string) ?? `user_${me.id}`;
+    const username = await resolveOAuthUsername(me.login, email, me.id);
     const avatarUrl = me.image?.link as string | undefined;
+    const oauthLogin = me.login as string;
+    const oauthId = String(me.id);
 
     const user = await prisma.user.upsert({
       where: { email },
-      update: { username, avatarUrl },
-      create: { email, username, avatarUrl }
+      update: {
+        username,
+        avatarUrl,
+        isOnline: true,
+        lastSeenAt: new Date(),
+        oauthProvider: '42',
+        oauthId,
+        oauthLogin,
+      },
+      create: {
+        email,
+        username,
+        avatarUrl,
+        isOnline: true,
+        lastSeenAt: new Date(),
+        oauthProvider: '42',
+        oauthId,
+        oauthLogin,
+      }
     });
 
+    console.log('[OAuth42] User authenticated:', user.id);
+
     const token = signToken(user.id);
-    const redirectUrl = `${env.FRONTEND_URL}/profil/oauth?token=${encodeURIComponent(token)}`;
+    const frontendBase = env.FRONTEND_URL.replace(/\/+$/, '');
+    const redirectUrl = `${frontendBase}/profil/oauth?token=${encodeURIComponent(token)}`;
 
     return res.redirect(redirectUrl);
   } catch (err) {
+    console.error('[OAuth42] Error:', err);
     return res.status(500).json({ error: 'OAuth failed' });
   }
 };

@@ -1,6 +1,9 @@
 import { UserCheck, UserMinus, UserPlus, UserX } from "lucide-react";
 
-export default function FriendButton({action}: { action: "add" | "remove" | "accept" | "reject" }) {
+export default function FriendButton({action, onClick}: { 
+	action: "add" | "remove" | "accept" | "reject";
+	onClick?: () => void; 
+}) {
 	let color;
 	let icon;
 	if (action === 'add') {
@@ -9,7 +12,7 @@ export default function FriendButton({action}: { action: "add" | "remove" | "acc
 		icon = <UserPlus color="white" size={30} />;
 	} else if (action === 'remove') {
 		color = `from-red-400 to-red-500 hover:from-red-500
-		hover:to-red 600 border-red-600 hover:border-red-700`;
+		hover:to-red-600 border-red-600 hover:border-red-700`;
 		icon = <UserMinus color="white" size={30} />;
 	} else if (action === 'accept') {
 		color = `from-green-400 to-green-500 hover:from-green-500
@@ -23,7 +26,7 @@ export default function FriendButton({action}: { action: "add" | "remove" | "acc
 
 	return (
 		<div>
-			<button className={`p-1 rounded-lg
+			<button onClick={onClick} className={`p-1 rounded-lg
 			bg-linear-to-b
 			border-b-4
 			${color}

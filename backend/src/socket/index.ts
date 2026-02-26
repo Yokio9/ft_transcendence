@@ -16,14 +16,11 @@ export const initSocket = (httpServer: http.Server) => {
     }
   });
 
-  // Apply authentication middleware for sockets
   io.use(socketAuthMiddleware);
 
-  // Handle new socket connections
   io.on('connection', (socket) => {
     console.log(`User connected: ${socket.data.userId}`);
     
-    // Set up all game-related event handlers for this socket
     setupGameHandlers(io, socket);
 	setupTournamentHandlers(io, socket);
 	setupChatHandlers(io, socket);
